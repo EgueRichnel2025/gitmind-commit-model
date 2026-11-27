@@ -115,3 +115,45 @@ def test_repair_refuses_incomplete_source_and_source_overwrite(tmp_path):
         repair_processed_dataset(source, tmp_path / "out")
     with pytest.raises(ValueError, match="different"):
         repair_processed_dataset(source, source)
+
+
+def test_repair_keeps_shared_git_repository_family_in_one_split(tmp_path):
+    source = tmp_path / "source-family"
+    output = tmp_path / "repaired-family"
+    _source(
+        source,
+        {
+            "train": [
+                _example("tr", "org/train", "hash-train-family", [1], [1]),
+            ],
+            "validation": [
+                _example("va-a", "org/project-main", "hash-shared-main", [2], [2]),
+            ],
+            "test": [
+                _example("te-a", "org/project-mirror", "hash-shared-mirror", [3], [3]),
+                _example("te-b", "org/test-other", "hash-test-other", [4], [4]),
+            ],
+        },
+    )
+
+    report = repair_processed_dataset(
+        source,
+        output,
+        batch_size=2,
+        output_shard_rows=2,
+        repository_family_map={
+            "org/project-main": "family-001",
+            "org/project-mirror": "family-001",
+        },
+    )
+
+    validation = pq.read_table(output / "validation").to_pylist()
+    test = pq.read_table(output / "test").to_pylist()
+    assert [row["labels"] for row in validation] == [[2]]
+    assert [row["labels"] for row in test] == [[4]]
+    assert report["repository_family_partition_overlaps"] == 0
+    assert report["repair"]["repository_family_first_split_wins"] is True
+    assert (
+        report["repair"]["statistics"]["test"]["cross_split_repository_family_examples_skipped"]
+        == 1
+    )

@@ -280,3 +280,18 @@ are available.
 - PyTorch and checkpoint weights are still absent; training is not ready.
 - Local MX550 reports 2 GB VRAM; full fine-tuning should be planned on a
   suitable remote GPU.
+
+## 2026-11-27 — Family-aware split strategy and sample audit
+
+- Extracted 15 repository families (30 repos) connected by 8,498 identical
+  raw Git commit objects across validation/test.
+- Recommended placing every family wholly in validation, the earliest
+  official split represented by those family members.
+- Added family-aware assignment to scripts/repair_processed_dataset.py and
+  a synthetic integration test.
+- Ran a partial stratified preprocessing audit across cached validation/test
+  raw shards: 3,840 rows, 15 programming languages. Train was unavailable,
+  and four validation shards were missing; this is not a complete audit.
+- Started a separate full family-aware repair output and resumed raw-source
+  shard recovery through the classic HTTP transport.
+- Training remains unauthorized.

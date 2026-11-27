@@ -99,3 +99,32 @@ not classified as public personal IP addresses.
 The detector is heuristic. It requires a stratified false-positive and
 false-negative review; it is not a guarantee that all credentials or personal
 data are detected.
+
+## Stratified sample review
+
+Run scripts/audit_preprocessing_sample.py after source shards are available.
+It samples the first, middle and last row groups of each shard and produces
+language/license coverage, secret/personal-data counts, file-filter counts,
+target token lengths and chunk-budget metrics. The report stores source
+coordinates and safe metadata only; it does not copy raw diffs, commit
+messages, emails or secret values.
+
+A report with missing source shards is a partial sample and must not be used
+to freeze preprocessing policy v2. All expected source shards must be cached
+before the full split/language review is considered complete.
+
+## Sample audit status (2026-11-27)
+
+A deterministic row-group sample was run against the currently cached
+validation and test shards only. It covered 3,840 rows across 15 programming
+languages. Train had no cached raw Parquet shards at the time, and four
+validation shards were missing. The resulting report is therefore explicitly
+partial and cannot be used to freeze policy v2. It identified email/public-IP
+sections, binary placeholders, lockfiles, generated outputs, vendor/build
+paths and two private-key indicators. The report contains safe source
+coordinates and aggregate categories only; it does not store raw diffs,
+commit messages or detected values.
+
+The complete stratified sample review remains open until all 20 expected
+languages and all source shards are available. Review false positives such as
+example/documentation contact strings separately from real personal data.

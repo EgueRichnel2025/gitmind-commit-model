@@ -57,18 +57,21 @@ automatically mean the dataset or model is approved for training.
 - [x] Verify shard schema/checksum report.
 - [x] Verify SQLite integrity report.
 - [x] Audit exact validation/test token input overlaps.
+- [x] Audit exact input, input-target and raw commit hashes across all three processed splits.
 - [x] Audit exact validation/test input-target overlaps.
 - [x] Attribute exact chunk overlaps to shared raw commit hashes where possible.
 - [x] Produce path-category diagnostics for repeated inputs.
 - [ ] Audit exact input and input-target duplicates across all three splits.
 - [ ] Audit raw commit hashes across train, validation and test.
-- [ ] Audit repository and organization/fork-family relationships.
+- [x] Extract exact shared-Git-object repository families from the original audit.
+- [ ] Complete broader organization/fork-family and copied-code analysis.
 - [ ] Detect near duplicates using normalized text and similarity fingerprints.
 - [ ] Distinguish copied source files, vendored dependencies and legitimate
   repeated code patterns.
 - [ ] Produce a reproducible leakage report with counts and examples that do
   not expose sensitive source content.
-- [ ] Define a leakage policy and acceptable residual-overlap threshold.
+- [x] Define zero tolerance for exact cross-split commit, input and input-target duplicates.
+- [ ] Define near-duplicate thresholds after empirical calibration.
 
 ## F4 — Conservative preprocessing quality
 
@@ -112,7 +115,9 @@ automatically mean the dataset or model is approved for training.
 - [ ] Choose the evaluation isolation unit: repository, repository family,
   organization/fork family and/or time.
 - [x] Implement global raw Git object hash as commit identity for future builds.
-- [ ] Group verified shared-commit repository families before splitting.
+- [x] Extract 15 verified shared-commit repository families (30 repositories).
+- [x] Add family-aware assignment to the processed-dataset repair tool.
+- [ ] Verify the full family-aware rebuilt dataset independently.
 - [ ] Group exact duplicate commits and chunks before splitting.
 - [ ] Group exact normalized input duplicates across repositories.
 - [ ] Resolve near-duplicate groups and copied-file clusters.
@@ -129,6 +134,8 @@ automatically mean the dataset or model is approved for training.
 - [x] Verify pinned model config and tokenizer architecture/vocabulary compatibility.
 - [ ] Verify checkpoint weight loading and library compatibility after PyTorch is installed.
 - [x] Perform a preliminary review of the CodeT5-small model card and upstream code license.
+- [x] Pin and validate the CodeT5-small config and fast tokenizer revisions.
+- [ ] Download and verify model weights and install PyTorch in a suitable environment.
 - [ ] Complete artifact-level checkpoint/tokenizer notice and revision review.
 - [ ] Benchmark tokenizer coverage across the supported languages.
 - [ ] Complete raw source sample coverage for all 20 languages.
