@@ -44,6 +44,7 @@ class PreparedChunk:
     chunk_count: int
 
     input_text: str
+    input_ids: tuple[int, ...]
     input_token_count: int
 
 
@@ -105,7 +106,7 @@ def chunk_commit_record(
 
     special_tokens = tokenizer.num_special_tokens_to_add(pair=False)
 
-    prepared: list[tuple[FileSection, int, int, str, int]] = []
+    prepared: list[tuple[FileSection, int, int, str, tuple[int, ...]]] = []
 
     for file_section_index, section in enumerate(record.file_sections):
         header = f"File: {section.path}\nChange type: {section.change_type}\nDiff:\n"
@@ -155,12 +156,13 @@ def chunk_commit_record(
 
                 input_text = header + body_text
 
-                actual_count = len(
+                input_ids = tuple(
                     tokenizer.encode(
                         input_text,
                         add_special_tokens=True,
                     )
                 )
+                actual_count = len(input_ids)
 
                 if actual_count > max_source_tokens:
                     overflow = max(
@@ -169,12 +171,7 @@ def chunk_commit_record(
                     )
                     continue
 
-                rendered.append(
-                    (
-                        input_text,
-                        actual_count,
-                    )
-                )
+                rendered.append((input_text, input_ids))
 
             if overflow == 0 and len(rendered) == len(token_windows):
                 prepared.extend(
@@ -183,9 +180,9 @@ def chunk_commit_record(
                         file_section_index,
                         source_token_count,
                         input_text,
-                        token_count,
+                        input_ids,
                     )
-                    for input_text, token_count in rendered
+                    for input_text, input_ids in rendered
                 )
                 break
 
@@ -210,13 +207,14 @@ def chunk_commit_record(
             chunk_index=index,
             chunk_count=total_chunks,
             input_text=input_text,
-            input_token_count=token_count,
+            input_ids=input_ids,
+            input_token_count=len(input_ids),
         )
         for index, (
             section,
             file_section_index,
             source_token_count,
             input_text,
-            token_count,
+            input_ids,
         ) in enumerate(prepared)
     ]
