@@ -43,6 +43,28 @@ These are exact token-sequence fingerprints. They do not measure all semantic
 or near-duplicate overlap. Shared dependency files, wrapper files, copied
 files, and related repositories may contribute to the residual matches.
 
+## Cross-repository commit and input overlap
+
+A raw Git hash scan across all three partitions found 8,498 commit object
+hashes occurring in more than one repository. Every one of these hashes
+crosses validation and test only; no raw-hash overlap with train was found
+in this scan. The affected hashes connect 15 repository pairs (30
+repositories). The five largest pairs share 2,761, 1,048, 989, 878 and 787
+commit hashes respectively.
+
+A separate exact-input audit found 3,212 input signatures with multiple
+target-label variants across the train/evaluation boundary: 1,390 occur in
+train and test, 1,225 in train and validation, and 597 in all three splits.
+They involve 3,497 repositories and 8,455 commits. A graph built from these
+input links has one component of 3,118 repositories, showing why generic
+identical inputs must not automatically be treated as proof of a single
+repository family.
+
+The repair strategy is recorded in
+[split repair strategy](split_repair_strategy.md). The build pipeline now
+uses the global Git object hash for commit identity in future builds; this
+does not retroactively alter the original corpus.
+
 ## Path-category overlap audit
 
 The full-corpus path-category audit mapped 16,944 examples with duplicated

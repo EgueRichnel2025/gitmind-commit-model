@@ -105,6 +105,8 @@ automatically mean the dataset or model is approved for training.
 
 - [ ] Choose the evaluation isolation unit: repository, repository family,
   organization/fork family and/or time.
+- [x] Implement global raw Git object hash as commit identity for future builds.
+- [ ] Group verified shared-commit repository families before splitting.
 - [ ] Group exact duplicate commits and chunks before splitting.
 - [ ] Group exact normalized input duplicates across repositories.
 - [ ] Resolve near-duplicate groups and copied-file clusters.

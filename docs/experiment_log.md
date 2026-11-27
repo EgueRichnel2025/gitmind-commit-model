@@ -50,3 +50,30 @@
   validation/test leakage.
 - The local environment has no installed PyTorch package, so it is not ready
   for model training yet.
+
+## 2026-11-27 — Commit identity and split repair analysis
+
+### New findings
+
+- Confirmed that all 8,498 duplicate raw Git commit hashes in the original
+  corpus occur between validation and test, across 15 repository pairs.
+- Confirmed 3,212 exact input signatures with multiple target labels cross
+  the train/evaluation boundary: 1,390 train+test, 1,225 train+validation
+  and 597 across all three partitions.
+- The exact-input repository graph contains one component of 3,118 repos;
+  this is not safe to interpret as one fork family because generic identical
+  inputs can connect unrelated repositories.
+
+### Implementation
+
+- Changed future commit IDs to be global over the raw Git object hash rather
+  than scoped by repository.
+- Added `global_git_object_hash_v1` to the dataset build fingerprint.
+- Added tests for deterministic identity, hash normalization and chunk IDs.
+- Documented the family-aware and exact-input split repair sequence.
+
+### Validation
+
+- 47 tests passed.
+- Ruff lint and formatting checks passed.
+- No dataset rebuild or training run was started.
