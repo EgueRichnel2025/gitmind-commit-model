@@ -43,6 +43,9 @@ code modifications and generating relevant commit messages.
 ## Data Governance
 
 External datasets must be checked for their licenses and usage conditions.
+CommitChronicle declares 'other' and requires compliance with each source
+repository's original license; this project does not redistribute its
+corpus. See docs/license_review.md.
 Private source code, credentials and sensitive information must never be
 included without authorization.
 

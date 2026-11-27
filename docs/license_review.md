@@ -1,0 +1,103 @@
+# License and provenance review
+
+**Status: NOT CLEARED — training and artifact redistribution remain blocked.**
+
+This document records a preliminary source review, not legal advice or a
+formal legal opinion. It distinguishes the dataset container, the original
+source repositories, the base checkpoint, and this project's own code.
+
+## 1. CommitChronicle source dataset
+
+Source: JetBrains-Research/commit-chronicle on Hugging Face.
+
+- The dataset page declares its license as "other", not MIT, Apache-2.0, or
+  another single permissive license.
+- The dataset card states that it aggregates commits from repositories with
+  various licenses and that any use of the collected code must follow the
+  original licenses, including attribution clauses where relevant.
+- The dataset provides repository provenance and a license field for each
+  example. This metadata is useful evidence, but it does not itself prove
+  that every source file, commit, or repository was correctly classified.
+- The card also instructs researchers to use only public, non-personal
+  information where personal information is present, and not to use such
+  information for spam or sale.
+
+**Decision:** do not redistribute the raw or processed corpus as though it
+were covered by one permissive dataset license. Do not publish trained
+weights until source-license compatibility, attribution obligations,
+personal-data handling, and the intended use have been reviewed.
+
+## 2. Repository-level source code
+
+The preprocessing policy currently accepts these metadata labels:
+
+- MIT License
+- Apache License 2.0
+- BSD 3-Clause New or Revised License
+
+This is only a first-pass filter. Before training or releasing artifacts:
+
+- verify that the metadata corresponds to the repository revision from which
+  the commit was collected;
+- inspect missing, conflicting, dual, custom, and changed licenses;
+- check vendored dependencies and file-level copyright or license notices;
+- preserve source repository, commit hash, paths, and license provenance;
+- establish the required attribution and notice mechanism;
+- exclude repositories for which rights or provenance cannot be established.
+
+A repository-level label must not be treated as proof that every file in
+every historical commit is under that license.
+
+## 3. CodeT5-small base checkpoint and tokenizer
+
+Candidate: Salesforce/codet5-small.
+
+- The Hugging Face model page identifies the checkpoint with
+  apache-2.0 metadata.
+- The upstream Salesforce CodeT5 repository describes its source code as
+  BSD-3-Clause.
+- These are different artifacts and must not be conflated: the model
+  checkpoint/tokenizer files, the upstream implementation, and the
+  downstream training dataset need separate notices and provenance checks.
+- Pin the exact model revision and retain the relevant model card and license
+  text with the experiment record before downloading or distributing it.
+
+**Preliminary status:** candidate checkpoint appears to have an Apache-2.0
+model-card declaration, but the final artifact-level notice review is still
+open. This does not clear the training data or the resulting fine-tuned
+weights.
+
+## 4. GitMind Commit Model source code
+
+The repository's own source-code license is a separate release decision.
+Before publishing the project:
+
+- select and add a license file for this repository;
+- verify that every bundled dependency and copied snippet is compatible;
+- document the separate terms of the dataset and base checkpoint;
+- do not imply that a source-code license grants rights to the corpus or
+  model weights.
+
+## 5. Release gates
+
+| Artifact / activity | Current decision |
+| --- | --- |
+| Publish preprocessing and audit source code | Possible after this repository's own license is selected and checked |
+| Publish dataset manifests and aggregate statistics | Possible after privacy and provenance review |
+| Redistribute raw or processed CommitChronicle examples | Blocked |
+| Train on the corpus | Blocked pending legal/provenance review |
+| Publish fine-tuned weights | Blocked pending legal review of training data and checkpoint terms |
+| Publish evaluation code and synthetic fixtures | Possible after repository license review |
+
+## 6. Official references checked on 2026-11-27
+
+- CommitChronicle dataset card:
+  https://huggingface.co/datasets/JetBrains-Research/commit-chronicle
+- CodeT5-small model card:
+  https://huggingface.co/Salesforce/codet5-small
+- Salesforce CodeT5 upstream repository and BSD-3-Clause license:
+  https://github.com/salesforce/CodeT5
+
+This is a preliminary documentation checkpoint. It is not a substitute for
+review by a qualified legal professional before public model or dataset
+release.

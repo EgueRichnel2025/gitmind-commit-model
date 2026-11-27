@@ -119,3 +119,31 @@
 - Ruff lint and formatting passed.
 - The original 19 GB source-data directory remains unchanged.
 - The next clean processed dataset has not yet been built.
+
+## 2026-11-27 — Preliminary source and checkpoint license review
+
+### Findings
+
+- The upstream CommitChronicle dataset page declares "other", not a single
+  permissive dataset license.
+- Its card requires users to comply with the original licenses of collected
+  repository code and relevant attribution clauses.
+- The CodeT5-small Hugging Face model card declares Apache-2.0 metadata;
+  the upstream Salesforce CodeT5 source repository identifies its code
+  license as BSD-3-Clause. These artifacts must be reviewed separately.
+- Repository-level license labels are not proof of file-level rights across
+  every historical commit.
+
+### Decisions
+
+- Keep raw/processed corpus redistribution blocked.
+- Keep training and fine-tuned-weight publication blocked pending provenance,
+  notice, privacy and legal review.
+- Permit only a preliminary source-code and audit-tool release review after
+  selecting this repository's own license.
+
+### References
+
+- https://huggingface.co/datasets/JetBrains-Research/commit-chronicle
+- https://huggingface.co/Salesforce/codet5-small
+- https://github.com/salesforce/CodeT5

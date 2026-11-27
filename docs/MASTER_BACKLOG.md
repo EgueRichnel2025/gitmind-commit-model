@@ -24,8 +24,8 @@ automatically mean the dataset or model is approved for training.
 - [x] Pin the source dataset revision.
 - [x] Preserve the original license field in processed records.
 - [x] Exclude CommitBench from the current experiment configuration.
-- [ ] Review the source dataset license and usage terms.
-- [ ] Verify repository-level license evidence and provenance.
+- [x] Record the source dataset's 'other' license declaration and its explicit original-repository-license requirement.
+- [ ] Verify repository-level license evidence and provenance against the exact historical revisions.
 - [ ] Decide how to treat dual-licensed, unknown, mixed and conflicting
   repository license metadata.
 - [ ] Review code-hosting terms and dataset collection methodology.
@@ -121,7 +121,8 @@ automatically mean the dataset or model is approved for training.
 ## F7 — Tokenizer and model preparation
 
 - [ ] Verify checkpoint, tokenizer and library compatibility.
-- [ ] Review CodeT5-small license and model card.
+- [x] Perform a preliminary review of the CodeT5-small model card and upstream code license.
+- [ ] Complete artifact-level checkpoint/tokenizer notice and revision review.
 - [ ] Benchmark tokenizer coverage across the supported languages.
 - [ ] Compare 512-token inputs with longer context alternatives.
 - [ ] Reassess file-aware chunking and overlap.

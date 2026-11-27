@@ -57,3 +57,16 @@ The pipeline will:
 
 CommitChronicle is the only external dataset selected
 for the initial experiment.
+
+## License and redistribution warning
+
+The upstream CommitChronicle dataset declares its dataset license as
+"other". Its dataset card states that collected code remains subject to the
+original repository licenses and applicable attribution clauses. A
+repository-level license field is provenance metadata, not proof that every
+historical file is covered by that license. The raw or processed corpus must
+not be redistributed under a single assumed permissive license.
+
+See docs/license_review.md for the preliminary review and the release gates.
+Training and weight publication remain blocked until source revisions,
+notices, provenance, privacy and checkpoint terms are reviewed.
