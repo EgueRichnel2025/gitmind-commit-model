@@ -119,6 +119,7 @@ def main() -> None:
         "configuration": primary["configuration"],
         "revision": args.revision,
         "commit_identity_policy": "global_git_object_hash_v1",
+        "input_signature_split_policy": "first_official_split_wins_exact_input_v1",
         "expected_splits": list(split_map),
         "model": model,
         "tokenizer": type(tokenizer).__name__,

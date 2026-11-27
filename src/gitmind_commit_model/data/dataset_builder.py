@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import array
 import hashlib
 import json
 import os
+import sys
 import tempfile
 from collections import Counter
 from pathlib import Path
@@ -55,6 +57,16 @@ def stable_commit_id(commit_hash: str) -> str:
         raise ValueError("commit_hash must not be empty.")
     raw = f"git-commit\0{normalized_hash}".encode()
     return hashlib.sha256(raw).hexdigest()
+
+
+def stable_input_signature(input_ids: list[int] | tuple[int, ...]) -> str:
+    """Fingerprint an exact input token sequence for cross-split isolation."""
+    token_array = array.array("i", (int(token_id) for token_id in input_ids))
+    if token_array.itemsize != 4:
+        raise RuntimeError("Input signatures require 32-bit signed integers.")
+    if sys.byteorder != "little":
+        token_array.byteswap()
+    return hashlib.blake2b(token_array.tobytes(), digest_size=16).hexdigest()
 
 
 def stable_example_id(commit_id: str, chunk_index: int) -> str:

@@ -17,6 +17,7 @@ from gitmind_commit_model.data.dataset_builder import (
     prepare_commit_examples,
     remove_uncommitted_shards,
     stable_commit_id,
+    stable_input_signature,
     validate_parquet_shard,
     write_parquet_shard,
 )
@@ -93,6 +94,32 @@ class DatasetBuildLock:
             self.path.unlink(missing_ok=True)
 
 
+def filter_cross_split_input_examples(
+    examples: list[dict[str, Any]],
+    *,
+    split: str,
+    known_signature_splits: dict[str, str],
+) -> tuple[list[dict[str, Any]], dict[str, str], int, int]:
+    """Keep exact inputs in their first official split, retaining target variants."""
+    kept_examples: list[dict[str, Any]] = []
+    new_signatures: dict[str, str] = {}
+    commits_before = {str(example["commit_id"]) for example in examples}
+    skipped_examples = 0
+
+    for example in examples:
+        signature = stable_input_signature(example["input_ids"])
+        assigned_split = known_signature_splits.get(signature)
+        if assigned_split is not None and assigned_split != split:
+            skipped_examples += 1
+            continue
+        kept_examples.append(example)
+        new_signatures[signature] = split
+
+    commits_after = {str(example["commit_id"]) for example in kept_examples}
+    commits_without_examples = len(commits_before - commits_after)
+    return kept_examples, new_signatures, skipped_examples, commits_without_examples
+
+
 class DatasetBuildRegistry:
     """SQLite source of truth for stream cursors, repositories and durable shards."""
 
@@ -136,6 +163,12 @@ class DatasetBuildRegistry:
                 repository_key TEXT NOT NULL,
                 split TEXT NOT NULL
             );
+            CREATE TABLE IF NOT EXISTS input_signatures (
+                input_signature TEXT PRIMARY KEY,
+                split TEXT NOT NULL
+            );
+            CREATE INDEX IF NOT EXISTS idx_input_signatures_split
+                ON input_signatures(split);
             CREATE TABLE IF NOT EXISTS shards (
                 split TEXT NOT NULL,
                 part_index INTEGER NOT NULL,
@@ -216,6 +249,22 @@ class DatasetBuildRegistry:
             existing.update(str(row["commit_id"]) for row in rows)
         return existing
 
+    def input_signature_splits(self, signatures: list[str]) -> dict[str, str]:
+        """Return the first assigned split for known exact input signatures."""
+        existing: dict[str, str] = {}
+        for offset in range(0, len(signatures), 500):
+            batch = signatures[offset : offset + 500]
+            if not batch:
+                continue
+            placeholders = ",".join("?" for _ in batch)
+            rows = self.connection.execute(
+                "SELECT input_signature, split FROM input_signatures "
+                f"WHERE input_signature IN ({placeholders})",
+                batch,
+            ).fetchall()
+            existing.update({str(row["input_signature"]): str(row["split"]) for row in rows})
+        return existing
+
     def committed_parts(self, split: str) -> list[dict[str, Any]]:
         rows = self.connection.execute(
             "SELECT * FROM shards WHERE split=? ORDER BY part_index", (split,)
@@ -247,6 +296,7 @@ class DatasetBuildRegistry:
         examples: list[dict[str, Any]],
         repositories: dict[str, str],
         commit_ids: dict[str, str],
+        input_signatures: dict[str, str],
         rows_examined: int,
         stream_state: dict[str, Any],
         completed: bool,
@@ -287,6 +337,11 @@ class DatasetBuildRegistry:
                         "VALUES(?, ?, ?)",
                         (commit_id, repository_key, split),
                     )
+
+                self.connection.executemany(
+                    "INSERT OR IGNORE INTO input_signatures(input_signature, split) VALUES(?, ?)",
+                    list(input_signatures.items()),
+                )
 
                 if shard_metadata is not None:
                     self.connection.execute(
@@ -378,6 +433,14 @@ class DatasetBuildRegistry:
         cross_split_rows_skipped = sum(
             item["cross_split_rows_skipped"] for item in split_summaries.values()
         )
+        cross_split_input_examples_skipped = sum(
+            json.loads(row["rejected_json"]).get("cross_split_duplicate_input_examples", 0)
+            for row in self.connection.execute("SELECT rejected_json FROM split_state").fetchall()
+        )
+        cross_split_input_commits_skipped = sum(
+            json.loads(row["rejected_json"]).get("cross_split_duplicate_input_commits", 0)
+            for row in self.connection.execute("SELECT rejected_json FROM split_state").fetchall()
+        )
         manifest = {
             "schema_version": 1,
             "dataset": metadata,
@@ -387,6 +450,8 @@ class DatasetBuildRegistry:
             ),
             "repository_partition_overlaps": len(overlaps),
             "cross_split_rows_skipped_total": cross_split_rows_skipped,
+            "cross_split_input_examples_skipped_total": (cross_split_input_examples_skipped),
+            "cross_split_input_commits_skipped_total": (cross_split_input_commits_skipped),
             "splits": split_summaries,
         }
         atomic_write_json(output_directory / "manifest.json", manifest)
@@ -470,6 +535,30 @@ def build_dataset_split(
             duplicate_commits += duplicate_count
             rejected["duplicate_commit"] += duplicate_count
 
+        # The official split order is train -> validation -> test. Exact input
+        # signatures are assigned to the first split in which they occur.
+        # Target variants remain together in that split; only later-split
+        # examples with the same exact input are excluded.
+        pending_signatures = {
+            stable_input_signature(example["input_ids"]) for example in pending_examples
+        }
+        known_signatures = registry.input_signature_splits(list(pending_signatures))
+        (
+            pending_examples,
+            new_input_signatures,
+            skipped_input_examples,
+            commits_without_examples,
+        ) = filter_cross_split_input_examples(
+            pending_examples,
+            split=split,
+            known_signature_splits=known_signatures,
+        )
+        if commits_without_examples:
+            accepted_commits -= commits_without_examples
+            rejected["cross_split_duplicate_input_commits"] += commits_without_examples
+        if skipped_input_examples:
+            rejected["cross_split_duplicate_input_examples"] += skipped_input_examples
+
         stream_state = {"source_row_offset": rows_examined}
         shard = registry.commit_batch(
             split=split,
@@ -478,6 +567,7 @@ def build_dataset_split(
             examples=pending_examples,
             repositories=pending_repositories,
             commit_ids=pending_commits,
+            input_signatures=new_input_signatures,
             rows_examined=rows_examined,
             stream_state=stream_state,
             completed=completed,
