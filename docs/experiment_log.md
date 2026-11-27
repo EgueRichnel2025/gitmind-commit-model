@@ -231,3 +231,18 @@ are available.
 - Targeted tests: 4 passed; Ruff lint and format checks passed.
 - The full 404-shard F4 repaired dataset validation will be run after the
   independent cross-split audit completes.
+
+## 2026-11-27 — Full F4 repair, independent leakage audit and shard verification
+
+- Repaired the existing processed Parquet corpus into a separate output tree;
+  the original source corpus remained read-only.
+- Independently audited exact input IDs, input-target pairs, raw Git commit
+  hashes and normalized repository names across train/validation/test.
+- Verified every repaired shard against the manifest: schema, rows, bytes and
+  SHA-256; checked the repair SQLite registry with PRAGMA quick_check.
+- Final counts and residual overlaps are recorded in
+  docs/f4_data_repair_results.md.
+- This evidence does not cover near-duplicates, repository families,
+  source-license clearance or checkpoint/tokenizer redistribution rights.
+- Model training remains unauthorized until all legal and data-quality gates
+  are resolved.

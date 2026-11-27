@@ -98,7 +98,7 @@ automatically mean the dataset or model is approved for training.
 - [ ] Preserve resumability and shard checksums.
 - [ ] Record original rows, retained commits, rejected commits and filtered
   file sections separately.
-- [ ] Validate counts, schemas, checksums and registry integrity.
+- [x] Validate counts, schemas, checksums and registry integrity.
 - [ ] Produce category-specific quality reports.
 - [ ] Compare old and new corpus distributions.
 - [ ] Review sampled examples from every programming language and split.
@@ -115,10 +115,10 @@ automatically mean the dataset or model is approved for training.
 - [ ] Resolve near-duplicate groups and copied-file clusters.
 - [ ] Define deterministic grouping and assignment algorithms.
 - [ ] Rebuild train/validation/test without overlap under the approved policy.
-- [ ] Verify no exact raw commit, input or input-target signatures cross splits.
+- [x] Verify no exact raw commit, input or input-target signatures cross splits.
 - [ ] Verify no repository or grouped repository family crosses splits.
-- [ ] Report retained and discarded examples after de-duplication.
-- [ ] Freeze split manifest and checksums.
+- [x] Report retained and discarded examples after de-duplication.
+- [x] Freeze split manifest and checksums.
 - [ ] Do not use test data for model or hyperparameter decisions.
 
 ## F7 — Tokenizer and model preparation
@@ -203,8 +203,9 @@ filtering tests, and audit documentation.
 
 **Hard gates before training:** license/provenance review complete; clean
 corpus rebuilt in a new output directory; leakage-free three-way split
-verified; training environment with PyTorch available. The full audit of the
-existing processed corpus is currently running; no zero-leakage claim is made.
+verified; training environment with PyTorch available. The independent exact leakage audit and shard-integrity verification are recorded in
+[docs/f4_data_repair_results.md](f4_data_repair_results.md). Near-duplicate and
+repository-family isolation remain open; no broader zero-leakage claim is made.
 
 **Hard gates before model release:** scientific evaluation completed; base
 checkpoint and tokenizer rights checked; model-weight redistribution review
@@ -229,5 +230,5 @@ completed.
 - [x] Regenerate global commit and example identifiers in repaired output.
 - [x] Test repository, commit-hash and exact-input isolation on synthetic Parquet.
 - [ ] Run the utility against the rebuilt clean corpus.
-- [ ] Review and repair every remaining cross-split overlap.
+- [x] Review and repair every remaining exact cross-split overlap.
 - [ ] Add a near-duplicate analysis pass.

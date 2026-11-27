@@ -1,31 +1,26 @@
 # F4 — Full processed-corpus repair and verification
 
-**Status:** EXACT SPLIT CHECKS PASSED
+**Status:** EXACT SPLIT CHECKS AND SHARD INTEGRITY PASSED
 
-- Source dataset: /home/richnel/Projet/gitmind-commit-model-data/commit_chronicle
-- Repaired dataset: /home/richnel/Projet/gitmind-commit-model-data/commit_chronicle_f4_repaired
-- Original audit: /home/richnel/Projet/gitmind-commit-model-data/audit_f4_existing_processed/leakage_report.json
-- Repaired audit: /home/richnel/Projet/gitmind-commit-model-data/audit_f4_repaired/leakage_report.json
+- Source corpus: `commit_chronicle/` (read-only).
+- Repaired corpus: `commit_chronicle_f4_repaired/`.
+- Independent audit: `audit_f4_repaired/leakage_report.json`.
+- Physical integrity: `audit_f4_repaired/integrity_report.json`.
 - Original source Parquet files were not modified.
-- Training remains unauthorized; licensing and provenance review is incomplete.
-
-## Original processed dataset
-
-| Split | Examples audited |
-|---|---:|
-| train | 29,068,229 |
-| validation | 5,721,292 |
-| test | 5,474,303 |
+- Training remains unauthorized pending licensing, provenance and quality reviews.
 
 ## Repaired dataset
 
-| Split | Source examples | Retained examples | Commits | Repositories |
-|---|---:|---:|---:|---:|
-| train | 29,068,229 | 29,068,229 | 7,334,986 | 9,516 |
-| validation | 5,721,292 | 5,718,143 | 1,488,143 | 1,210 |
-| test | 5,474,303 | 5,437,674 | 1,408,500 | 1,216 |
+| Split | Source examples | Retained examples | Accepted commits | Repositories | Shards verified |
+|---|---:|---:|---:|---:|---:|
+| train | 29,068,229 | 29,068,229 | 7,334,986 | 9,516 | 291/291 |
+| validation | 5,721,292 | 5,718,143 | 1,488,143 | 1,210 | 58/58 |
+| test | 5,474,303 | 5,437,674 | 1,408,500 | 1,216 | 55/55 |
 
-## Independent cross-split verification
+**Total retained examples:** 40,224,046.
+**Physical shard integrity:** PASS.
+
+## Independent exact cross-split verification
 
 | Check | Residual overlaps |
 |---|---:|
@@ -35,7 +30,8 @@
 | repositories | 0 |
 
 The audit checks exact token-ID equality, exact input-target equality, raw Git commit hashes,
-and repository names. It does not detect semantic or near-duplicate code.
+and normalized repository names. It does not detect semantic/near-duplicate code or
+repository families such as forks and copied repositories.
 
 ## Repair exclusions
 
@@ -58,7 +54,8 @@ and repository names. It does not detect semantic or near-duplicate code.
 
 ## Remaining release gates
 
-- Review false positives and false negatives in the preprocessing filters.
+- Review false-positive/false-negative samples from every preprocessing category.
 - Complete repository-revision license and provenance verification.
-- Complete near-duplicate analysis and repository-family review.
-- Do not train or publish model weights until the legal/data gates are cleared.
+- Review near-duplicates, copied-file clusters and repository/fork families.
+- Confirm CodeT5 checkpoint/tokenizer artifact rights and notices.
+- Do not train or publish model weights until legal and data-quality gates are cleared.
