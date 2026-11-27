@@ -97,3 +97,25 @@
 - Ruff formatting check passed.
 - CLI help was exercised successfully.
 - No full-corpus audit or dataset rebuild was started.
+
+## 2026-11-27 — Prevent exact input leakage during dataset construction
+
+### Implementation
+
+- Added a global BLAKE2b-128 input signature over canonical int32 token IDs.
+- Added a SQLite registry mapping each exact input signature to its first
+  official split.
+- Enforced train -> validation -> test precedence during each durable flush.
+- Kept all target variants for an identical input together in the first
+  partition; later partitions drop only the repeated examples.
+- Preserved unique chunks from partially overlapping commits.
+- Counted fully excluded commits and skipped examples in split rejection
+  metadata and the dataset manifest.
+- Added the policy to the dataset fingerprint to force a fresh output build.
+
+### Validation
+
+- 59 tests passed.
+- Ruff lint and formatting passed.
+- The original 19 GB source-data directory remains unchanged.
+- The next clean processed dataset has not yet been built.

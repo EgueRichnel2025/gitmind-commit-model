@@ -211,6 +211,9 @@ completed.
 - [x] Persist counts in SQLite and a JSON report.
 - [x] Add synthetic Parquet tests for cross-split duplicates.
 - [x] Document audit invocation and limitations.
+- [x] Assign exact input signatures to the first official split during future builds.
+- [x] Keep conflicting target variants for an identical input together in that split.
+- [x] Persist signature assignments atomically with shard and checkpoint metadata.
 - [ ] Run the utility against the rebuilt clean corpus.
 - [ ] Review and repair every remaining cross-split overlap.
 - [ ] Add a near-duplicate analysis pass.

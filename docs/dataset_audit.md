@@ -104,3 +104,14 @@ on path labels alone.
 Counts above are copied from the local manifest and audit JSON reports
 generated for the pinned dataset revision. They are not a claim that a clean,
 leakage-free training dataset has already been produced.
+
+## Prospective split protections in the builder
+
+The next dataset build includes two additional cross-split protections:
+global raw Git commit identity and first-official-split assignment for exact
+input token signatures. Exact input target variants are retained together
+in their first partition; repeated inputs are not emitted into later
+partitions. The registry commits input signatures transactionally with
+split progress. These protections do not retroactively clean the original
+source corpus or any previously generated Parquet output. Run the leakage
+audit on the rebuilt output before authorizing training.

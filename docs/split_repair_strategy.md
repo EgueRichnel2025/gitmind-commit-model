@@ -34,6 +34,29 @@ causes the resumable registry to deduplicate identical raw commit objects
 across repositories and partitions in a new build. The existing corpus and
 its commit IDs remain unchanged.
 
+### Exact input-signature assignment
+
+**Implemented for future builds:** the resumable registry now records a
+BLAKE2b-128 fingerprint of each exact `input_ids` sequence and the first
+official partition in which it appears. The official order is train,
+validation, then test.
+
+- An exact input first seen in train cannot be emitted again in validation
+  or test.
+- If first seen in validation, it cannot be emitted again in test.
+- All target-message variants for the same input are retained together in
+  the first partition where that input occurs.
+- A commit with both repeated and unique chunks keeps its unique chunks.
+- A commit whose every chunk was already seen in an earlier partition is
+  counted and excluded from the later partition.
+- The registry writes signatures in the same SQLite transaction as the
+  durable split checkpoint and shard metadata.
+- The policy identifier `first_official_split_wins_exact_input_v1` is part
+  of the dataset build fingerprint.
+
+This is exact-match protection, not a near-duplicate detector. The original
+source partitions and any existing built dataset are unchanged.
+
 ### Exact input signatures with different target labels
 
 The input-only repository-link audit found 3,212 exact input signatures
