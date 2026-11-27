@@ -114,3 +114,12 @@ Remaining checks before a public release:
 This is a preliminary documentation checkpoint. It is not a substitute for
 review by a qualified legal professional before public model or dataset
 release.
+
+## 7. Direct dependency inventory
+
+A preliminary installed-package metadata inventory is recorded in
+docs/dependency_license_inventory.md. The currently installed direct
+project/experiment dependencies report MIT or Apache-2.0 metadata. This is
+not a complete transitive SBOM, and the project does not yet commit a fully
+pinned environment lock. A formal release still requires release-specific
+license verification and generated SBOM/notice review.

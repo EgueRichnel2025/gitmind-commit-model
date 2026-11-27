@@ -206,3 +206,15 @@ filtering policy, because the processed Parquet records do not retain the
 complete original diff text. A separate raw-source rebuild with the F4
 filtering policy is still required when the pinned original source shards
 are available.
+
+## 2026-11-27 — Preliminary direct dependency license inventory
+
+- Inspected installed distribution metadata for direct runtime, experiment
+  and development dependencies.
+- PyYAML, pytest and Ruff report MIT metadata.
+- datasets, PyArrow, huggingface-hub, Transformers, Tokenizers and
+  SentencePiece report Apache-2.0/Apache metadata or the Apache classifier.
+- PyTorch is not installed in the current environment.
+- Added docs/dependency_license_inventory.md.
+- This is not a transitive SBOM and does not replace exact release-license
+  verification.

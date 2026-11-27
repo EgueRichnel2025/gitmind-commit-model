@@ -47,6 +47,8 @@ automatically mean the dataset or model is approved for training.
 - [x] Validate repository partition assignment during construction.
 - [x] Preserve source repository, hash, language, license and file metadata.
 - [ ] Add a documented reproducible environment lock.
+- [x] Record preliminary license metadata for installed direct dependencies.
+- [ ] Generate and review a complete transitive SBOM from the pinned environment.
 - [ ] Add a storage-capacity and runtime estimate before full rebuilds.
 
 ## F3 — Dataset audit and leakage diagnosis
@@ -179,6 +181,8 @@ automatically mean the dataset or model is approved for training.
 - [x] Select Apache-2.0 for original project source code and documentation only.
 - [x] Add LICENSE, NOTICE and package license metadata.
 - [ ] Verify all bundled third-party code and notices before public release.
+- [x] Record a preliminary direct dependency license inventory.
+- [ ] Complete release-specific transitive dependency/license notice review.
 - [ ] Add contribution, conduct and security policies.
 - [ ] Add reproducible setup and development instructions.
 - [ ] Publish dataset preparation code without redistributing restricted data.
