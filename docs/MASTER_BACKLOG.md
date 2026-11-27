@@ -220,6 +220,8 @@ completed.
 - [x] Persist counts in SQLite and a JSON report.
 - [x] Add synthetic Parquet tests for cross-split duplicates.
 - [x] Document audit invocation and limitations.
+- [x] Add a manifest validator for Parquet inventory, schema, rows, size and SHA-256.
+- [x] Test manifest validation and corrupted/missing/extra shard detection.
 - [x] Assign exact input signatures to the first official split during future builds.
 - [x] Keep conflicting target variants for an identical input together in that split.
 - [x] Persist signature assignments atomically with shard and checkpoint metadata.

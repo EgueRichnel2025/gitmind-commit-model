@@ -218,3 +218,16 @@ are available.
 - Added docs/dependency_license_inventory.md.
 - This is not a transitive SBOM and does not replace exact release-license
   verification.
+
+## 2026-11-27 — Physical Parquet manifest validator
+
+- Added a separate validator for dataset manifest completeness, split
+  inventory, unexpected/missing shards, Arrow schemas, row counts, byte sizes
+  and SHA-256 digests.
+- Added tests for a valid dataset, corrupted shard bytes, missing/extra
+  shards, and report-path safety.
+- A corruption test confirmed the validator records size/hash mismatches
+  before attempting to parse an unreadable Parquet footer.
+- Targeted tests: 4 passed; Ruff lint and format checks passed.
+- The full 404-shard F4 repaired dataset validation will be run after the
+  independent cross-split audit completes.
