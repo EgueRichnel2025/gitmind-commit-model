@@ -157,3 +157,28 @@
 - Explicitly excluded CommitChronicle data, third-party code, base
   checkpoints, tokenizers and trained weights from this project's license.
 - Third-party dependency and copied-code notice review remains open.
+
+## 2026-11-27 — Processed dataset repair utility
+
+### Implementation
+
+- Added a streaming Parquet-to-Parquet repair command for existing processed
+  datasets.
+- Added first-split repository assignment and global raw Git commit-hash
+  deduplication.
+- Added exact input-signature isolation while retaining all target variants
+  in the first split where an input occurs.
+- Recomputed global commit IDs and stable example IDs.
+- Added repair manifest and report output; original source Parquet is never
+  modified.
+- Added synthetic integration tests that run the exact leakage auditor on
+  repaired output.
+
+### Validation
+
+- 61 tests passed.
+- Ruff lint and formatting passed.
+- Repair CLI help passed when invoked with PYTHONPATH=src.
+- The full-corpus audit of the original processed dataset is running
+  separately. The repaired full corpus has not yet been built.
+- Training remains disabled.

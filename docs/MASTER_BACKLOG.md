@@ -190,7 +190,7 @@ automatically mean the dataset or model is approved for training.
 
 ## Current phase and hard gates
 
-**Current phase:** F4 — preprocessing policy implementation and validation.
+**Current phase:** F4/F6 — preprocessing policy, full-corpus leakage audit and split repair.
 
 **Completed in this work session:** repository recovery, three integration
 commits, file-section filtering, filtering counters, policy fingerprint,
@@ -198,7 +198,8 @@ filtering tests, and audit documentation.
 
 **Hard gates before training:** license/provenance review complete; clean
 corpus rebuilt in a new output directory; leakage-free three-way split
-verified; training environment with PyTorch available.
+verified; training environment with PyTorch available. The full audit of the
+existing processed corpus is currently running; no zero-leakage claim is made.
 
 **Hard gates before model release:** scientific evaluation completed; base
 checkpoint and tokenizer rights checked; model-weight redistribution review
@@ -217,6 +218,9 @@ completed.
 - [x] Assign exact input signatures to the first official split during future builds.
 - [x] Keep conflicting target variants for an identical input together in that split.
 - [x] Persist signature assignments atomically with shard and checkpoint metadata.
+- [x] Implement a streaming repair tool for existing processed Parquet data.
+- [x] Regenerate global commit and example identifiers in repaired output.
+- [x] Test repository, commit-hash and exact-input isolation on synthetic Parquet.
 - [ ] Run the utility against the rebuilt clean corpus.
 - [ ] Review and repair every remaining cross-split overlap.
 - [ ] Add a near-duplicate analysis pass.
