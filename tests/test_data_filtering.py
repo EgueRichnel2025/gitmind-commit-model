@@ -257,3 +257,113 @@ def test_public_ip_file_section_is_removed() -> None:
     result = filter_commit_record(record, additional_exclusion_reasons=reasons)
     assert result.record is not None
     assert [item.path for item in result.record.file_sections] == ["src/main.py"]
+
+
+def test_dataset_builder_excludes_email_section_and_keeps_code_section() -> None:
+    from collections import Counter
+
+    from gitmind_commit_model.data.dataset_builder import prepare_commit_examples
+
+    row = {
+        "repo": "example/project",
+        "hash": "1234567890abcdef",
+        "message": "Fix request validation",
+        "language": "Python",
+        "license": "MIT License",
+        "mods": [
+            {
+                "old_path": "src/contact.py",
+                "new_path": "src/contact.py",
+                "change_type": "MODIFIED",
+                "diff": "+OWNER = 'alice@example.com'",
+            },
+            {
+                "old_path": "src/validator.py",
+                "new_path": "src/validator.py",
+                "change_type": "MODIFIED",
+                "diff": "+def validate(value):\n+    return value is not None",
+            },
+        ],
+    }
+    filtered = Counter()
+    examples, reason = prepare_commit_examples(
+        row,
+        CharacterTokenizer(),
+        source_row_index=99,
+        max_source_tokens=256,
+        filtering_counts=filtered,
+    )
+    assert reason is None
+    assert len(examples) == 1
+    assert examples[0]["file_path"] == "src/validator.py"
+    assert filtered["filtered_file_section:email"] == 1
+
+
+def test_dataset_builder_rejects_personal_data_in_target_message() -> None:
+    from collections import Counter
+
+    from gitmind_commit_model.data.dataset_builder import prepare_commit_examples
+
+    row = {
+        "repo": "example/project",
+        "hash": "abcdef123456",
+        "message": "Fix contact for alice@example.com",
+        "language": "Python",
+        "license": "MIT License",
+        "mods": [
+            {
+                "old_path": "src/app.py",
+                "new_path": "src/app.py",
+                "change_type": "MODIFIED",
+                "diff": "+return True",
+            }
+        ],
+    }
+    filtered = Counter()
+    examples, reason = prepare_commit_examples(
+        row,
+        CharacterTokenizer(),
+        source_row_index=100,
+        filtering_counts=filtered,
+    )
+    assert examples == []
+    assert reason == "personal_data_in_target"
+    assert filtered["rejected_target_personal_data:email"] == 1
+
+
+def test_dataset_builder_rejects_credential_even_if_in_filtered_lockfile() -> None:
+    from collections import Counter
+
+    from gitmind_commit_model.data.dataset_builder import prepare_commit_examples
+
+    row = {
+        "repo": "example/project",
+        "hash": "abcdef123457",
+        "message": "Refresh dependencies",
+        "language": "JavaScript",
+        "license": "MIT License",
+        "mods": [
+            {
+                "old_path": "package-lock.json",
+                "new_path": "package-lock.json",
+                "change_type": "MODIFIED",
+                "diff": "+token=ghp_123456789012345678901234567890123456",
+            },
+            {
+                "old_path": "src/app.js",
+                "new_path": "src/app.js",
+                "change_type": "MODIFIED",
+                "diff": "+console.log('ok')",
+            },
+        ],
+    }
+    filtered = Counter()
+    examples, reason = prepare_commit_examples(
+        row,
+        CharacterTokenizer(),
+        source_row_index=101,
+        filtering_counts=filtered,
+    )
+    assert examples == []
+    assert reason == "potential_sensitive_content"
+    assert filtered["rejected_secret:github_token"] == 1

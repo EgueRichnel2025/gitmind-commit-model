@@ -10,8 +10,10 @@ dataset:
   re_split: false
   validate_repository_isolation: true
   source_revision: 5fd076e67b812a9f3d1999e5e40f71715f84bb51
-  processed_repair: commit_chronicle_f4_raw_rebuilt
+  processed_repair: commit_chronicle_f4_family_repaired
   test_holdout: locked_until_final_evaluation
+  raw_diff_filtering_rebuild_status: pending_source_shard_recovery
+  near_duplicate_audit_status: sampled_audit_in_progress
 training:
   num_train_epochs: 3
   learning_rate: 5.0e-05
@@ -20,6 +22,9 @@ training:
   per_device_train_batch_size: 2
   gradient_accumulation_steps: 8
   precision: auto
+  authorized: false
+  authorization_reason: source license, provenance, raw F4 rebuild and near-duplicate
+    review remain open
 model:
   checkpoint: Salesforce/codet5-small
   revision: b1ee9570c289f21b5922b9c768a1ce12957bf968

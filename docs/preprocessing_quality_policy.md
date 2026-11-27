@@ -128,3 +128,18 @@ commit messages or detected values.
 The complete stratified sample review remains open until all 20 expected
 languages and all source shards are available. Review false positives such as
 example/documentation contact strings separately from real personal data.
+
+## Processed token-distribution sample (2026-11-27)
+
+The separate processed-Parquet quality sample covered 38,784 rows across all
+404 shards. It saw 19 of the 20 languages in the original dataset. No sampled
+source sequence exceeded 512 tokens and no sampled target exceeded 128 tokens.
+The train/validation/test mean source lengths were approximately 327/328/320
+tokens; the mean target lengths were approximately 17/19/17 tokens. About
+34–36% of samples had at least 500 source tokens. This supports testing a
+longer-context setting as a separate experiment, not changing the current
+512-token baseline without model and evaluation evidence.
+
+Sampling used the first batch of selected row groups, so these are
+descriptive sample statistics, not full-dataset exact distributions or a
+complete language audit.

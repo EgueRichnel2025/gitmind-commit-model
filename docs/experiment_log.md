@@ -295,3 +295,45 @@ are available.
 - Started a separate full family-aware repair output and resumed raw-source
   shard recovery through the classic HTTP transport.
 - Training remains unauthorized.
+
+## 2026-11-27 — Processed-data quality sample and near-duplicate audit
+
+- Sampled all 404 repaired Parquet shards: 38,784 examples across train,
+  validation and test, covering 19 programming languages.
+- Sampled source lengths had max 512 and no values over 512; sampled target
+  lengths had max 120 and no values over 128.
+- Around one third of sampled source windows were at least 500 tokens,
+  supporting a future context-length experiment but not changing the 512-token
+  baseline before evaluation.
+- Added an LSH/SimHash plus 5-token shingle Jaccard near-duplicate audit.
+  Initial 7-bit SimHash threshold produced no verified candidates; its
+  threshold was increased to 12 bits for a calibrated second pass.
+- Added builder-level tests that verify email-bearing sections are excluded,
+  target messages containing personal data are rejected, and credentials
+  remain fatal even when located in a file type otherwise filtered.
+- Training configuration explicitly states that authorization remains false.
+
+## 2026-11-27 — F4/F6 additional quality and similarity checks
+
+### Processed-corpus quality sample
+
+- Sampled 38,784 examples across 291 train, 58 validation and 55 test shards.
+- Observed 19 languages across the three partitions.
+- Sampled source lengths: mean 327/328/320, median 319/323/304,
+  max 512 tokens for train/validation/test respectively.
+- Sampled target lengths: mean 17/19/17, medians 12/13/12, max 120/111/119.
+- No sampled source exceeded 512 tokens and no sampled target exceeded 128.
+- Approximately 34–36% of sampled source chunks were at least 500 tokens.
+- These are sample estimates from the first batch of selected row groups,
+  not exact corpus-wide distributions.
+
+### Near-duplicate screening
+
+- Sampled 9,688 examples across the 404 repaired shards.
+- Generated 700,794 distinct cross-split candidate pairs using 64-bit
+  SimHash LSH over 5-token shingles.
+- Nineteen candidates were within 12 SimHash bits; none also met the 0.85
+  shingle-Jaccard threshold.
+- No verified near-duplicate pair was found in this sample. This is not a
+  full-corpus near-duplicate clearance; the sample and LSH method can miss
+  related code. Larger review remains open.

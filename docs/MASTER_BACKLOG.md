@@ -82,6 +82,7 @@ automatically mean the dataset or model is approved for training.
 - [x] Record removed file-section counts by category.
 - [x] Version the policy in the dataset build fingerprint.
 - [x] Add tests for filtering behavior and counter propagation.
+- [x] Test builder-level email-section exclusion, target rejection and secret detection.
 - [x] Separate credential secrets from email/public-IP personal-data handling.
 - [x] Remove only the personal-data-bearing file section in mixed commits.
 - [x] Exclude private/test IP literals from public-IP personal-data detection.
@@ -100,7 +101,7 @@ automatically mean the dataset or model is approved for training.
 - [x] Create a new output directory and keep the original processed corpus read-only.
 - [x] Produce a split-repaired copy from existing processed Parquet.
 - [ ] Rebuild train, validation and test from raw diffs with the versioned
-  file-section preprocessing policy.
+  file-section preprocessing policy (source shard recovery is in progress).
 - [ ] Preserve resumability and shard checksums.
 - [ ] Record original rows, retained commits, rejected commits and filtered
   file sections separately.
@@ -234,6 +235,8 @@ completed.
 - [x] Add synthetic Parquet tests for cross-split duplicates.
 - [x] Document audit invocation and limitations.
 - [x] Add a manifest validator for Parquet inventory, schema, rows, size and SHA-256.
+- [x] Sample processed shards for language, license, token-length and chunk distributions.
+- [x] Sample near duplicates with token shingles, SimHash/LSH and Jaccard verification.
 - [x] Test manifest validation and corrupted/missing/extra shard detection.
 - [x] Assign exact input signatures to the first official split during future builds.
 - [x] Keep conflicting target variants for an identical input together in that split.
@@ -243,4 +246,7 @@ completed.
 - [x] Test repository, commit-hash and exact-input isolation on synthetic Parquet.
 - [ ] Run the utility against the rebuilt clean corpus.
 - [x] Review and repair every remaining exact cross-split overlap.
-- [ ] Add a near-duplicate analysis pass.
+- [x] Add a sampled near-duplicate audit pass using 5-token shingles and SimHash/LSH.
+- [x] Run the sampled near-duplicate audit across all 404 repaired Parquet shards.
+- [ ] Complete near-duplicate/fork-family review on raw diffs and larger samples.
+- [ ] Review sampled near-duplicate candidates and run a full-corpus or stronger holdout analysis.

@@ -58,3 +58,13 @@ a model card. Artifact-level rights and notices therefore remain under
 review. No model weights are being published or trained at this stage.
 
 See docs/license_review.md and docs/dependency_license_inventory.md.
+
+## Model-readiness gate
+
+The model config and tokenizer have passed local compatibility validation,
+but the checkpoint weights are not cached and PyTorch is not installed in
+the project environment. The local MX550 has only 2 GB VRAM. F7 is therefore
+complete for reproducible configuration/tokenizer preparation only; it is
+not a loaded model or an environment ready for fine-tuning. Training remains
+disabled pending the data rebuild, provenance/license review and a suitable
+cloud GPU environment.

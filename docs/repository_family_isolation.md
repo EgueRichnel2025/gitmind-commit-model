@@ -67,3 +67,11 @@ zero cross-split raw hashes, exact input signatures, input-target signatures
 and repository names, and the manifest validator verifies every shard.
 Near-duplicate and broader organization/fork-family analysis remain separate
 quality gates.
+
+## Current full-data operation
+
+The family-aware repair is being executed into a fresh directory named
+`commit_chronicle_f4_family_repaired`. It reads the exact-deduplicated
+processed Parquet dataset in train/validation/test order, applies all 15
+family assignments, and retains exact commit/input protections. Its
+independent audit and shard-integrity validation have not yet completed.
