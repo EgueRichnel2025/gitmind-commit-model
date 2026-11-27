@@ -1,13 +1,17 @@
 # Preliminary training configuration.
-# Hardware-dependent parameters will be adjusted in Google Colab.
+# Hardware-dependent parameters will be finalized in the Colab training phase.
 
 seed: 42
 
 dataset:
-  train_ratio: 0.80
-  validation_ratio: 0.10
-  test_ratio: 0.10
-  split_strategy: "by_repository"
+  source: "JetBrains-Research/commit-chronicle"
+  partitions:
+    train: "train"
+    validation: "validation"
+    test: "test"
+  split_strategy: "preserve_official_source_partitions"
+  re_split: false
+  validate_repository_isolation: true
 
 training:
   num_train_epochs: 3
