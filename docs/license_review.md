@@ -10,8 +10,11 @@ source repositories, the base checkpoint, and this project's own code.
 
 Source: JetBrains-Research/commit-chronicle on Hugging Face.
 
-- The dataset page declares its license as "other", not MIT, Apache-2.0, or
-  another single permissive license.
+- The Hugging Face dataset page declares its license as "other", not MIT,
+  Apache-2.0, or another single permissive license.
+- The dataset card describes a collection built from repositories selected
+  for permissive licenses (Apache, BSD-3-Clause and MIT), but explicitly
+  requires users to comply with the original licenses and attribution terms.
 - The dataset card states that it aggregates commits from repositories with
   various licenses and that any use of the collected code must follow the
   original licenses, including attribution clauses where relevant.
@@ -53,19 +56,23 @@ every historical commit is under that license.
 Candidate: Salesforce/codet5-small.
 
 - The Hugging Face model page identifies the checkpoint with
-  apache-2.0 metadata.
+  apache-2.0 metadata. The model card also states that it was written by
+  Hugging Face because the original releasing team did not provide a card.
 - The upstream Salesforce CodeT5 repository describes its source code as
-  BSD-3-Clause.
+  BSD-3-Clause and includes additional responsible-use language in its
+  README. The repository was archived on 2026-06-25 and is read-only.
 - These are different artifacts and must not be conflated: the model
   checkpoint/tokenizer files, the upstream implementation, and the
   downstream training dataset need separate notices and provenance checks.
 - Pin the exact model revision and retain the relevant model card and license
   text with the experiment record before downloading or distributing it.
 
-**Preliminary status:** candidate checkpoint appears to have an Apache-2.0
-model-card declaration, but the final artifact-level notice review is still
-open. This does not clear the training data or the resulting fine-tuned
-weights.
+**Preliminary status:** the Hugging Face checkpoint metadata declares
+Apache-2.0, while the upstream source code has a BSD-3-Clause license and
+additional responsible-use language. Because the upstream model release
+did not author the Hugging Face model card, written artifact-level
+clarification and a pinned revision review remain open. This does not clear
+the training data or the resulting fine-tuned weights.
 
 ## 4. GitMind Commit Model source code
 
@@ -96,10 +103,13 @@ Remaining checks before a public release:
 
 - CommitChronicle dataset card:
   https://huggingface.co/datasets/JetBrains-Research/commit-chronicle
-- CodeT5-small model card:
+- CodeT5-small model card (Apache-2.0 metadata):
   https://huggingface.co/Salesforce/codet5-small
-- Salesforce CodeT5 upstream repository and BSD-3-Clause license:
+- Salesforce CodeT5 upstream repository (BSD-3-Clause source; archived
+  2026-06-25; README contains additional responsible-use language):
   https://github.com/salesforce/CodeT5
+- Salesforce CodeT5 upstream BSD-3-Clause license text:
+  https://github.com/salesforce/CodeT5/blob/main/LICENSE.txt
 
 This is a preliminary documentation checkpoint. It is not a substitute for
 review by a qualified legal professional before public model or dataset

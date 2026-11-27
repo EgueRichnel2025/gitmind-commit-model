@@ -182,3 +182,17 @@
 - The full-corpus audit of the original processed dataset is running
   separately. The repaired full corpus has not yet been built.
 - Training remains disabled.
+
+### License review follow-up (official pages checked 2026-11-27)
+
+- The CommitChronicle Hub page displays license "other"; its card states
+  the original repository licenses and attribution conditions govern the
+  collected code.
+- The CodeT5-small Hub page displays Apache-2.0 metadata, but its model card
+  says the original releasing team did not write that card.
+- The Salesforce/CodeT5 source repository declares BSD-3-Clause for source
+  code, includes additional responsible-use language, and was archived on
+  2026-06-25.
+- The checkpoint metadata, upstream source license, model use language and
+  tokenizer notices remain separate review items. No legal clearance is
+  inferred from the Hub badge alone.
