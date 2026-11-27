@@ -20,6 +20,7 @@ from gitmind_commit_model.data.dataset_builder import (
     validate_parquet_shard,
     write_parquet_shard,
 )
+from gitmind_commit_model.data.filtering import FILTERED_FILE_SECTION_PREFIX
 from gitmind_commit_model.data.real_commit_experiment import FastTokenizerAdapter
 
 
@@ -351,7 +352,16 @@ class DatasetBuildRegistry:
                 "examples_written": row["examples_written"],
                 "duplicate_commits": row["duplicate_commits"],
                 "cross_split_rows_skipped": row["cross_split_rows_skipped"],
-                "rejected": json.loads(row["rejected_json"]),
+                "rejected": {
+                    key: value
+                    for key, value in json.loads(row["rejected_json"]).items()
+                    if not key.startswith(FILTERED_FILE_SECTION_PREFIX)
+                },
+                "filtered_file_sections": {
+                    key[len(FILTERED_FILE_SECTION_PREFIX) :]: value
+                    for key, value in json.loads(row["rejected_json"]).items()
+                    if key.startswith(FILTERED_FILE_SECTION_PREFIX)
+                },
                 "shards": parts,
             }
 
@@ -548,6 +558,7 @@ def build_dataset_split(
             max_source_tokens=max_source_tokens,
             overlap_tokens=overlap_tokens,
             max_target_tokens=max_target_tokens,
+            filtering_counts=rejected,
         )
         if reason is not None:
             rejected[reason] += 1
@@ -559,11 +570,22 @@ def build_dataset_split(
             accepted_commits += 1
 
         if rows_since_checkpoint % progress_every == 0:
+            rejected_commits = sum(
+                value
+                for key, value in rejected.items()
+                if not key.startswith(FILTERED_FILE_SECTION_PREFIX)
+            )
+            filtered_sections = sum(
+                value
+                for key, value in rejected.items()
+                if key.startswith(FILTERED_FILE_SECTION_PREFIX)
+            )
             print(
                 f"{split}: lignes {rows_examined:,} | "
                 f"commits acceptés {accepted_commits:,} (lot) | "
                 f"exemples en attente {len(pending_examples):,} | "
-                f"rejets cumulés {sum(rejected.values()):,}"
+                f"commits rejetés {rejected_commits:,} | "
+                f"sections filtrées {filtered_sections:,}"
             )
         if rows_since_checkpoint >= checkpoint_every:
             flush(completed=False)

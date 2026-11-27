@@ -14,6 +14,10 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 
 from gitmind_commit_model.data.chunking import TokenizerProtocol, chunk_commit_record
+from gitmind_commit_model.data.filtering import (
+    FILTERED_FILE_SECTION_PREFIX,
+    filter_commit_record,
+)
 from gitmind_commit_model.data.real_commit_experiment import find_sensitive_patterns
 from gitmind_commit_model.data.records import build_commit_record
 
@@ -59,6 +63,7 @@ def prepare_commit_examples(
     max_source_tokens: int = 512,
     overlap_tokens: int = 32,
     max_target_tokens: int = 128,
+    filtering_counts: Counter[str] | None = None,
 ) -> tuple[list[dict[str, Any]], str | None]:
     """Convert a source row into chunk-level model examples."""
     if not isinstance(row, dict):
@@ -73,8 +78,17 @@ def prepare_commit_examples(
     if record is None:
         return [], "invalid_record_or_unsupported_license"
 
+    # Inspect the complete commit for secrets before removing low-signal files.
     if find_sensitive_patterns(record):
         return [], "potential_sensitive_content"
+
+    filtering = filter_commit_record(record)
+    if filtering_counts is not None:
+        for category, count in filtering.removed_by_reason.items():
+            filtering_counts[f"{FILTERED_FILE_SECTION_PREFIX}{category}"] += count
+    if filtering.record is None:
+        return [], filtering.rejection_reason or "no_substantive_file_sections"
+    record = filtering.record
 
     target_ids = tokenizer.encode(record.target_message, add_special_tokens=True)
     if not target_ids:

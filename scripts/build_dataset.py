@@ -20,6 +20,7 @@ from gitmind_commit_model.data.dataset_pipeline import (
     ensure_split_predecessors_completed,
     validate_split_isolation,
 )
+from gitmind_commit_model.data.filtering import FILTERING_POLICY_METADATA
 from gitmind_commit_model.data.real_commit_experiment import FastTokenizerAdapter
 from gitmind_commit_model.data.records import SUPPORTED_LICENSES
 from gitmind_commit_model.data.source_parquet_stream import iter_parquet_rows_from_offset
@@ -124,6 +125,7 @@ def main() -> None:
         "max_source_tokens": max_source_tokens,
         "max_target_tokens": max_target_tokens,
         "overlap_tokens": overlap_tokens,
+        "preprocessing_policy": FILTERING_POLICY_METADATA,
         "approved_licenses": sorted(approved),
         "license_review_required": license_review_required,
         "license_review_status": "pending" if license_review_required else "not_required",
