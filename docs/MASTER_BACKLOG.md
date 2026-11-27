@@ -200,3 +200,17 @@ verified; training environment with PyTorch available.
 **Hard gates before model release:** scientific evaluation completed; base
 checkpoint and tokenizer rights checked; model-weight redistribution review
 completed.
+
+## F6 — Reproducible leakage verification tooling
+
+- [x] Add a read-only Parquet leakage audit CLI.
+- [x] Fingerprint exact input token sequences.
+- [x] Fingerprint exact input + target token sequences.
+- [x] Detect raw Git commit hashes shared across splits and repositories.
+- [x] Detect repository names present in multiple partitions.
+- [x] Persist counts in SQLite and a JSON report.
+- [x] Add synthetic Parquet tests for cross-split duplicates.
+- [x] Document audit invocation and limitations.
+- [ ] Run the utility against the rebuilt clean corpus.
+- [ ] Review and repair every remaining cross-split overlap.
+- [ ] Add a near-duplicate analysis pass.

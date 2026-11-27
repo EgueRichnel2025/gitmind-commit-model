@@ -77,3 +77,23 @@
 - 47 tests passed.
 - Ruff lint and formatting checks passed.
 - No dataset rebuild or training run was started.
+
+## 2026-11-27 — Reproducible exact leakage audit utility
+
+### Implementation
+
+- Added a read-only Parquet audit CLI for exact input, input-target, raw Git
+  commit hash and repository overlaps across train/validation/test.
+- Used BLAKE2b-128 over canonical little-endian int32 token sequences.
+- Used SQLite-backed aggregation and Arrow batch iteration to bound memory.
+- Added synthetic Parquet tests, including cross-repository commit hashes and
+  input-only duplicates with conflicting labels.
+- Documented usage and the limits of exact-match auditing.
+
+### Validation
+
+- 52 tests passed.
+- Ruff lint passed.
+- Ruff formatting check passed.
+- CLI help was exercised successfully.
+- No full-corpus audit or dataset rebuild was started.
