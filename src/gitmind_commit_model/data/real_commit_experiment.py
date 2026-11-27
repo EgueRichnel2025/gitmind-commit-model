@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ipaddress
 import math
 import random
 import re
@@ -15,16 +16,95 @@ from gitmind_commit_model.data.chunking import (
 )
 from gitmind_commit_model.data.records import CommitRecord
 
-SENSITIVE_PATTERNS = {
+SECRET_PATTERNS = {
+    "github_token": re.compile(r"\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})\b"),
+    "aws_access_key": re.compile(r"\bAKIA[0-9A-Z]{16}\b"),
+    "aws_secret_key": re.compile(
+        r"""(?i)\b(?:aws_secret_access_key|secret_access_key)\b\s*[:=]\s*['"]?([A-Za-z0-9/+=]{40})"""
+    ),
+    "gitlab_token": re.compile(r"\bglpat-[A-Za-z0-9_-]{20,}\b"),
+    "slack_token": re.compile(r"\bxox[baprs]-[0-9A-Za-z-]{10,}\b"),
+    "slack_webhook": re.compile(
+        r"https://hooks\.slack\.com/services/T[A-Z0-9]{6,}/B[A-Z0-9]{6,}/[A-Za-z0-9]{20,}"
+    ),
+    "google_api_key": re.compile(r"\bAIza[0-9A-Za-z_-]{35}\b"),
+    "stripe_secret_key": re.compile(r"\b(?:sk|rk)_(?:live|test)_[A-Za-z0-9]{16,}\b"),
+    "npm_token": re.compile(r"\bnpm_[A-Za-z0-9]{36}\b"),
+    "pypi_token": re.compile(r"\bpypi-[A-Za-z0-9_-]{50,}\b"),
+    "bearer_token": re.compile(r"(?i)\bbearer\s+[A-Za-z0-9._~+/-]{30,}={0,2}\b"),
+    "private_key": re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----"),
+}
+
+PERSONAL_DATA_PATTERNS = {
     "email": re.compile(
         r"\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b",
         re.IGNORECASE,
     ),
-    "ipv4": re.compile(r"\b(?:[0-9]{1,3}\.){3}[0-9]{1,3}\b"),
-    "github_token": re.compile(r"\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})\b"),
-    "aws_access_key": re.compile(r"\bAKIA[0-9A-Z]{16}\b"),
-    "private_key": re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----"),
 }
+
+IPV4_CANDIDATE_PATTERN = re.compile(r"\b(?:[0-9]{1,3}\.){3}[0-9]{1,3}\b")
+
+
+def _contains_public_ipv4(text: str) -> bool:
+    """Only flag globally routable IPv4 addresses, not private/test literals."""
+    for candidate in IPV4_CANDIDATE_PATTERN.findall(text):
+        try:
+            address = ipaddress.ip_address(candidate)
+        except ValueError:
+            continue
+        if isinstance(address, ipaddress.IPv4Address) and address.is_global:
+            return True
+    return False
+
+
+def find_secret_patterns(record: CommitRecord) -> tuple[str, ...]:
+    """Detect credential-like secrets without returning matched values."""
+    texts = [
+        record.target_message,
+        *(text for section in record.file_sections for text in (section.path, section.diff)),
+    ]
+    return tuple(
+        name
+        for name, pattern in SECRET_PATTERNS.items()
+        if any(pattern.search(text) for text in texts)
+    )
+
+
+def find_personal_data_patterns(text: str) -> tuple[str, ...]:
+    """Detect email addresses and globally routable IPv4 values in one text."""
+    matches = [name for name, pattern in PERSONAL_DATA_PATTERNS.items() if pattern.search(text)]
+    if _contains_public_ipv4(text):
+        matches.append("public_ipv4")
+    return tuple(matches)
+
+
+def find_personal_data_file_sections(
+    record: CommitRecord,
+) -> dict[int, tuple[str, ...]]:
+    """Return file-section indexes containing potential personal information."""
+    result: dict[int, tuple[str, ...]] = {}
+    for index, section in enumerate(record.file_sections):
+        categories = find_personal_data_patterns(f"{section.path}\n{section.diff}")
+        if categories:
+            result[index] = categories
+    return result
+
+
+def find_sensitive_patterns(record: CommitRecord) -> tuple[str, ...]:
+    """Detect secrets and personal-data indicators without exposing values.
+
+    This compatibility helper reports category names only. The dataset builder
+    uses the dedicated secret and section-level personal-data functions so that
+    one email address does not automatically discard an entire mixed commit.
+    """
+    texts = [
+        record.target_message,
+        *(text for section in record.file_sections for text in (section.path, section.diff)),
+    ]
+    found = set(find_secret_patterns(record))
+    for text in texts:
+        found.update(find_personal_data_patterns(text))
+    return tuple(sorted(found))
 
 
 class FastTokenizerAdapter:
@@ -388,23 +468,6 @@ class RealCommitAccumulator:
                 "change_types": dict(self.change_type_counts),
             },
         }
-
-
-def find_sensitive_patterns(
-    record: CommitRecord,
-) -> tuple[str, ...]:
-    """Detect sensitive patterns without retaining matched values."""
-
-    texts = [
-        record.target_message,
-        *(text for section in record.file_sections for text in (section.path, section.diff)),
-    ]
-
-    return tuple(
-        name
-        for name, pattern in SENSITIVE_PATTERNS.items()
-        if any(pattern.search(text) for text in texts)
-    )
 
 
 def benchmark_real_commit(

@@ -1,23 +1,26 @@
-# Initial experimental configuration.
-
+# Pinned CodeT5-small model/tokenizer preparation.
 model:
-  pretrained_checkpoint: "Salesforce/codet5-small"
-  architecture: "encoder-decoder"
-  task: "conditional-text-generation"
-  input_description: "Git diff"
-  output_description: "Git commit message"
-
+  pretrained_checkpoint: Salesforce/codet5-small
+  architecture: T5ForConditionalGeneration
+  task: conditional-text-generation
+  input_description: Git diff
+  output_description: Git commit message
+  pretrained_checkpoint_revision: b1ee9570c289f21b5922b9c768a1ce12957bf968
+  model_type: t5
+  tokenizer_class: RobertaTokenizerFast
+  license_review_status: pending
 tokenization:
   source_max_length: 512
   target_max_length: 128
   truncation: false
-
+  padding: dynamic
+  revision: b1ee9570c289f21b5922b9c768a1ce12957bf968
 chunking:
-  strategy: "per_file_token_windows"
+  strategy: per_file_token_windows
   overlap_tokens: 32
-  supervision: "repeat_commit_message_per_chunk"
+  supervision: repeat_commit_message_per_chunk
   experimental: true
-
+  max_source_tokens_including_special_tokens: 512
 generation:
   num_return_sequences: 3
   num_beams: 5

@@ -129,7 +129,7 @@ BINARY_DIFF_MARKER = re.compile(r"(?im)^\s*(?:Binary files?.* differ|GIT binary 
 FILTERED_FILE_SECTION_PREFIX = "filtered_file_section:"
 
 FILTERING_POLICY_METADATA = {
-    "version": "f4-file-filtering-v1",
+    "version": "f4-file-filtering-v2",
     "excluded_categories": [
         "binary_diff_placeholder",
         "binary_file",
@@ -138,9 +138,14 @@ FILTERING_POLICY_METADATA = {
         "generated_or_vendor_content",
         "ide_metadata",
         "os_metadata",
+        "email",
+        "public_ipv4",
     ],
     "mixed_commit_handling": "retain_all_substantive_file_sections",
-    "sensitive_content_scan": "before_file_filtering",
+    "sensitive_content_scan": "secrets_before_filtering_personal_data_at_section_level",
+    "personal_data_policy": (
+        "exclude_affected_file_section; reject_target_message; reject_credential_secrets"
+    ),
     "preserved_content": [
         "CI configuration",
         "LICENSE and NOTICE files",
@@ -226,17 +231,27 @@ def classify_file_section(section: FileSection) -> str | None:
     return None
 
 
-def filter_commit_record(record: CommitRecord) -> FilteringResult:
+def filter_commit_record(
+    record: CommitRecord,
+    *,
+    additional_exclusion_reasons: dict[int, tuple[str, ...]] | None = None,
+) -> FilteringResult:
     """Remove low-signal sections without discarding mixed substantive commits."""
     kept_sections: list[FileSection] = []
     removed: Counter[str] = Counter()
 
-    for section in record.file_sections:
+    extra_reasons = additional_exclusion_reasons or {}
+    for index, section in enumerate(record.file_sections):
         reason = classify_file_section(section)
-        if reason is None:
-            kept_sections.append(section)
-        else:
+        if reason is not None:
             removed[reason] += 1
+            continue
+        personal_reasons = extra_reasons.get(index, ())
+        if personal_reasons:
+            for personal_reason in personal_reasons:
+                removed[personal_reason] += 1
+            continue
+        kept_sections.append(section)
 
     if not kept_sections:
         if len(removed) == 1:

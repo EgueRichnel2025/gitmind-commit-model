@@ -79,6 +79,9 @@ automatically mean the dataset or model is approved for training.
 - [x] Record removed file-section counts by category.
 - [x] Version the policy in the dataset build fingerprint.
 - [x] Add tests for filtering behavior and counter propagation.
+- [x] Separate credential secrets from email/public-IP personal-data handling.
+- [x] Remove only the personal-data-bearing file section in mixed commits.
+- [x] Exclude private/test IP literals from public-IP personal-data detection.
 - [ ] Review false-positive/false-negative samples from each category.
 - [ ] Measure commit-level rejection rates and file-section retention rates
   on a stratified sample.
@@ -123,10 +126,12 @@ automatically mean the dataset or model is approved for training.
 
 ## F7 — Tokenizer and model preparation
 
-- [ ] Verify checkpoint, tokenizer and library compatibility.
+- [x] Verify pinned model config and tokenizer architecture/vocabulary compatibility.
+- [ ] Verify checkpoint weight loading and library compatibility after PyTorch is installed.
 - [x] Perform a preliminary review of the CodeT5-small model card and upstream code license.
 - [ ] Complete artifact-level checkpoint/tokenizer notice and revision review.
 - [ ] Benchmark tokenizer coverage across the supported languages.
+- [ ] Complete raw source sample coverage for all 20 languages.
 - [ ] Compare 512-token inputs with longer context alternatives.
 - [ ] Reassess file-aware chunking and overlap.
 - [ ] Compare chunk-level supervision with commit-level serialization.

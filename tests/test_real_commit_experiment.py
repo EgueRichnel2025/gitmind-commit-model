@@ -197,3 +197,43 @@ def test_accumulator_checkpoint_preserves_statistics() -> None:
     assert restored.total_generated_chunks == result["generated_chunks"]
 
     assert restored.summary() == accumulator.summary()
+
+
+def test_public_ipv4_is_personal_data_but_private_and_documentation_ips_are_not() -> None:
+    from gitmind_commit_model.data.real_commit_experiment import (
+        find_personal_data_patterns,
+    )
+
+    assert find_personal_data_patterns("server 8.8.8.8") == ("public_ipv4",)
+    assert find_personal_data_patterns("localhost 127.0.0.1") == ()
+    assert find_personal_data_patterns("example 192.0.2.10") == ()
+
+
+def test_common_secret_families_are_detected_without_values() -> None:
+    from gitmind_commit_model.data.real_commit_experiment import find_secret_patterns
+
+    record = make_record()
+    section = FileSection(
+        path="config/secrets.env",
+        change_type="MODIFY",
+        diff=(
+            "+GITLAB_TOKEN=glpat-12345678901234567890123456789012\\n"
+            "+SLACK=redacted-test-placeholder\\n"
+            "+GOOGLE_API_KEY=AIza12345678901234567890123456789012345\\n"
+            "+STRIPE=sk_live_12345678901234567890"
+        ),
+    )
+    record = CommitRecord(
+        repository=record.repository,
+        commit_hash=record.commit_hash,
+        language=record.language,
+        license=record.license,
+        target_message=record.target_message,
+        file_sections=(section,),
+    )
+    categories = find_secret_patterns(record)
+    assert "gitlab_token" in categories
+    assert "slack_token" in categories
+    assert "google_api_key" in categories
+    assert "stripe_secret_key" in categories
+    assert all("123456" not in category for category in categories)

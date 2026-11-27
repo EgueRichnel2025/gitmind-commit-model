@@ -1,6 +1,6 @@
 # Preprocessing quality policy
 
-**Policy version:** `f4-file-filtering-v1`  
+**Policy version:** `f4-file-filtering-v2`  
 **Status:** implemented in the preprocessing code; full corpus rebuild not yet run.
 
 ## Purpose
@@ -79,3 +79,23 @@ These counts must not be mixed with commit-level rejection counts.
 - Full three-way duplicate and near-duplicate analysis is still required.
 - Review false positives and false negatives on stratified samples before
   accepting the rebuilt corpus.
+
+## Personal-data and credential handling (v2)
+
+Credential-like values are scanned across the complete commit before any
+file section is excluded. Detected GitHub/GitLab, AWS, Google, Slack, Stripe,
+npm/PyPI tokens, bearer credentials and private keys reject the complete
+commit; matched values are never written into logs or counters.
+
+Email addresses and globally routable IPv4 addresses are treated as potential
+personal data. The corresponding filter counters use the categories email
+and public_ipv4. When found in a file path/diff, only that file section is
+excluded and other substantive sections remain. When found in the target
+commit message, the commit is rejected because changing the target would
+alter the training label. Private, loopback, link-local, reserved and
+documentation-range IPv4 literals (for example 127.0.0.1 and 192.0.2.10) are
+not classified as public personal IP addresses.
+
+The detector is heuristic. It requires a stratified false-positive and
+false-negative review; it is not a guarantee that all credentials or personal
+data are detected.

@@ -214,3 +214,46 @@ def test_manifest_separates_filtered_sections_from_rejected_commits(tmp_path) ->
         "dependency_lockfile": 7,
         "os_metadata": 2,
     }
+
+
+def test_personal_data_file_section_is_removed_but_other_files_are_kept() -> None:
+    from gitmind_commit_model.data.real_commit_experiment import (
+        find_personal_data_file_sections,
+    )
+
+    record = make_record(
+        section("src/contact.py", "+OWNER = 'alice@example.com'"),
+        section("src/core.py", "+def calculate_total(value):\n+    return value * 2"),
+        section("tests/network.py", "+HOST = '127.0.0.1'"),
+        section("docs/network.md", "+Example IP: 192.0.2.10"),
+    )
+    personal_sections = find_personal_data_file_sections(record)
+    assert personal_sections == {0: ("email",)}
+
+    result = filter_commit_record(
+        record,
+        additional_exclusion_reasons=personal_sections,
+    )
+    assert result.record is not None
+    assert [item.path for item in result.record.file_sections] == [
+        "src/core.py",
+        "tests/network.py",
+        "docs/network.md",
+    ]
+    assert result.removed_by_reason == {"email": 1}
+
+
+def test_public_ip_file_section_is_removed() -> None:
+    from gitmind_commit_model.data.real_commit_experiment import (
+        find_personal_data_file_sections,
+    )
+
+    record = make_record(
+        section("src/config.py", "+SERVICE_HOST = '8.8.8.8'"),
+        section("src/main.py"),
+    )
+    reasons = find_personal_data_file_sections(record)
+    assert reasons == {0: ("public_ipv4",)}
+    result = filter_commit_record(record, additional_exclusion_reasons=reasons)
+    assert result.record is not None
+    assert [item.path for item in result.record.file_sections] == ["src/main.py"]

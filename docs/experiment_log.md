@@ -246,3 +246,37 @@ are available.
   source-license clearance or checkpoint/tokenizer redistribution rights.
 - Model training remains unauthorized until all legal and data-quality gates
   are resolved.
+
+## 2026-11-27 — F4 sensitive-content policy refinement
+
+- Separated credential detection from personal-data indicators.
+- Added secret patterns for GitHub, GitLab, AWS, Slack, Google API, Stripe,
+  npm, PyPI, bearer credentials and private keys.
+- Credential findings reject the entire commit and record category names
+  only; matched values are not retained.
+- Emails and globally routable IPv4 addresses in file sections now exclude
+  only the affected section; commits with personal data in their target
+  message are rejected.
+- Private/loopback/reserved/documentation IPv4 literals are not flagged as
+  public personal IP addresses.
+- Updated policy version to f4-file-filtering-v2.
+- Added unit tests for targeted section retention and secret families.
+
+## 2026-11-27 — F7 pinned model/tokenizer validation
+
+- Pinned Salesforce/codet5-small to revision
+  b1ee9570c289f21b5922b9c768a1ce12957bf968.
+- Pinned CommitChronicle to revision
+  5fd076e67b812a9f3d1999e5e40f71715f84bb51.
+- Confirmed T5ForConditionalGeneration, 32,100 vocabulary, d_model 512,
+  d_ff 2,048, 6 encoder and decoder layers, 8 attention heads and 512
+  configured positions.
+- Confirmed RobertaTokenizerFast, 32,100 vocabulary, max length 512,
+  special tokens and a real encode/decode smoke test.
+- Added scripts/validate_model_assets.py and SHA-256 manifest
+  model_artifact_manifest.json.
+- Unit coverage verifies architecture, vocabulary and maximum sequence
+  length checks.
+- PyTorch and checkpoint weights are still absent; training is not ready.
+- Local MX550 reports 2 GB VRAM; full fine-tuning should be planned on a
+  suitable remote GPU.

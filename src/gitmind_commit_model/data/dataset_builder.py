@@ -20,7 +20,11 @@ from gitmind_commit_model.data.filtering import (
     FILTERED_FILE_SECTION_PREFIX,
     filter_commit_record,
 )
-from gitmind_commit_model.data.real_commit_experiment import find_sensitive_patterns
+from gitmind_commit_model.data.real_commit_experiment import (
+    find_personal_data_file_sections,
+    find_personal_data_patterns,
+    find_secret_patterns,
+)
 from gitmind_commit_model.data.records import build_commit_record
 
 EXAMPLE_SCHEMA = pa.schema(
@@ -98,11 +102,28 @@ def prepare_commit_examples(
     if record is None:
         return [], "invalid_record_or_unsupported_license"
 
-    # Inspect the complete commit for secrets before removing low-signal files.
-    if find_sensitive_patterns(record):
+    # Credential scanning runs across the complete record before any file is
+    # filtered, so a low-signal file cannot hide a leaked secret.
+    secret_categories = find_secret_patterns(record)
+    if secret_categories:
+        if filtering_counts is not None:
+            for category in secret_categories:
+                filtering_counts[f"rejected_secret:{category}"] += 1
         return [], "potential_sensitive_content"
 
-    filtering = filter_commit_record(record)
+    # Personal data in a target cannot be removed without changing the label.
+    target_personal_data = find_personal_data_patterns(record.target_message)
+    if target_personal_data:
+        if filtering_counts is not None:
+            for category in target_personal_data:
+                filtering_counts[f"rejected_target_personal_data:{category}"] += 1
+        return [], "personal_data_in_target"
+
+    personal_data_sections = find_personal_data_file_sections(record)
+    filtering = filter_commit_record(
+        record,
+        additional_exclusion_reasons=personal_data_sections,
+    )
     if filtering_counts is not None:
         for category, count in filtering.removed_by_reason.items():
             filtering_counts[f"{FILTERED_FILE_SECTION_PREFIX}{category}"] += count
