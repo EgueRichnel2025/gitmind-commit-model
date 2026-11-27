@@ -48,4 +48,10 @@ included without authorization.
 
 ## Project Status
 
-Initial development: repository structure and development tooling.
+The project is in the data-quality and preprocessing phase. A resumable
+Parquet pipeline and conservative file-section filtering policy are
+implemented and tested. The source corpus has known validation/test leakage
+and its license/provenance review is still pending, so model training is
+intentionally blocked. See [the master backlog](docs/MASTER_BACKLOG.md),
+[dataset audit](docs/dataset_audit.md) and
+[preprocessing quality policy](docs/preprocessing_quality_policy.md).

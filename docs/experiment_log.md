@@ -1,0 +1,52 @@
+# Experiment log
+
+## 2026-11-27 — F4 preprocessing and repository recovery
+
+### Repository recovery
+
+- Located the more recent source tree in
+  `/home/richnel/Projet/gitmind-commit-model-runtime`.
+- Located source data and audit artifacts in
+  `/home/richnel/Projet/gitmind-commit-model-data`.
+- Recovered the project into the public GitHub repository clone at
+  `/home/richnel/Projet/gitmind-commit-model`.
+- Preserved the original runtime and source corpus; neither was overwritten.
+- Created branch `phase/f4-data-preprocessing`.
+
+### Baseline integration commits
+
+- `c5510d3` — reuse encoded chunk token IDs.
+- `750cf7b` — preserve official source partitions and repository isolation.
+- `8493a7b` — add resumable Parquet dataset pipeline.
+
+### Filtering implementation
+
+- Added explicit file-section classification and conservative filtering.
+- Added mixed-commit preservation and rename-aware path handling.
+- Kept sensitive-content scanning before the filtering operation.
+- Added filtering counters to the persistent build state and split manifest.
+- Added the policy version to dataset metadata so it participates in the
+  build fingerprint.
+- Added unit and integration tests for lockfiles, OS/IDE metadata, binary
+  extensions, binary diff markers, generated files, mixed commits, renames,
+  license/notice preservation, and dataset-builder accounting.
+
+### Validation
+
+- Baseline suite before filtering: 32 tests passed.
+- After filtering and integration: 41 tests passed.
+- Ruff lint: passed.
+- Ruff format check: passed.
+- Test runs require `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1` in this Linux
+  environment because a globally installed ROS pytest plugin imports a
+  missing `osrf_pycommon` dependency.
+
+### Decisions and restrictions
+
+- The original 40,263,824-example corpus remains untouched.
+- No new full corpus build has been run yet.
+- Model training has not started.
+- Training remains blocked by unresolved license/provenance review and
+  validation/test leakage.
+- The local environment has no installed PyTorch package, so it is not ready
+  for model training yet.

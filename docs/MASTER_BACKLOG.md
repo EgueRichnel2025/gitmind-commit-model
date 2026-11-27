@@ -1,0 +1,200 @@
+# GitMind Commit Model — Master backlog
+
+This backlog separates completed engineering work from remaining research,
+data-governance and model-development tasks. A completed code task does not
+automatically mean the dataset or model is approved for training.
+
+## F0 — Product definition and scope
+
+- [x] Define the task as conditional generation: Git diff → commit message.
+- [x] Define the model as a specialized component of the larger GitMind
+  developer workflow assistant.
+- [x] Select a transformer encoder-decoder as the initial model family.
+- [x] Select CodeT5-small as an initial candidate, subject to license review.
+- [ ] Define supported commit-message conventions and output constraints.
+- [ ] Define whether the primary output is one message or a ranked set of
+  three suggestions.
+- [ ] Define non-English and multilingual behavior.
+- [ ] Define treatment of merge commits, revert commits and empty commits.
+- [ ] Define model acceptance criteria before training begins.
+
+## F1 — Source selection and provenance
+
+- [x] Select CommitChronicle as the primary exploration source.
+- [x] Pin the source dataset revision.
+- [x] Preserve the original license field in processed records.
+- [x] Exclude CommitBench from the current experiment configuration.
+- [ ] Review the source dataset license and usage terms.
+- [ ] Verify repository-level license evidence and provenance.
+- [ ] Decide how to treat dual-licensed, unknown, mixed and conflicting
+  repository license metadata.
+- [ ] Review code-hosting terms and dataset collection methodology.
+- [ ] Document attribution and notice obligations.
+- [ ] Determine whether trained weights may be redistributed and under which
+  conditions.
+- [ ] Review base checkpoint and tokenizer licenses independently.
+- [ ] Complete an open-source release legal checklist.
+
+## F2 — Data ingestion and structural preparation
+
+- [x] Implement streaming ingestion.
+- [x] Pin the source revision.
+- [x] Implement resumable checkpoints.
+- [x] Implement atomic Parquet shard writes.
+- [x] Implement SQLite build registry.
+- [x] Record shard row counts, byte sizes and SHA-256 digests.
+- [x] Validate Parquet schema and row counts.
+- [x] Validate repository partition assignment during construction.
+- [x] Preserve source repository, hash, language, license and file metadata.
+- [ ] Add a documented reproducible environment lock.
+- [ ] Add a storage-capacity and runtime estimate before full rebuilds.
+
+## F3 — Dataset audit and leakage diagnosis
+
+- [x] Verify original manifest completion.
+- [x] Verify shard schema/checksum report.
+- [x] Verify SQLite integrity report.
+- [x] Audit exact validation/test token input overlaps.
+- [x] Audit exact validation/test input-target overlaps.
+- [x] Attribute exact chunk overlaps to shared raw commit hashes where possible.
+- [x] Produce path-category diagnostics for repeated inputs.
+- [ ] Audit exact input and input-target duplicates across all three splits.
+- [ ] Audit raw commit hashes across train, validation and test.
+- [ ] Audit repository and organization/fork-family relationships.
+- [ ] Detect near duplicates using normalized text and similarity fingerprints.
+- [ ] Distinguish copied source files, vendored dependencies and legitimate
+  repeated code patterns.
+- [ ] Produce a reproducible leakage report with counts and examples that do
+  not expose sensitive source content.
+- [ ] Define a leakage policy and acceptable residual-overlap threshold.
+
+## F4 — Conservative preprocessing quality
+
+- [x] Implement file-level filtering rules.
+- [x] Preserve source files in mixed commits.
+- [x] Preserve CI configuration and license/notice files.
+- [x] Detect explicit binary diff placeholders.
+- [x] Record removed file-section counts by category.
+- [x] Version the policy in the dataset build fingerprint.
+- [x] Add tests for filtering behavior and counter propagation.
+- [ ] Review false-positive/false-negative samples from each category.
+- [ ] Measure commit-level rejection rates and file-section retention rates
+  on a stratified sample.
+- [ ] Add explicit secret and credential scan reporting.
+- [ ] Review generic generated wrappers and build scripts individually.
+- [ ] Decide whether vendored source should be filtered, retained or tagged.
+- [ ] Decide how to handle documentation-only and configuration-only commits.
+- [ ] Review the weak-supervision impact when a mixed commit loses some files.
+- [ ] Freeze policy v1 only after sample review.
+
+## F5 — Clean corpus rebuild
+
+- [ ] Create a new output directory; never overwrite the original corpus.
+- [ ] Rebuild train, validation and test with the versioned preprocessing
+  policy.
+- [ ] Preserve resumability and shard checksums.
+- [ ] Record original rows, retained commits, rejected commits and filtered
+  file sections separately.
+- [ ] Validate counts, schemas, checksums and registry integrity.
+- [ ] Produce category-specific quality reports.
+- [ ] Compare old and new corpus distributions.
+- [ ] Review sampled examples from every programming language and split.
+- [ ] Archive the exact configuration and source revision used.
+
+## F6 — Leakage-free partitions
+
+- [ ] Choose the evaluation isolation unit: repository, repository family,
+  organization/fork family and/or time.
+- [ ] Group exact duplicate commits and chunks before splitting.
+- [ ] Group exact normalized input duplicates across repositories.
+- [ ] Resolve near-duplicate groups and copied-file clusters.
+- [ ] Define deterministic grouping and assignment algorithms.
+- [ ] Rebuild train/validation/test without overlap under the approved policy.
+- [ ] Verify no exact raw commit, input or input-target signatures cross splits.
+- [ ] Verify no repository or grouped repository family crosses splits.
+- [ ] Report retained and discarded examples after de-duplication.
+- [ ] Freeze split manifest and checksums.
+- [ ] Do not use test data for model or hyperparameter decisions.
+
+## F7 — Tokenizer and model preparation
+
+- [ ] Verify checkpoint, tokenizer and library compatibility.
+- [ ] Review CodeT5-small license and model card.
+- [ ] Benchmark tokenizer coverage across the supported languages.
+- [ ] Compare 512-token inputs with longer context alternatives.
+- [ ] Reassess file-aware chunking and overlap.
+- [ ] Compare chunk-level supervision with commit-level serialization.
+- [ ] Define multi-file context encoding and truncation policy.
+- [ ] Measure target-message length distribution.
+- [ ] Decide how to preserve commit-level context across chunks.
+- [ ] Add tokenizer golden tests and reproducible tokenization checks.
+
+## F8 — Training engineering
+
+- [ ] Install and pin PyTorch and Transformers training dependencies.
+- [ ] Validate the GPU/Colab environment and available memory.
+- [ ] Implement deterministic training configuration and seed handling.
+- [ ] Implement training data collator and dynamic padding.
+- [ ] Implement gradient accumulation and mixed precision.
+- [ ] Add checkpoint recovery and interruption-safe saving.
+- [ ] Log training/validation losses and learning rate.
+- [ ] Add experiment metadata and configuration fingerprints.
+- [ ] Establish a small overfit test before large-scale training.
+- [ ] Run a baseline fine-tuning experiment only after all data gates pass.
+
+## F9 — Scientific evaluation
+
+- [ ] Build a deterministic inference/evaluation pipeline.
+- [ ] Compute BLEU, ROUGE-L and appropriate semantic metrics.
+- [ ] Add commit-message quality review with human evaluation.
+- [ ] Measure relevance, factuality, specificity and hallucination.
+- [ ] Compare generated messages with conventional baselines.
+- [ ] Evaluate by programming language and repository family.
+- [ ] Evaluate long, multi-file and mixed-change commits.
+- [ ] Evaluate robustness to generated files and noisy diffs.
+- [ ] Compare single-message and top-three generation.
+- [ ] Report limitations and confidence intervals.
+- [ ] Keep the test set untouched until final evaluation.
+
+## F10 — Inference and GitMind integration
+
+- [ ] Define a stable model inference interface.
+- [ ] Implement model loading and device selection.
+- [ ] Implement input validation and context assembly.
+- [ ] Implement multi-chunk prediction aggregation.
+- [ ] Implement top-three suggestions with diversity controls.
+- [ ] Benchmark latency and memory footprint.
+- [ ] Export a safe, versioned model artifact.
+- [ ] Integrate behind a configurable provider in GitMind CLI.
+- [ ] Add clear fallback behavior when the model is unavailable.
+- [ ] Test on real repositories not used for training.
+- [ ] Document local inference and upgrade compatibility.
+
+## F11 — Open-source release
+
+- [ ] Confirm source-code license.
+- [ ] Add contribution, conduct and security policies.
+- [ ] Add reproducible setup and development instructions.
+- [ ] Publish dataset preparation code without redistributing restricted data.
+- [ ] Publish dataset cards and attribution references.
+- [ ] Publish model cards and training/evaluation reports.
+- [ ] Review weights redistribution rights.
+- [ ] Add CI for lint, tests, packaging and security checks.
+- [ ] Version releases and document model compatibility.
+- [ ] Add issue templates and contribution workflow.
+
+## Current phase and hard gates
+
+**Current phase:** F4 — preprocessing policy implementation and validation.
+
+**Completed in this work session:** repository recovery, three integration
+commits, file-section filtering, filtering counters, policy fingerprint,
+filtering tests, and audit documentation.
+
+**Hard gates before training:** license/provenance review complete; clean
+corpus rebuilt in a new output directory; leakage-free three-way split
+verified; training environment with PyTorch available.
+
+**Hard gates before model release:** scientific evaluation completed; base
+checkpoint and tokenizer rights checked; model-weight redistribution review
+completed.
