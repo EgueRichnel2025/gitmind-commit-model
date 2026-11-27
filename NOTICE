@@ -1,0 +1,5 @@
+GitMind Commit Model
+Copyright 2026 the GitMind Commit Model contributors.
+
+This NOTICE applies only to the original source code and documentation distributed under the Apache License, Version 2.0.
+The CommitChronicle dataset, third-party source code, base model checkpoints, tokenizers, and trained weights are separate artifacts and are not relicensed by this NOTICE. See docs/license_review.md.

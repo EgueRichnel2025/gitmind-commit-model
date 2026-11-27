@@ -175,7 +175,9 @@ automatically mean the dataset or model is approved for training.
 
 ## F11 — Open-source release
 
-- [ ] Confirm source-code license.
+- [x] Select Apache-2.0 for original project source code and documentation only.
+- [x] Add LICENSE, NOTICE and package license metadata.
+- [ ] Verify all bundled third-party code and notices before public release.
 - [ ] Add contribution, conduct and security policies.
 - [ ] Add reproducible setup and development instructions.
 - [ ] Publish dataset preparation code without redistributing restricted data.

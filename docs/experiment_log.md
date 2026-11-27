@@ -147,3 +147,13 @@
 - https://huggingface.co/datasets/JetBrains-Research/commit-chronicle
 - https://huggingface.co/Salesforce/codet5-small
 - https://github.com/salesforce/CodeT5
+
+## 2026-11-27 — Apply Apache-2.0 to original project code
+
+- Added the official Apache-2.0 license text as LICENSE.
+- Added NOTICE to state that the license covers original source code and
+  documentation only.
+- Declared the license file in package metadata.
+- Explicitly excluded CommitChronicle data, third-party code, base
+  checkpoints, tokenizers and trained weights from this project's license.
+- Third-party dependency and copied-code notice review remains open.

@@ -43,6 +43,8 @@ code modifications and generating relevant commit messages.
 ## Data Governance
 
 External datasets must be checked for their licenses and usage conditions.
+The original GitMind Commit Model source code is licensed under Apache-2.0.
+That license does not cover external datasets, base checkpoints or model weights.
 CommitChronicle declares 'other' and requires compliance with each source
 repository's original license; this project does not redistribute its
 corpus. See docs/license_review.md.

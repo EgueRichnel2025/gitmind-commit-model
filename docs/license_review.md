@@ -69,10 +69,13 @@ weights.
 
 ## 4. GitMind Commit Model source code
 
-The repository's own source-code license is a separate release decision.
-Before publishing the project:
+The original source code and documentation in this repository are now
+declared under Apache License 2.0. The LICENSE and NOTICE files are
+included, and pyproject.toml declares the license file. This choice
+applies only to this project's original code and documentation.
 
-- select and add a license file for this repository;
+Remaining checks before a public release:
+
 - verify that every bundled dependency and copied snippet is compatible;
 - document the separate terms of the dataset and base checkpoint;
 - do not imply that a source-code license grants rights to the corpus or
