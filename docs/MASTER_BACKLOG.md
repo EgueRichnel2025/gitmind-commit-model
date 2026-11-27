@@ -89,9 +89,10 @@ automatically mean the dataset or model is approved for training.
 
 ## F5 — Clean corpus rebuild
 
-- [ ] Create a new output directory; never overwrite the original corpus.
-- [ ] Rebuild train, validation and test with the versioned preprocessing
-  policy.
+- [x] Create a new output directory and keep the original processed corpus read-only.
+- [x] Produce a split-repaired copy from existing processed Parquet.
+- [ ] Rebuild train, validation and test from raw diffs with the versioned
+  file-section preprocessing policy.
 - [ ] Preserve resumability and shard checksums.
 - [ ] Record original rows, retained commits, rejected commits and filtered
   file sections separately.

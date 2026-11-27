@@ -142,3 +142,22 @@ dataset or leakage-free evaluation split is claimed to exist yet.
 
 Training remains blocked by both the unresolved license/provenance review
 and the outstanding exact/near-duplicate split verification.
+
+## Scope boundary: processed-Parquet repair vs. raw-diff preprocessing
+
+The current full-corpus repair command operates on the already-tokenized
+processed Parquet dataset. It enforces repository, global commit-hash and
+exact token-input isolation and regenerates stable IDs.
+
+It does **not** re-run the F4 file-section filtering policy against the
+original raw diff text. The processed Parquet schema stores token IDs and
+file paths, not the complete original decoded file-diff record. Therefore
+the repair output must not be described as a fresh F4-filtered rebuild.
+
+The F4 path/metadata/binary filtering policy remains implemented in the
+raw-source dataset builder, and its unit/integration tests pass. A full build
+with that policy still requires the pinned raw CommitChronicle shards to be
+available locally or downloadable, plus a new independent leakage audit.
+The existing processed corpus and the new split-repaired copy are separate
+artifacts. Neither is approved for training until all data and license gates
+are cleared.

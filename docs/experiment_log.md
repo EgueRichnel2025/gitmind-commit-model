@@ -196,3 +196,13 @@
 - The checkpoint metadata, upstream source license, model use language and
   tokenizer notices remain separate review items. No legal clearance is
   inferred from the Hub badge alone.
+
+### Scope clarification — processed split repair
+
+The full-corpus operation now running reads the existing tokenized Parquet
+dataset. It repairs repository, global commit-hash and exact token-input
+overlap and regenerates IDs. It does not rerun the raw-diff/file-section
+filtering policy, because the processed Parquet records do not retain the
+complete original diff text. A separate raw-source rebuild with the F4
+filtering policy is still required when the pinned original source shards
+are available.
