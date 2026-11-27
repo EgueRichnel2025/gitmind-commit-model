@@ -118,6 +118,7 @@ def main() -> None:
         "dataset": primary["repository"],
         "configuration": primary["configuration"],
         "revision": args.revision,
+        "commit_identity_policy": "global_git_object_hash_v1",
         "expected_splits": list(split_map),
         "model": model,
         "tokenizer": type(tokenizer).__name__,

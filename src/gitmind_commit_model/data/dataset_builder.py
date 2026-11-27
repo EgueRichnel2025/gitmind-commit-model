@@ -43,9 +43,17 @@ EXAMPLE_SCHEMA = pa.schema(
 )
 
 
-def stable_commit_id(repository: str, commit_hash: str) -> str:
-    """Create a stable identity scoped to the repository."""
-    raw = f"{repository.strip().casefold()}\0{commit_hash.strip()}".encode()
+def stable_commit_id(commit_hash: str) -> str:
+    """Create a global identity from the immutable Git commit object hash.
+
+    A Git object hash identifies the same commit regardless of which
+    repository contains it. Scoping this identity by repository would allow
+    duplicated fork commits to cross dataset partitions undetected.
+    """
+    normalized_hash = commit_hash.strip().casefold()
+    if not normalized_hash:
+        raise ValueError("commit_hash must not be empty.")
+    raw = f"git-commit\0{normalized_hash}".encode()
     return hashlib.sha256(raw).hexdigest()
 
 
@@ -109,7 +117,7 @@ def prepare_commit_examples(
     if not chunks:
         return [], "no_chunks"
 
-    commit_id = stable_commit_id(repository, commit_hash)
+    commit_id = stable_commit_id(commit_hash)
     examples = []
     for chunk in chunks:
         # The chunker already encoded and budget-checked this exact input text.

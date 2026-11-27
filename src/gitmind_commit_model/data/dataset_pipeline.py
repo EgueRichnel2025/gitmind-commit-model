@@ -543,7 +543,7 @@ def build_dataset_split(
 
         commit_hash = str(row.get("hash") or "").strip() if isinstance(row, dict) else ""
         if repository and commit_hash:
-            commit_id = stable_commit_id(repository, commit_hash)
+            commit_id = stable_commit_id(commit_hash)
             if commit_id in pending_commits:
                 duplicate_commits += 1
                 rejected["duplicate_commit"] += 1
@@ -564,7 +564,7 @@ def build_dataset_split(
             rejected[reason] += 1
         else:
             assert repository and commit_hash
-            commit_id = stable_commit_id(repository, commit_hash)
+            commit_id = stable_commit_id(commit_hash)
             pending_commits[commit_id] = repository.casefold()
             pending_examples.extend(examples)
             accepted_commits += 1
