@@ -61,3 +61,44 @@ Review these signals separately before authorizing model training.
 The tool does not repair a dataset or move examples between partitions. A
 zero-overlap report is a necessary gate, not by itself a complete data
 quality or licensing approval.
+
+## Repair an existing processed dataset
+
+The repair command reads the existing processed Parquet shards and writes a
+new dataset to a separate output directory. It never edits the source data.
+It processes train, validation and test in that order and applies:
+
+1. repository first-split assignment;
+2. global raw Git commit-hash deduplication;
+3. exact input-token signature assignment to the first split;
+4. retention of all target variants for an exact input in that first split;
+5. regeneration of global commit IDs and stable example IDs.
+
+Run from the repository root:
+
+```bash
+PYTHONPATH=src python scripts/repair_processed_dataset.py \
+  --source-dir /path/to/processed-dataset \
+  --output-dir /path/to/processed-dataset-f4-repaired
+```
+
+The output directory must be new and outside the source directory. The
+command creates a repair registry, a manifest and a repair report alongside
+the three Parquet partitions.
+
+Then audit the new output independently:
+
+```bash
+python scripts/audit_dataset_leakage.py \
+  --dataset-dir /path/to/processed-dataset-f4-repaired \
+  --output-dir /path/to/f4-repaired-audit
+```
+
+A successful repair is not automatic training approval. The exact audit must
+confirm zero cross-split raw commit hashes, exact input signatures,
+input-target signatures and repository overlaps. Near-duplicate analysis,
+source provenance and license review remain separate gates.
+
+When running from a checkout with an editable install pointing to another
+clone, set PYTHONPATH=src or reinstall the current checkout with
+python -m pip install -e '.[experiment,dev]'.
