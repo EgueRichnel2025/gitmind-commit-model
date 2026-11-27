@@ -126,7 +126,7 @@ def test_process_commit_row_rejects_unsupported_license() -> None:
 
 def test_process_commit_row_rejects_sensitive_content() -> None:
     row = make_row(1)
-    row["mods"][0]["diff"] += "\n+CONTACT = alice@example.com"
+    row["mods"][0]["diff"] += "\n+CONTACT = alice@private-company.dev"
 
     accumulator = RealCommitAccumulator(seed=42)
 

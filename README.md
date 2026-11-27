@@ -60,3 +60,9 @@ and its license/provenance review is still pending, so model training is
 intentionally blocked. See [the master backlog](docs/MASTER_BACKLOG.md),
 [dataset audit](docs/dataset_audit.md) and
 [preprocessing quality policy](docs/preprocessing_quality_policy.md).
+
+## F4–F7 status
+
+The current preprocessing, data-audit, split-repair and CodeT5 preparation
+checkpoint is documented in [docs/f4_f7_status.md](docs/f4_f7_status.md).
+The original data remains read-only, and training is not authorized.

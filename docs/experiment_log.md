@@ -337,3 +337,25 @@ are available.
 - No verified near-duplicate pair was found in this sample. This is not a
   full-corpus near-duplicate clearance; the sample and LSH method can miss
   related code. Larger review remains open.
+
+## 2026-11-27 — F4 v3 reserved-email false-positive reduction
+
+- Reserved IANA example/test email domains are no longer treated as personal
+  email addresses during section/target filtering.
+- Real-looking non-reserved email addresses remain flagged.
+- Added tests for example.com/.org, .test, .invalid and a non-reserved domain.
+- Bumped preprocessing fingerprint policy to f4-file-filtering-v3.
+- A fresh raw dataset build is required for this policy change to take effect.
+
+## 2026-11-27 — F4–F7 status consolidation
+
+- Consolidated implemented work, exact audit results, processed quality sample,
+  near-duplicate sample, family-aware repair progress, raw shard recovery and
+  CodeT5 readiness in docs/f4_f7_status.md.
+- Updated policy to f4-file-filtering-v3 to ignore reserved example/test
+  email domains; this requires a new raw-diff build.
+- Final validation at this checkpoint: 85 tests passed; Ruff and formatting
+  passed.
+- Raw source recovery and family-aware processed repair remain active
+  processes. No raw v3 rebuild, training run or model-weight publication is
+  claimed.

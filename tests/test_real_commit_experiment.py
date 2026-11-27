@@ -116,7 +116,8 @@ def test_sensitive_patterns_are_detected_without_exposing_values() -> None:
                 path="src/config.py",
                 change_type="MODIFY",
                 diff=(
-                    "+EMAIL = alice@example.com\n+TOKEN = ghp_123456789012345678901234567890123456"
+                    "+EMAIL = alice@private-company.dev\n"
+                    "+TOKEN = ghp_123456789012345678901234567890123456"
                 ),
             ),
         ),
@@ -126,7 +127,7 @@ def test_sensitive_patterns_are_detected_without_exposing_values() -> None:
 
     assert "email" in patterns
     assert "github_token" in patterns
-    assert "alice@example.com" not in patterns
+    assert "alice@private-company.dev" not in patterns
     assert all("ghp_" not in pattern for pattern in patterns)
 
 
@@ -237,3 +238,15 @@ def test_common_secret_families_are_detected_without_values() -> None:
     assert "google_api_key" in categories
     assert "stripe_secret_key" in categories
     assert all("123456" not in category for category in categories)
+
+
+def test_personal_data_detector_ignores_reserved_example_email_domains() -> None:
+    from gitmind_commit_model.data.real_commit_experiment import (
+        find_personal_data_patterns,
+    )
+
+    assert find_personal_data_patterns("alice@example.com") == ()
+    assert find_personal_data_patterns("alice@example.org") == ()
+    assert find_personal_data_patterns("alice@service.test") == ()
+    assert find_personal_data_patterns("alice@service.invalid") == ()
+    assert find_personal_data_patterns("alice@private-company.dev") == ("email",)

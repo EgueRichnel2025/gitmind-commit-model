@@ -1,6 +1,6 @@
 # Preprocessing quality policy
 
-**Policy version:** `f4-file-filtering-v2`  
+**Policy version:** `f4-file-filtering-v3`  
 **Status:** implemented in the preprocessing code; full corpus rebuild not yet run.
 
 ## Purpose
@@ -143,3 +143,12 @@ longer-context setting as a separate experiment, not changing the current
 Sampling used the first batch of selected row groups, so these are
 descriptive sample statistics, not full-dataset exact distributions or a
 complete language audit.
+
+### Reserved email fixtures
+
+F4 v3 ignores email addresses on reserved example/test domains
+(`example.com`, `example.net`, `example.org`, `.test`, `.invalid`,
+`.localhost`, `.example`, and `.local`). Those values are common in
+documentation and test fixtures and are not treated as real personal contact
+addresses. Other matching email addresses remain potential personal data.
+This is a heuristic; manual sample review remains required.

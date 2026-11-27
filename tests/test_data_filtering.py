@@ -222,7 +222,7 @@ def test_personal_data_file_section_is_removed_but_other_files_are_kept() -> Non
     )
 
     record = make_record(
-        section("src/contact.py", "+OWNER = 'alice@example.com'"),
+        section("src/contact.py", "+OWNER = 'alice@private-company.dev'"),
         section("src/core.py", "+def calculate_total(value):\n+    return value * 2"),
         section("tests/network.py", "+HOST = '127.0.0.1'"),
         section("docs/network.md", "+Example IP: 192.0.2.10"),
@@ -275,7 +275,7 @@ def test_dataset_builder_excludes_email_section_and_keeps_code_section() -> None
                 "old_path": "src/contact.py",
                 "new_path": "src/contact.py",
                 "change_type": "MODIFIED",
-                "diff": "+OWNER = 'alice@example.com'",
+                "diff": "+OWNER = 'alice@private-company.dev'",
             },
             {
                 "old_path": "src/validator.py",
@@ -307,7 +307,7 @@ def test_dataset_builder_rejects_personal_data_in_target_message() -> None:
     row = {
         "repo": "example/project",
         "hash": "abcdef123456",
-        "message": "Fix contact for alice@example.com",
+        "message": "Fix contact for alice@private-company.dev",
         "language": "Python",
         "license": "MIT License",
         "mods": [

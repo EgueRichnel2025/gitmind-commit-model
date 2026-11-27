@@ -129,7 +129,7 @@ BINARY_DIFF_MARKER = re.compile(r"(?im)^\s*(?:Binary files?.* differ|GIT binary 
 FILTERED_FILE_SECTION_PREFIX = "filtered_file_section:"
 
 FILTERING_POLICY_METADATA = {
-    "version": "f4-file-filtering-v2",
+    "version": "f4-file-filtering-v3",
     "excluded_categories": [
         "binary_diff_placeholder",
         "binary_file",

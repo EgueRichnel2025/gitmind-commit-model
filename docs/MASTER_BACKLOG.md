@@ -84,6 +84,7 @@ automatically mean the dataset or model is approved for training.
 - [x] Add tests for filtering behavior and counter propagation.
 - [x] Test builder-level email-section exclusion, target rejection and secret detection.
 - [x] Separate credential secrets from email/public-IP personal-data handling.
+- [x] Ignore reserved example/test email domains to reduce fixture false positives (F4 v3).
 - [x] Remove only the personal-data-bearing file section in mixed commits.
 - [x] Exclude private/test IP literals from public-IP personal-data detection.
 - [ ] Review false-positive/false-negative samples from each category.
@@ -208,7 +209,7 @@ automatically mean the dataset or model is approved for training.
 
 ## Current phase and hard gates
 
-**Current phase:** F4/F6 — preprocessing policy, full-corpus leakage audit and split repair.
+**Current phase:** F4–F7 — preprocessing v3, family-aware split repair, raw source recovery, and CodeT5 preparation. See [F4–F7 status](f4_f7_status.md).
 
 **Completed in this work session:** repository recovery, three integration
 commits, file-section filtering, filtering counters, policy fingerprint,

@@ -70,9 +70,34 @@ def find_secret_patterns(record: CommitRecord) -> tuple[str, ...]:
     )
 
 
+PLACEHOLDER_EMAIL_DOMAINS = {
+    "example.com",
+    "example.net",
+    "example.org",
+    "example.invalid",
+}
+
+
+def _contains_non_placeholder_email(text: str) -> bool:
+    """Ignore RFC/IANA example and reserved test domains in code fixtures."""
+    pattern = PERSONAL_DATA_PATTERNS["email"]
+    for match in pattern.finditer(text):
+        domain = match.group(0).rsplit("@", maxsplit=1)[-1].casefold().rstrip(".")
+        if domain in PLACEHOLDER_EMAIL_DOMAINS:
+            continue
+        if domain.endswith((".example.com", ".example.net", ".example.org")):
+            continue
+        if domain.endswith((".test", ".invalid", ".localhost", ".example", ".local")):
+            continue
+        return True
+    return False
+
+
 def find_personal_data_patterns(text: str) -> tuple[str, ...]:
-    """Detect email addresses and globally routable IPv4 values in one text."""
-    matches = [name for name, pattern in PERSONAL_DATA_PATTERNS.items() if pattern.search(text)]
+    """Detect non-placeholder emails and globally routable IPv4 values."""
+    matches = []
+    if _contains_non_placeholder_email(text):
+        matches.append("email")
     if _contains_public_ipv4(text):
         matches.append("public_ipv4")
     return tuple(matches)

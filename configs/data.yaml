@@ -24,7 +24,7 @@ primary:
     - BSD 3-Clause New or Revised License
     allow_training_before_review: false
   revision: 5fd076e67b812a9f3d1999e5e40f71715f84bb51
-  preprocessing_policy: f4-file-filtering-v2
+  preprocessing_policy: f4-file-filtering-v3
   split_policy:
     repository_assignment: first_official_split_wins
     commit_identity: global_git_object_hash_v1
