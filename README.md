@@ -66,3 +66,12 @@ intentionally blocked. See [the master backlog](docs/MASTER_BACKLOG.md),
 The current preprocessing, data-audit, split-repair and CodeT5 preparation
 checkpoint is documented in [docs/f4_f7_status.md](docs/f4_f7_status.md).
 The original data remains read-only, and training is not authorized.
+
+## Training pipeline
+
+A resumable Seq2Seq fine-tuning runner is available in
+`scripts/train_model.py`. It consumes pre-tokenized Parquet shards using
+Arrow memory mapping, uses train and validation only, saves checkpoints and
+can resume from a checkpoint. See [training readiness](docs/TRAINING_READINESS.md)
+for the synthetic smoke test, local CPU profile and cloud GPU profile.
+The full experiment is not started automatically.

@@ -1,0 +1,10 @@
+device: cpu
+precision: fp32
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+gradient_accumulation_steps: 16
+gradient_checkpointing: false
+dataloader_num_workers: 0
+save_steps: 500
+eval_steps: 500
+logging_steps: 25
