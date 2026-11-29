@@ -133,3 +133,10 @@ python scripts/train_model.py --config configs/training.cloud.yaml \
 ```
 
 La préparation technique ne lève pas les blocages de gouvernance : l'entraînement massif reste interdit tant que les revues de provenance/licences, de near-duplicates et de familles de dépôts ne sont pas clôturées.
+
+
+## 7. Protocole d'évaluation préparé
+
+Le protocole détaillé est maintenant consigné dans `docs/PROTOCOLE_EVALUATION.md`. Il impose un échantillon fixe de 1 000 indices de validation tirés avec une graine déclarée, réutilisé sans changement pour la baseline et les checkpoints candidats. La comparaison de génération utilise beam search déterministe (5 beams, top-1, maximum 128 nouveaux tokens) et rapporte Exact Match normalisé, Token Precision/Recall/F1, ROUGE-L, SacreBLEU, validation loss et une évaluation humaine aveugle sur 100 cas. Les différences doivent être appariées et accompagnées d'intervalles bootstrap à 95 %. Le test reste fermé jusqu'au gel du modèle.
+
+Le schéma Parquet actuel ne fournit que `input_ids` et `labels` ; les analyses par langage et famille de dépôts sont donc conditionnées à la disponibilité de métadonnées fiables. Le protocole est documentaire : le script d'évaluation, les tests synthétiques et la génération de l'échantillon de référence restent à implémenter. Cela ne constitue ni une évaluation réelle ni une levée des gates de gouvernance.

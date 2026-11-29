@@ -168,3 +168,22 @@ Ce fichier consigne les opérations réalisées sur le dépôt local. Chaque ent
 - Le cycle synthétique complet sur le montage Drive est validé : publication et empreintes SHA-256, restauration locale, reprise Trainer de l'étape 2 à l'étape 3, publication et vérification du checkpoint final.
 - Ce test n'utilise ni le corpus réel ni le checkpoint CodeT5 ; il ne valide pas encore le débit ou l'espace requis par des checkpoints volumineux.
 - La gouvernance reste inchangée : aucun entraînement massif ni publication de poids sans clôture des contrôles de provenance/licences, near-duplicates et familles de dépôts.
+
+
+## 2026-11-30 — Étape 5/5 : protocole d'évaluation défini
+
+### Décisions
+- Formalisation d'un jeu de validation déterministe de 1 000 indices, tiré une seule fois et réutilisé à l'identique pour la baseline et les checkpoints candidats.
+- Comparaison CodeT5-small original / checkpoint GitMind sur les mêmes exemples et avec une génération déterministe commune (5 beams, top-1, 128 nouveaux tokens maximum).
+- Métriques prévues : Exact Match normalisé, Token Precision/Recall/F1, ROUGE-L, SacreBLEU, validation loss et évaluation humaine aveugle.
+- Intervalles de confiance prévus par bootstrap apparié ; partition test verrouillée jusqu'à la sélection finale.
+- Restriction importante : le schéma Parquet contient actuellement uniquement `input_ids` et `labels` ; aucune analyse par langage ou famille n'est possible sans métadonnées fiables.
+
+### Modifications effectives
+- Création de `docs/PROTOCOLE_EVALUATION.md` avec règles de constitution des échantillons, paramètres de génération, définitions des métriques, revue humaine, analyse d'erreurs et conditions préalables.
+- Mise à jour de `docs/TRAINING_READINESS.md` et `docs/STRATEGIE_ENTRAINEMENT.md`.
+- Aucun script d'évaluation n'a été exécuté ; aucune donnée de validation/test, aucun checkpoint et aucun modèle n'ont été chargés ou modifiés.
+
+### État et suite
+- Étapes techniques préparatoires 1/5 à 5/5 documentées ; le protocole est défini mais son implémentation et sa validation synthétique restent à faire.
+- Les gates near-duplicates, familles/forks et provenance/licences restent ouvertes. Entraînement massif, évaluation finale sur test et publication des poids toujours non autorisés.

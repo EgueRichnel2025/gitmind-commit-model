@@ -71,3 +71,8 @@ Le runner du dépôt (`scripts/train_model.py` → `training/runner.py`) sait li
 ## Test du stockage persistant — 2026-11-30
 
 Le script `scripts/colab_checkpoint_smoke.py` et une cellule dédiée du notebook réalisent un test synthétique d'aller-retour : sauvegarde d'un mini-T5 sur le stockage persistant, vérification SHA-256, restauration locale, reprise Trainer et nouvelle sauvegarde. Le test complet a réussi localement sur un dossier temporaire simulant le stockage persistant. **Le test a également réussi dans Colab sur le Google Drive réellement monté** (`returncode=0`). Le cycle synthétique sauvegarde → contrôle SHA-256 → restauration locale → reprise Trainer → nouvelle sauvegarde est donc validé sur Drive. Cela ne prouve pas encore le débit ni la capacité de stockage pour des checkpoints CodeT5 volumineux.
+
+
+## Protocole d'évaluation préparé — 2026-11-30
+
+Le protocole de référence est `docs/PROTOCOLE_EVALUATION.md`. Il fixe un échantillon validation déterministe de 1 000 lignes (indices à figer et empreintes à consigner), la comparaison appariée CodeT5 original/checkpoint, les paramètres de génération, Exact Match normalisé, Token Precision/Recall/F1, ROUGE-L, SacreBLEU, validation loss et une revue humaine aveugle. Le test reste verrouillé jusqu'à la sélection finale. Le schéma Parquet ne contient actuellement que `input_ids` et `labels` : aucune analyse par langage ou famille ne doit être revendiquée sans métadonnées fiables. Le protocole est défini, mais son implémentation et sa validation synthétique restent à faire ; aucune évaluation réelle ou finale n'est déclarée. Les gates de gouvernance restent ouvertes.
