@@ -139,3 +139,23 @@ Ce fichier consigne les opérations réalisées sur le dépôt local. Chaque ent
 - La synchronisation vers Google Drive doit encore être éprouvée dans Colab avec un checkpoint réel, notamment les limites de débit et la disponibilité de l'espace Drive.
 - Le notebook Colab affiche maintenant la commande de lancement avec `--persistent-checkpoint-dir`, sans l'exécuter. La validation du montage et de la copie sur Google Drive réel reste à faire dans Colab.
 - Aucun entraînement réel ou massif n'est autorisé/démarré par cette étape. Les gates de gouvernance restent ouvertes.
+
+
+## 2026-11-30 — Étape 4/5 : test synthétique Colab du cycle checkpoint
+
+### Préparation
+- Ajout de `scripts/colab_checkpoint_smoke.py`, un test autonome qui utilise un T5 minuscule initialisé aléatoirement, huit lignes synthétiques et trois étapes d'entraînement au total.
+- Le script écrit `checkpoint-1` et `checkpoint-2` dans un sous-dossier de test isolé du Drive monté, contrôle les empreintes SHA-256 et les cinq fichiers nécessaires à la reprise, recopie `checkpoint-2` vers le disque local, vérifie la copie, puis reprend le Trainer à l'étape 2 pour atteindre l'étape 3.
+- Le checkpoint final est resynchronisé et vérifié sur le stockage persistant. Les artefacts de test sont supprimés après réussite ; en cas d'échec, ils restent disponibles pour diagnostic.
+- Ajout au notebook Colab d'une cellule séparée, manuelle, après la préparation. Elle ne se lance pas automatiquement.
+
+### Validation locale du script de bout en bout
+- Exécution réelle avec `.venv-training` et un dossier temporaire local simulant le stockage persistant.
+- Résultat : `DRIVE CHECKPOINT ROUND-TRIP: SUCCESS`.
+- Vérifications réussies : publication de checkpoint-2, vérification SHA-256, copie de restauration, reprise de l'étape 2 à l'étape 3, publication et vérification de checkpoint-3, nettoyage des artefacts.
+- Ruff : contrôles réussis.
+
+### Limite restante
+- Cette exécution locale ne prouve pas encore le comportement du système de fichiers Google Drive monté dans Colab. Le test doit être exécuté dans une session Colab authentifiée pour valider le véritable aller-retour Drive.
+- Le dépôt local contient les modifications nécessaires, mais elles ne sont pas encore publiées sur `origin`. Le notebook Colab clone la branche distante ; il faudra donc publier les commits avant de pouvoir récupérer cette version dans Colab.
+- Aucun accès au corpus, aucun téléchargement de CodeT5 et aucun entraînement GitMind n'ont été effectués.

@@ -66,3 +66,8 @@ Depuis le précédent état documentaire, des pilotes techniques sur le vrai cor
 Une nouvelle tentative de lecture de plusieurs shards a rencontré une déconnexion Google Drive FUSE (Errno 107) avant tout nouvel entraînement. Le pilote de 1 000 étapes n'a pas été exécuté.
 
 Le runner du dépôt (`scripts/train_model.py` → `training/runner.py`) sait déjà lire les Parquet progressivement et reprendre depuis un checkpoint Trainer. La suite consiste à éprouver sa persistance/reprise et le staging disque Colab, puis à préparer le run complet. **Cela ne lève pas les gates de provenance/licences, near-duplicates et familles de dépôts : l'entraînement massif et la publication des poids restent non autorisés selon la gouvernance actuelle du projet.** Voir `docs/STRATEGIE_ENTRAINEMENT.md` et `docs/JOURNAL_TRAVAIL.md`.
+
+
+## Test du stockage persistant — 2026-11-30
+
+Le script `scripts/colab_checkpoint_smoke.py` et une cellule dédiée du notebook réalisent un test synthétique d'aller-retour : sauvegarde d'un mini-T5 sur le stockage persistant, vérification SHA-256, restauration locale, reprise Trainer et nouvelle sauvegarde. Le test complet a réussi localement sur un dossier temporaire simulant le stockage persistant. **La validation sur Google Drive réellement monté dans Colab reste en attente** ; ne pas assimiler le test local à une validation Drive.
