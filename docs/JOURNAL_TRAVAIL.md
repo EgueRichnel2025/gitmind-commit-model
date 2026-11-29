@@ -47,3 +47,38 @@ Ce fichier consigne les opérations réalisées sur le dépôt local. Chaque ent
 - Cette ancienne procédure ne doit pas être relancée telle quelle : le transfert rclone massif a déjà provoqué une déconnexion Colab dans le workflow récent.
 - Décision : préparer un notebook adapté au montage natif Drive et au staging séquentiel vérifié des shards train/validation, avec checkpoints locaux et synchronisation persistante après sauvegarde complète. La partition test reste fermée.
 - Cette inspection n'a modifié aucun code ni notebook.
+
+## 2026-11-30 — Étape 1/5 : simplification de l'accès Colab à Google Drive
+
+### Décision technique
+- Remplacement de la configuration rclone (installation, secret `RCLONE_CONFIG`, import de fichier privé et copie de 10,7 Gio) par le montage natif `google.colab.drive.mount`.
+- Le notebook utilise désormais le dataset directement sous `MyDrive/GitMind/data/commit_chronicle_f4_repaired`. Aucun transfert massif ni duplication locale du corpus n'est effectué.
+- Le chemin persistant prévu pour les checkpoints est `MyDrive/GitMind/checkpoints/codet5-small-full-run`; le mécanisme de sauvegarde/reprise sera traité dans une étape séparée.
+- Le notebook reste volontairement une étape de préparation : il ne lance pas l'entraînement.
+
+### Modifications effectives
+- Réécriture de `notebooks/03_gitmind_codet5_colab.ipynb` en deux cellules (documentation + préparation).
+- Montage Drive, contrôle de la présence du corpus, détection PyTorch/CUDA, clonage/mise à jour du dépôt, installation des dépendances et contrôle des fichiers attendus selon `manifest.json`.
+- Suppression de toute dépendance rclone et de toute référence au secret/fichier de configuration privé dans ce notebook.
+- Aucun fichier du dataset ni aucun checkpoint n'a été modifié.
+
+### Points de vigilance relevés pour les étapes suivantes
+- Le lecteur `ParquetStream.__iter__()` appelle actuellement `_rows(0, ...)` à chaque époque : le mélange des shards se répète. Il faudra corriger et tester le changement d'époque.
+- Le runner évalue actuellement l'intégralité du split validation si `--max-eval-samples` n'est pas fourni. Avec 5,7 millions d'exemples, les évaluations périodiques doivent utiliser un sous-échantillon déterministe, documenté et non confondu avec le test final.
+- Les checkpoints ne doivent pas être considérés comme sûrs tant que le protocole d'écriture, de synchronisation et de reprise après interruption n'a pas été testé.
+- Les documents de gouvernance indiquent toujours `training authorized: false` : aucun entraînement massif ne doit être lancé avant résolution/documentation des gates de provenance, licences et qualité des données.
+
+### Validation effectuée
+- Le JSON du notebook a été relu et réécrit avec `nbformat` 4.5.
+- La cellule Python a passé `compile()` sans erreur.
+- Diff limité au notebook à ce stade; les tests du dépôt et le contrôle Git final restent à effectuer.
+
+### Suite
+1. Valider le notebook et les tests existants.
+2. Corriger/tester l'itération multi-époque du flux Parquet.
+3. Concevoir puis tester la persistance des checkpoints et la reprise réelle.
+4. Adapter l'évaluation à un sous-échantillon stable.
+5. Réexaminer les gates de gouvernance avant toute décision d'entraînement.
+- Validation statique complémentaire : structure JSON et syntaxe AST de la cellule valides ; montage Drive natif et chemins attendus présents ; aucune commande rclone, référence de secret rclone ni invocation `trainer.train()` dans la cellule.
+- Tests : les tests `test_data_config.py` et `test_data_chunking.py` sont exécutés séparément. Les tests nécessitant Parquet/Transformers ne peuvent pas être collectés dans l'environnement local actuel, car `pyarrow` et `transformers` ne sont pas installés ; aucune installation lourde n'a été lancée sur le PC.
+- Un premier contrôle statique trop large a signalé le mot « rclone » dans un commentaire descriptif, pas une commande ni une dépendance ; le contrôle a été resserré sur les commandes/configurations effectives et passe.
