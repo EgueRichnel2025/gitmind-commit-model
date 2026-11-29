@@ -29,12 +29,14 @@ def main() -> None:
     parser.add_argument("--local-files-only", action="store_true")
     args = parser.parse_args()
 
-    snapshot = Path(snapshot_download(
-        repo_id=args.model_id,
-        revision=args.revision,
-        cache_dir=str(args.cache_dir),
-        local_files_only=args.local_files_only,
-    ))
+    snapshot = Path(
+        snapshot_download(
+            repo_id=args.model_id,
+            revision=args.revision,
+            cache_dir=str(args.cache_dir),
+            local_files_only=args.local_files_only,
+        )
+    )
     config = AutoConfig.from_pretrained(snapshot, local_files_only=True)
     tokenizer = AutoTokenizer.from_pretrained(snapshot, use_fast=True, local_files_only=True)
     model = AutoModelForSeq2SeqLM.from_pretrained(snapshot, local_files_only=True)
