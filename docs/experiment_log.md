@@ -385,3 +385,20 @@ are available.
   on CPU; the final model and Trainer state were written.
 - Ruff, formatting, diff checks and all 92 tests pass after the changes.
 - Actual Colab GPU execution and data/license clearance remain open.
+
+
+## 2026-11-30 — Pilotes techniques Colab et stratégie de passage à l'échelle
+
+- Une Tesla T4 (14,56 Gio annoncés) a été utilisée dans Colab.
+- Le corpus `commit_chronicle_f4_repaired` monté depuis Drive expose 291 train, 58 validation et 55 test shards ; le train compte 29 068 229 exemples et la validation 5 718 143.
+- Le tokenizer corrigé localement dans la session Colab charge CodeT5-small à la révision épinglée ; les séquences Parquet se décodent et respectent les IDs spéciaux attendus.
+- Smoke test : 10 étapes, eval_loss 7,9261.
+- Pilote séquentiel : 100 étapes supplémentaires, eval_loss 4,7555.
+- Pilote suivant : 500 étapes supplémentaires, 4 096 exemples train / 512 validation, eval_loss 4,4660.
+- Checkpoints enregistrés sur Drive dans `GitMind/checkpoints/smoke-test`, `pilot-100-steps` et `pilot-500-steps`.
+- Comparaison de génération sur 50 exemples communs : Token F1 simplifié 0,0063 pour CodeT5 original et 0,084 pour le checkpoint GitMind ; 0 sortie exacte sur 50 pour chaque modèle. Métrique exploratoire seulement.
+- La validation loss des pilotes de 100 et 500 étapes ne doit pas être comparée directement : leurs sous-échantillons de validation sont différents.
+- La tentative de pilote 1 000 étapes a échoué lors de la lecture Drive (FUSE Errno 107) avant l'entraînement.
+- Le dépôt contient déjà un runner reprenable basé sur `ParquetStream` et `Seq2SeqTrainer`. La prochaine tâche est de consolider la persistance/reprise et le staging local, pas de réécrire le pipeline.
+- Les gates de provenance/licences, near-duplicates et familles de dépôts restent ouvertes ; l'entraînement massif reste non autorisé selon la configuration et la documentation du projet.
+- Voir `docs/STRATEGIE_ENTRAINEMENT.md` et `docs/JOURNAL_TRAVAIL.md`.
