@@ -217,11 +217,13 @@ def test_common_secret_families_are_detected_without_values() -> None:
     section = FileSection(
         path="config/secrets.env",
         change_type="MODIFY",
-        diff=(
-            "+GITLAB_TOKEN=glpat-12345678901234567890123456789012\\n"
-            "+SLACK=redacted-test-placeholder\\n"
-            "+GOOGLE_API_KEY=AIza12345678901234567890123456789012345\\n"
-            "+STRIPE=sk_live_12345678901234567890"
+        diff="\n".join(
+            [
+                "+GITLAB_TOKEN=glpat-" + ("G" * 24),
+                "+SLACK=xoxb-" + ("S" * 12),
+                "+GOOGLE_API_KEY=AIza" + ("K" * 35),
+                "+STRIPE=sk_live_" + ("T" * 20),
+            ]
         ),
     )
     record = CommitRecord(
