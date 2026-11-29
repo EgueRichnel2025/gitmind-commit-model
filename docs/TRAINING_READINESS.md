@@ -55,7 +55,7 @@ Le runner écrit les checkpoints Trainer complets sur le disque local, puis un c
 
 À la reprise, fournir le chemin d'un `checkpoint-N` persistant. Le runner vérifie le marqueur et tous les SHA-256, recopie le checkpoint dans le répertoire de travail local, revérifie la copie et reprend depuis celle-ci. Un checkpoint incomplet ou altéré est refusé. Ne pas reprendre depuis `best-or-final`, qui est un export et non un checkpoint de reprise.
 
-Les tests synthétiques vérifient le callback, l'intégrité et une vraie reprise du Trainer Transformers 4.57.6 depuis une copie persistante. La synchronisation sur Google Drive réel et son débit restent à éprouver dans Colab.
+Les tests synthétiques vérifient le callback, l'intégrité et une vraie reprise du Trainer Transformers 4.57.6 depuis une copie persistante. La synchronisation et la reprise synthétiques ont été validées sur le Google Drive réel dans Colab. Le débit et la capacité pour les checkpoints CodeT5 volumineux restent à éprouver.
 
 **Aucun entraînement réel n'est autorisé par cette préparation.** Les contrôles de provenance/licences, near-duplicates et familles de dépôts restent ouverts. Le notebook n'exécute pas la commande de lancement.
 
@@ -65,9 +65,9 @@ Depuis le précédent état documentaire, des pilotes techniques sur le vrai cor
 
 Une nouvelle tentative de lecture de plusieurs shards a rencontré une déconnexion Google Drive FUSE (Errno 107) avant tout nouvel entraînement. Le pilote de 1 000 étapes n'a pas été exécuté.
 
-Le runner du dépôt (`scripts/train_model.py` → `training/runner.py`) sait déjà lire les Parquet progressivement et reprendre depuis un checkpoint Trainer. La suite consiste à éprouver sa persistance/reprise et le staging disque Colab, puis à préparer le run complet. **Cela ne lève pas les gates de provenance/licences, near-duplicates et familles de dépôts : l'entraînement massif et la publication des poids restent non autorisés selon la gouvernance actuelle du projet.** Voir `docs/STRATEGIE_ENTRAINEMENT.md` et `docs/JOURNAL_TRAVAIL.md`.
+Le runner du dépôt (`scripts/train_model.py` → `training/runner.py`) sait lire les Parquet progressivement et reprendre depuis un checkpoint Trainer. La persistance/reprise synthétique est maintenant validée sur le Google Drive réellement monté dans Colab. La suite porte sur la stratégie d'évaluation, les limites de staging et la mesure du coût/volume des checkpoints réels, sans lancer de run massif. **Cela ne lève pas les gates de provenance/licences, near-duplicates et familles de dépôts : l'entraînement massif et la publication des poids restent non autorisés selon la gouvernance actuelle du projet.** Voir `docs/STRATEGIE_ENTRAINEMENT.md` et `docs/JOURNAL_TRAVAIL.md`.
 
 
 ## Test du stockage persistant — 2026-11-30
 
-Le script `scripts/colab_checkpoint_smoke.py` et une cellule dédiée du notebook réalisent un test synthétique d'aller-retour : sauvegarde d'un mini-T5 sur le stockage persistant, vérification SHA-256, restauration locale, reprise Trainer et nouvelle sauvegarde. Le test complet a réussi localement sur un dossier temporaire simulant le stockage persistant. **La validation sur Google Drive réellement monté dans Colab reste en attente** ; ne pas assimiler le test local à une validation Drive.
+Le script `scripts/colab_checkpoint_smoke.py` et une cellule dédiée du notebook réalisent un test synthétique d'aller-retour : sauvegarde d'un mini-T5 sur le stockage persistant, vérification SHA-256, restauration locale, reprise Trainer et nouvelle sauvegarde. Le test complet a réussi localement sur un dossier temporaire simulant le stockage persistant. **Le test a également réussi dans Colab sur le Google Drive réellement monté** (`returncode=0`). Le cycle synthétique sauvegarde → contrôle SHA-256 → restauration locale → reprise Trainer → nouvelle sauvegarde est donc validé sur Drive. Cela ne prouve pas encore le débit ni la capacité de stockage pour des checkpoints CodeT5 volumineux.

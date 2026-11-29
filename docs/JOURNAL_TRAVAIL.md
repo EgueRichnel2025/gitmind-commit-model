@@ -136,9 +136,10 @@ Ce fichier consigne les opérations réalisées sur le dépôt local. Chaque ent
 - Un test d'intégration construit un petit T5 réel, entraîne deux étapes, vérifie la sauvegarde complète (poids, optimiseur, scheduler, RNG, état Trainer), puis reprend depuis le checkpoint persistant à l'étape 2 et termine à l'étape 3.
 - Tests supplémentaires : refus d'un checkpoint persistant sans marqueur de fin et refus d'un checkpoint dont les poids ont été altérés.
 - Aucun checkpoint de modèle réel ni donnée du corpus n'a été copié ou modifié.
-- La synchronisation vers Google Drive doit encore être éprouvée dans Colab avec un checkpoint réel, notamment les limites de débit et la disponibilité de l'espace Drive.
-- Le notebook Colab affiche maintenant la commande de lancement avec `--persistent-checkpoint-dir`, sans l'exécuter. La validation du montage et de la copie sur Google Drive réel reste à faire dans Colab.
-- Aucun entraînement réel ou massif n'est autorisé/démarré par cette étape. Les gates de gouvernance restent ouvertes.
+- Le test synthétique a ensuite été exécuté dans Colab avec le Google Drive de `habiregue@gmail.com` réellement monté. La cellule a retourné `CompletedProcess(..., returncode=0)` : le script s'est terminé sans exception.
+- Le parcours validé dans Colab couvre la publication d'un checkpoint complet sur Drive, les contrôles SHA-256, la restauration vers le disque local, la reprise du Trainer synthétique de l'étape 2 à l'étape 3, puis la publication du checkpoint suivant. Le sous-dossier temporaire de test est nettoyé après réussite.
+- La persistance et la reprise synthétique sur le vrai montage Google Drive sont donc validées. Cela ne mesure pas encore le débit sur des checkpoints CodeT5 volumineux ni la capacité disponible pour un run complet.
+- Aucun entraînement GitMind réel ou massif n'a été lancé par cette étape. Les gates de gouvernance restent ouvertes.
 
 
 ## 2026-11-30 — Étape 4/5 : test synthétique Colab du cycle checkpoint
@@ -156,6 +157,14 @@ Ce fichier consigne les opérations réalisées sur le dépôt local. Chaque ent
 - Ruff : contrôles réussis.
 
 ### Limite restante
-- Cette exécution locale ne prouve pas encore le comportement du système de fichiers Google Drive monté dans Colab. Le test doit être exécuté dans une session Colab authentifiée pour valider le véritable aller-retour Drive.
-- Le dépôt local contient les modifications nécessaires, mais elles ne sont pas encore publiées sur `origin`. Le notebook Colab clone la branche distante ; il faudra donc publier les commits avant de pouvoir récupérer cette version dans Colab.
-- Aucun accès au corpus, aucun téléchargement de CodeT5 et aucun entraînement GitMind n'ont été effectués.
+- L'exécution locale a d'abord validé le script sur un dossier temporaire ; le test Colab effectué ensuite a validé le véritable aller-retour sur le Google Drive monté (voir résultat ci-dessous).
+- Le notebook Colab a bien exécuté la version du dépôt contenant le script de test. Le commit de documentation qui consigne le résultat est créé localement ; sa publication GitHub est l'opération qui suit.
+- Aucun entraînement GitMind ni accès au corpus réel n'ont été effectués par ce test synthétique.
+
+
+### Résultat réel Colab — 2026-11-30
+- Compte Google Drive utilisé : `habiregue@gmail.com`.
+- La cellule du notebook a renvoyé `CompletedProcess(..., returncode=0)` pour `scripts/colab_checkpoint_smoke.py`.
+- Le cycle synthétique complet sur le montage Drive est validé : publication et empreintes SHA-256, restauration locale, reprise Trainer de l'étape 2 à l'étape 3, publication et vérification du checkpoint final.
+- Ce test n'utilise ni le corpus réel ni le checkpoint CodeT5 ; il ne valide pas encore le débit ou l'espace requis par des checkpoints volumineux.
+- La gouvernance reste inchangée : aucun entraînement massif ni publication de poids sans clôture des contrôles de provenance/licences, near-duplicates et familles de dépôts.
