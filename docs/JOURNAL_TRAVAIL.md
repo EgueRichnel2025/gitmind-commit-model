@@ -107,3 +107,35 @@ Ce fichier consigne les opérations réalisées sur le dépôt local. Chaque ent
 - Inspection d'Accelerate 1.16.0 : `DataLoaderShard.set_epoch()` transmet l'époque à `self.dataset.set_epoch(epoch)`. Le mécanisme ajouté à `ParquetStream` est donc effectivement utilisé par le Trainer configuré dans le projet.
 - Le premier lancement de pytest sans désactivation de l'auto-chargement des plugins a échoué sur un plugin ROS externe (`launch_testing` dépendant de `osrf_pycommon`), sans rapport avec GitMind. Le lancement isolé avec `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1` passe.
 - Vérification `git diff --check` effectuée avant commit. Aucun entraînement ni téléchargement de modèle n'a été lancé.
+
+
+## 2026-11-30 — Étape 3/5 : checkpoints persistants vérifiés
+
+### Constat
+- Le Trainer sauvegarde un dossier `checkpoint-N` contenant le modèle, l'optimiseur, le scheduler, l'état Trainer et les états RNG lorsque `save_only_model=False` (valeur par défaut).
+- Dans Transformers 4.57.6, le callback `on_save` est déclenché après l'écriture du checkpoint local. C'est le point sûr pour synchroniser la sauvegarde vers Drive.
+- Le runner acceptait déjà `--resume-from-checkpoint`, mais ne validait pas l'intégrité d'un checkpoint distant et ne synchronisait rien vers un stockage persistant.
+
+### Implémentation
+- Nouveau module `training/checkpointing.py` : copie d'un checkpoint terminé vers un dossier temporaire `.checkpoint-N.uploading`, inventaire SHA-256 et tailles de tous les fichiers, vérification après copie, ajout d'un marqueur `_GITMIND_COMPLETE.json`, puis publication par renommage.
+- Conservation des deux derniers checkpoints complets. Le précédent checkpoint valide n'est jamais supprimé avant la validation du nouveau.
+- Nouveau callback `PersistentCheckpointCallback`, déclenché par le Trainer après chaque sauvegarde locale.
+- Nouveau paramètre CLI `--persistent-checkpoint-dir`. Il est optionnel : sans lui, le comportement existant du runner reste inchangé.
+- À la reprise depuis un checkpoint marqué persistant, le runner vérifie le manifeste SHA-256, copie le checkpoint vers le stockage local de travail, revérifie la copie et reprend depuis la copie locale. Un checkpoint persistant altéré est refusé.
+
+### Tests ajoutés
+- Publication et intégrité d'un checkpoint complet.
+- Refus d'un checkpoint sans `trainer_state.json`.
+- Détection d'une modification/troncature après publication.
+- Rotation conservant les deux derniers checkpoints valides.
+- Déclenchement du callback après sauvegarde Trainer simulée.
+
+### Limites / prudence
+- Validation finale avec `.venv-training` : **29 tests ciblés réussis** (checkpointing, flux Parquet, configuration et streaming) ; suite complète : **107 tests réussis**.
+- Ruff : tous les fichiers Python modifiés passent les contrôles.
+- Un test d'intégration construit un petit T5 réel, entraîne deux étapes, vérifie la sauvegarde complète (poids, optimiseur, scheduler, RNG, état Trainer), puis reprend depuis le checkpoint persistant à l'étape 2 et termine à l'étape 3.
+- Tests supplémentaires : refus d'un checkpoint persistant sans marqueur de fin et refus d'un checkpoint dont les poids ont été altérés.
+- Aucun checkpoint de modèle réel ni donnée du corpus n'a été copié ou modifié.
+- La synchronisation vers Google Drive doit encore être éprouvée dans Colab avec un checkpoint réel, notamment les limites de débit et la disponibilité de l'espace Drive.
+- Le notebook Colab affiche maintenant la commande de lancement avec `--persistent-checkpoint-dir`, sans l'exécuter. La validation du montage et de la copie sur Google Drive réel reste à faire dans Colab.
+- Aucun entraînement réel ou massif n'est autorisé/démarré par cette étape. Les gates de gouvernance restent ouvertes.

@@ -43,49 +43,21 @@ This downloads the pinned snapshot, loads the full weights, checks the
 tokenizer/embedding dimensions and performs a short generation smoke test.
 It writes a local SHA-256 inventory. It does not fine-tune the model.
 
-## Google Colab profile (prepared, not launched)
+## Google Colab profile — préparation technique uniquement
 
-The runner now reads the cloud profile directly. The notebook is prepared
-but has not yet been executed on a Colab GPU:
+Le notebook `notebooks/03_gitmind_codet5_colab.ipynb` utilise désormais le montage natif Google Drive. Il vérifie le manifeste et les inventaires des shards sans copier le dataset complet dans `/content`. Il prépare un répertoire de travail temporaire et un répertoire persistant pour les checkpoints.
 
-    python scripts/train_model.py --config configs/training.cloud.yaml --dataset-dir /content/drive/MyDrive/GitMind/data/commit_chronicle_f4_repaired --cache-dir /content/hf-cache --output-dir /content/drive/MyDrive/GitMind/runs/codet5-small
+Commande de lancement préparée (à ne pas exécuter avant levée explicite des gates de gouvernance) :
 
-The cloud profile requires a CUDA runtime and fails clearly if Colab has no GPU.
-Precision is selected automatically: BF16 when the selected GPU supports it,
-otherwise FP16. The profile uses one DataLoader worker because the current
-bounded Parquet stream does not yet implement correct multi-worker sharding.
+    python scripts/train_model.py --config configs/training.cloud.yaml --dataset-dir /content/drive/MyDrive/GitMind/data/commit_chronicle_f4_repaired --cache-dir /content/hf-cache --output-dir /content/gitmind-runs/codet5-small --persistent-checkpoint-dir /content/drive/MyDrive/GitMind/checkpoints/codet5-small-full-run
 
-### Colab notebook
+Le runner écrit les checkpoints Trainer complets sur le disque local, puis un callback les copie vers Drive après la sauvegarde. La copie est effectuée dans un dossier temporaire, vérifiée par tailles et SHA-256, marquée `_GITMIND_COMPLETE.json`, puis publiée par renommage. Les deux derniers checkpoints complets sont conservés. Les fichiers modèle, optimiseur, scheduler, RNG et état Trainer sont obligatoires.
 
-Use notebooks/03_gitmind_codet5_colab.ipynb. It uses the dedicated rclone
-remote (rather than drive.mount), restores its configuration from the Colab
-secret RCLONE_CONFIG or a session upload, checks CUDA, clones the training
-branch, installs dependencies without replacing Colab's PyTorch, and copies
-the 10.7 GiB corpus to the temporary /content disk. It verifies the remote
-copy, manifest, shard inventories and Parquet metadata. It also calculates
-the full-corpus step count before presenting a locked, bounded pilot cell.
+À la reprise, fournir le chemin d'un `checkpoint-N` persistant. Le runner vérifie le marqueur et tous les SHA-256, recopie le checkpoint dans le répertoire de travail local, revérifie la copie et reprend depuis celle-ci. Un checkpoint incomplet ou altéré est refusé. Ne pas reprendre depuis `best-or-final`, qui est un export et non un checkpoint de reprise.
 
-The current notebook output directory is on temporary Colab storage. A
-persistent checkpoint destination must be configured and capacity-checked
-before any pilot; the notebook therefore keeps PERSISTENT_OUTPUT_READY=False.
-The final cell also requires separate governance and pilot-budget approvals.
-The corpus license/provenance and leakage review remain unresolved, so no
-training is authorized. Push notebook changes to the configured branch
-before reopening it in Colab.
+Les tests synthétiques vérifient le callback, l'intégrité et une vraie reprise du Trainer Transformers 4.57.6 depuis une copie persistante. La synchronisation sur Google Drive réel et son débit restent à éprouver dans Colab.
 
-A full pass over tens of millions of examples is a substantial GPU-time
-commitment; first measure throughput on an explicitly approved bounded pilot
-and estimate total steps/cost. The notebook does not launch even that pilot.
-
-For interruption recovery, locate the latest complete checkpoint-* directory
-under the persistent output directory and pass its path using
---resume-from-checkpoint. Do not resume from best-or-final; it is an export,
-not a Trainer recovery checkpoint.
-
-This profile is technical preparation only. Dataset license/provenance,
-raw F4 v3 rebuild and near-duplicate/family review remain separate gates.
-No real training is authorized by these instructions.
-
+**Aucun entraînement réel n'est autorisé par cette préparation.** Les contrôles de provenance/licences, near-duplicates et familles de dépôts restent ouverts. Le notebook n'exécute pas la commande de lancement.
 
 ## Mise à jour — pilotes Colab du 2026-11-30
 

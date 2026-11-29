@@ -107,16 +107,29 @@ En conséquence, **l'entraînement massif et la publication des poids restent bl
 - `src/gitmind_commit_model/training/parquet_data.py`
 
 
-## Découverte complémentaire — notebook Colab actuel
+## Historique — ancien notebook Colab avec rclone
 
-L'inspection de `notebooks/03_gitmind_codet5_colab.ipynb` montre que sa cellule principale restaure rclone et copie le corpus complet de Drive vers `/content`. Le notebook indique explicitement qu'il ne lance aucun entraînement. Cette procédure n'est pas adaptée à la session actuelle : le transfert rclone massif a déjà déclenché une déconnexion Colab.
+L'inspection initiale avait révélé que l'ancienne version du notebook restaurait rclone et copiait le corpus complet de Drive vers `/content`. Cette procédure avait déjà provoqué une déconnexion Colab. Elle a été remplacée le 2026-11-30 par le montage Google Drive natif, l'accès direct au dataset et la préparation des chemins de checkpoints locaux/persistants. Le notebook actuel n'exécute toujours aucun entraînement.
 
-Pour la suite, ne pas relancer cette ancienne cellule telle quelle. Préparer une version qui :
-- monte Google Drive nativement ;
-- vérifie le manifeste et l'inventaire sans rescanner le contenu de toutes les lignes ;
-- copie/stage les shards train et validation de façon séquentielle vers le disque local temporaire, avec journal de progression et vérification par shard, ou valide une lecture directe bornée si le staging n'est pas nécessaire ;
-- ne touche jamais à la partition test pendant le développement ;
-- écrit les checkpoints sur `/content` pendant l'optimisation, puis les synchronise vers Drive uniquement après sauvegarde complète ;
-- utilise le runner du dépôt et une véritable option de reprise depuis `checkpoint-*`.
+La synchronisation des checkpoints est maintenant intégrée au runner et validée sur un Trainer synthétique local. Le débit et le comportement du stockage Google Drive réel restent à éprouver dans Colab avant tout run long.
 
-Le staging, la reprise et le débit doivent être éprouvés avant un run de plusieurs millions d'étapes.
+
+## Mise à jour — checkpoints persistants et reprise (2026-11-30)
+
+Le runner utilise désormais `PersistentCheckpointCallback` (`training/checkpointing.py`) lorsque `--persistent-checkpoint-dir` est fourni. Après chaque sauvegarde complète du Trainer, le callback copie le dossier `checkpoint-N` vers un dossier temporaire sur le stockage persistant, compare les tailles et SHA-256 de tous les fichiers, écrit un marqueur d'intégrité, puis publie le dossier par renommage. Deux checkpoints complets récents sont conservés. Le précédent n'est pas supprimé avant la validation du nouveau.
+
+La reprise depuis un checkpoint persistant exige le marqueur `_GITMIND_COMPLETE.json` et une correspondance exacte des empreintes. Le checkpoint est ensuite recopié vers le stockage de travail local et revérifié avant de passer au Trainer. Le runner exige les poids, `optimizer.pt`, `scheduler.pt`, `rng_state.pth` et `trainer_state.json` pour publier un checkpoint reprenable.
+
+Validation locale avec l'environnement `.venv-training` (Python 3.13.18, PyTorch 2.15.0 CPU, Transformers 4.57.6, Accelerate 1.16.0) : **20 tests réussis**, dont un entraînement synthétique réel de deux étapes, une reprise depuis le checkpoint persistant à l'étape 2, puis une progression à l'étape 3. Les fichiers de données réels et les anciens checkpoints Colab n'ont pas été touchés. La copie vers le Drive réel reste à éprouver dans Colab.
+
+Commande préparée (non lancée) :
+
+```bash
+python scripts/train_model.py --config configs/training.cloud.yaml \
+  --dataset-dir /content/drive/MyDrive/GitMind/data/commit_chronicle_f4_repaired \
+  --cache-dir /content/hf-cache \
+  --output-dir /content/gitmind-runs/codet5-small \
+  --persistent-checkpoint-dir /content/drive/MyDrive/GitMind/checkpoints/codet5-small-full-run
+```
+
+La préparation technique ne lève pas les blocages de gouvernance : l'entraînement massif reste interdit tant que les revues de provenance/licences, de near-duplicates et de familles de dépôts ne sont pas clôturées.

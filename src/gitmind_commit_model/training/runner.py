@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import shutil
 from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
@@ -16,6 +17,11 @@ from transformers import (
     Seq2SeqTrainingArguments,
 )
 
+from gitmind_commit_model.training.checkpointing import (
+    PersistentCheckpointCallback,
+    is_complete_checkpoint,
+    require_complete_checkpoint,
+)
 from gitmind_commit_model.training.parquet_data import ParquetMapDataset, ParquetStream
 
 _DEFAULTS: dict[str, Any] = {
@@ -94,6 +100,7 @@ def run_training(
     max_train_samples: int | None = None,
     max_eval_samples: int | None = None,
     resume_from_checkpoint: str | None = None,
+    persistent_checkpoint_dir: Path | None = None,
     cpu: bool = False,
     shuffle_buffer: int = 20_000,
     weight_decay: float = 0.01,
@@ -193,12 +200,45 @@ def run_training(
         metric_for_best_model="eval_loss",
         greater_is_better=False,
         save_safetensors=True,
+        save_only_model=False,
         seed=42,
         data_seed=42,
         use_cpu=not cuda,
         ddp_find_unused_parameters=False,
     )
     output_dir.mkdir(parents=True, exist_ok=True)
+    callbacks = []
+    if persistent_checkpoint_dir is not None:
+        callbacks.append(PersistentCheckpointCallback(persistent_checkpoint_dir, keep=2))
+
+    if resume_from_checkpoint:
+        resume_path = Path(resume_from_checkpoint)
+        if not resume_path.is_dir():
+            raise FileNotFoundError(f"Resume checkpoint does not exist: {resume_path}")
+        marker = resume_path / "_GITMIND_COMPLETE.json"
+        persistent_root = (
+            Path(persistent_checkpoint_dir).resolve()
+            if persistent_checkpoint_dir is not None
+            else None
+        )
+        is_persistent_resume = persistent_root is not None and resume_path.resolve().is_relative_to(
+            persistent_root
+        )
+        if is_persistent_resume:
+            require_complete_checkpoint(resume_path)
+        elif marker.exists():
+            require_complete_checkpoint(resume_path)
+        if marker.exists():
+            local_resume = output_dir / resume_path.name
+            if resume_path.resolve() != local_resume.resolve():
+                if local_resume.exists():
+                    shutil.rmtree(local_resume)
+                shutil.copytree(resume_path, local_resume)
+                if not is_complete_checkpoint(local_resume):
+                    shutil.rmtree(local_resume, ignore_errors=True)
+                    raise OSError(f"Resume checkpoint copy failed verification: {local_resume}")
+                resume_from_checkpoint = str(local_resume)
+
     metadata = {
         "dataset_dir": str(dataset_dir.resolve()),
         "train_examples": train.total_rows,
@@ -216,6 +256,11 @@ def run_training(
         "max_steps": max_steps,
         "train_reader": "pyarrow_row_group_stream",
         "shuffle_buffer": shuffle_buffer,
+        "persistent_checkpoint_dir": (
+            str(Path(persistent_checkpoint_dir).resolve())
+            if persistent_checkpoint_dir is not None
+            else None
+        ),
     }
     (output_dir / "run_config.json").write_text(
         json.dumps(metadata, indent=2) + "\n", encoding="utf-8"
@@ -227,6 +272,7 @@ def run_training(
         eval_dataset=valid,
         data_collator=collator,
         processing_class=tok,
+        callbacks=callbacks,
     )
     result = trainer.train(resume_from_checkpoint=resume_from_checkpoint)
     trainer.save_model(str(output_dir / "best-or-final"))
@@ -259,6 +305,11 @@ def main():
     parser.add_argument("--max-train-samples", type=int)
     parser.add_argument("--max-eval-samples", type=int)
     parser.add_argument("--resume-from-checkpoint")
+    parser.add_argument(
+        "--persistent-checkpoint-dir",
+        type=Path,
+        help="Persistent destination; completed Trainer checkpoints are copied and verified here.",
+    )
     parser.add_argument("--shuffle-buffer", type=int)
     parser.add_argument("--weight-decay", type=float)
     parser.add_argument("--warmup-ratio", type=float)
@@ -303,6 +354,7 @@ def main():
         max_train_samples=args.max_train_samples,
         max_eval_samples=args.max_eval_samples,
         resume_from_checkpoint=args.resume_from_checkpoint,
+        persistent_checkpoint_dir=args.persistent_checkpoint_dir,
         shuffle_buffer=config["shuffle_buffer"],
         weight_decay=config["weight_decay"],
         warmup_ratio=config["warmup_ratio"],

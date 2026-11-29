@@ -156,7 +156,7 @@ automatically mean the dataset or model is approved for training.
 - [ ] Implement deterministic training configuration and seed handling.
 - [ ] Implement training data collator and dynamic padding.
 - [ ] Implement gradient accumulation and mixed precision.
-- [ ] Add checkpoint recovery and interruption-safe saving.
+- [x] Add checkpoint recovery and interruption-safe saving (verified local Trainer resume; Drive sync pending Colab validation).
 - [ ] Log training/validation losses and learning rate.
 - [ ] Add experiment metadata and configuration fingerprints.
 - [ ] Establish a small overfit test before large-scale training.
