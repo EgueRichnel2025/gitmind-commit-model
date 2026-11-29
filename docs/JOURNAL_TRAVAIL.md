@@ -82,3 +82,28 @@ Ce fichier consigne les opérations réalisées sur le dépôt local. Chaque ent
 - Validation statique complémentaire : structure JSON et syntaxe AST de la cellule valides ; montage Drive natif et chemins attendus présents ; aucune commande rclone, référence de secret rclone ni invocation `trainer.train()` dans la cellule.
 - Tests : les tests `test_data_config.py` et `test_data_chunking.py` sont exécutés séparément. Les tests nécessitant Parquet/Transformers ne peuvent pas être collectés dans l'environnement local actuel, car `pyarrow` et `transformers` ne sont pas installés ; aucune installation lourde n'a été lancée sur le PC.
 - Un premier contrôle statique trop large a signalé le mot « rclone » dans un commentaire descriptif, pas une commande ni une dépendance ; le contrôle a été resserré sur les commandes/configurations effectives et passe.
+
+
+## 2026-11-30 — Étape 2/5 : mélange déterministe entre les époques
+
+### Problème confirmé
+- `ParquetStream._rows(epoch, ...)` savait déjà dériver les permutations depuis `seed + epoch`, mais `__iter__()` appelait toujours `_rows(0, ...)`.
+- Par conséquent, chaque nouvelle époque relisait les shards dans le même ordre et réutilisait la même séquence de mélange. Le flux ne changeait donc pas d'ordre entre les époques.
+
+### Correction appliquée
+- Ajout d'un état d'époque initialisé à zéro et d'une méthode `set_epoch(epoch)` validant un entier positif ou nul.
+- `__iter__()` transmet maintenant l'époque courante à `_rows`, ce qui conserve un ordre reproductible au sein d'une même époque et renouvelle le mélange à l'époque suivante.
+- Le mécanisme reste à un seul worker DataLoader, conformément à la contrainte déjà imposée par le lecteur.
+
+### Tests ajoutés
+- Vérifier que deux époques contiennent chacune exactement toutes les lignes, sans doublon ni perte, et ont des ordres différents.
+- Vérifier que relire la même époque reproduit exactement le même ordre.
+- Vérifier le rejet d'une époque invalide.
+
+### Validation exécutée
+- Environnement dédié `.venv-training` utilisé (Python 3.13.18, PyTorch 2.15.0 CPU, PyArrow 26.0.1, Transformers 4.57.6, Accelerate 1.16.0).
+- `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 .venv-training/bin/pytest -q tests/test_training_parquet_data.py tests/test_training_config.py` : **14 tests réussis**.
+- Inspection du code réel de Transformers 4.57.6 : `_inner_training_loop` appelle `epoch_dataloader.set_epoch(epoch)` à chaque époque.
+- Inspection d'Accelerate 1.16.0 : `DataLoaderShard.set_epoch()` transmet l'époque à `self.dataset.set_epoch(epoch)`. Le mécanisme ajouté à `ParquetStream` est donc effectivement utilisé par le Trainer configuré dans le projet.
+- Le premier lancement de pytest sans désactivation de l'auto-chargement des plugins a échoué sur un plugin ROS externe (`launch_testing` dépendant de `osrf_pycommon`), sans rapport avec GitMind. Le lancement isolé avec `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1` passe.
+- Vérification `git diff --check` effectuée avant commit. Aucun entraînement ni téléchargement de modèle n'a été lancé.

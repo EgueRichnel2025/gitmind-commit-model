@@ -50,3 +50,43 @@ def test_map_dataset_supports_random_access_and_limit(tmp_path):
 def test_empty_directory_fails_clearly(tmp_path):
     with pytest.raises(FileNotFoundError, match="No Parquet shards"):
         ParquetStream(tmp_path)
+
+
+def test_stream_changes_order_between_epochs_without_losing_rows(tmp_path):
+    values = list(range(80))
+    write_shard(tmp_path, "a.parquet", values, row_group_size=4)
+    stream = ParquetStream(tmp_path, shuffle_buffer=7, seed=123)
+
+    stream.set_epoch(0)
+    epoch_zero = [tuple(row["input_ids"]) for row in stream]
+    stream.set_epoch(1)
+    epoch_one = [tuple(row["input_ids"]) for row in stream]
+
+    expected = {(value, value + 1) for value in values}
+    assert len(epoch_zero) == len(values)
+    assert len(epoch_one) == len(values)
+    assert set(epoch_zero) == expected
+    assert set(epoch_one) == expected
+    assert len(set(epoch_zero)) == len(values)
+    assert len(set(epoch_one)) == len(values)
+    assert epoch_zero != epoch_one
+
+
+def test_stream_same_epoch_is_reproducible(tmp_path):
+    write_shard(tmp_path, "a.parquet", list(range(40)), row_group_size=4)
+    stream = ParquetStream(tmp_path, shuffle_buffer=6, seed=99)
+
+    stream.set_epoch(3)
+    first = [tuple(row["input_ids"]) for row in stream]
+    second = [tuple(row["input_ids"]) for row in stream]
+
+    assert first == second
+
+
+def test_stream_rejects_invalid_epoch(tmp_path):
+    write_shard(tmp_path, "a.parquet", [1, 2, 3])
+    stream = ParquetStream(tmp_path)
+    with pytest.raises(ValueError, match="non-negative integer"):
+        stream.set_epoch(-1)
+    with pytest.raises(ValueError, match="non-negative integer"):
+        stream.set_epoch(1.5)

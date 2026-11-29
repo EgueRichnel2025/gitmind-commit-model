@@ -90,6 +90,13 @@ class ParquetStream(IterableDataset):
         self.total_rows = min(total, limit) if limit is not None else total
         self.shuffle_buffer = max(1, shuffle_buffer)
         self.seed = seed
+        self._epoch = 0
+
+    def set_epoch(self, epoch: int) -> None:
+        """Set the deterministic shuffle epoch (called by Transformers Trainer)."""
+        if not isinstance(epoch, int) or epoch < 0:
+            raise ValueError("epoch must be a non-negative integer")
+        self._epoch = epoch
 
     def __len__(self) -> int:
         return self.total_rows
@@ -130,4 +137,4 @@ class ParquetStream(IterableDataset):
         worker = torch.utils.data.get_worker_info()
         if worker is not None:
             raise RuntimeError("ParquetStream currently supports a single DataLoader worker only.")
-        yield from self._rows(0, self.descriptors)
+        yield from self._rows(self._epoch, self.descriptors)
