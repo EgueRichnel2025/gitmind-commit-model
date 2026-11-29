@@ -14,6 +14,9 @@ After installing the training dependencies and caching the pinned model:
 
     python scripts/smoke_train.py --revision b1ee9570c289f21b5922b9c768a1ce12957bf968 --cache-dir /path/to/hf-cache
 
+To verify checkpoint recovery, pass a persistent --work-dir and a synthetic
+checkpoint path using --resume-from-checkpoint.
+
 ## Real experiment (not launched)
 
     python scripts/train_model.py --dataset-dir /path/to/approved-dataset --revision b1ee9570c289f21b5922b9c768a1ce12957bf968 --cache-dir /path/to/hf-cache --output-dir artifacts/runs/codet5-small
@@ -39,3 +42,41 @@ Technical smoke tests use synthetic data. Source dataset provenance, source repo
 This downloads the pinned snapshot, loads the full weights, checks the
 tokenizer/embedding dimensions and performs a short generation smoke test.
 It writes a local SHA-256 inventory. It does not fine-tune the model.
+
+## Google Colab profile (prepared, not launched)
+
+The runner now reads the cloud profile directly. The notebook is prepared
+but has not yet been executed on a Colab GPU:
+
+    python scripts/train_model.py --config configs/training.cloud.yaml --dataset-dir /content/drive/MyDrive/GitMind/data/commit_chronicle_f4_repaired --cache-dir /content/hf-cache --output-dir /content/drive/MyDrive/GitMind/runs/codet5-small
+
+The cloud profile requires a CUDA runtime and fails clearly if Colab has no GPU.
+Precision is selected automatically: BF16 when the selected GPU supports it,
+otherwise FP16. The profile uses one DataLoader worker because the current
+bounded Parquet stream does not yet implement correct multi-worker sharding.
+
+### Colab notebook
+
+Use notebooks/03_gitmind_codet5_colab.ipynb. It mounts Drive, checks for a
+CUDA GPU, clones the training branch, installs dependencies without replacing
+Colab's preinstalled PyTorch, checks the dataset manifest and prints the cloud
+profile. Its final cell is deliberately locked with both
+RUN_TRAINING = False and AUTHORIZE_REAL_TRAINING = False.
+
+The notebook expects the approved corpus at
+MyDrive/GitMind/data/commit_chronicle_f4_repaired and persists runs under
+MyDrive/GitMind/runs/codet5-small. Push the repository changes to the
+configured branch before opening the notebook in Colab.
+
+A full pass over tens of millions of examples is a substantial GPU-time
+commitment; first measure throughput on an explicitly approved bounded pilot
+and estimate total steps/cost. The notebook does not launch even that pilot.
+
+For interruption recovery, locate the latest complete checkpoint-* directory
+under the persistent output directory and pass its path using
+--resume-from-checkpoint. Do not resume from best-or-final; it is an export,
+not a Trainer recovery checkpoint.
+
+This profile is technical preparation only. Dataset license/provenance,
+raw F4 v3 rebuild and near-duplicate/family review remain separate gates.
+No real training is authorized by these instructions.

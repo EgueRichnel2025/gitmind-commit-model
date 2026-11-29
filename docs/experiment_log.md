@@ -359,3 +359,29 @@ are available.
 - Raw source recovery and family-aware processed repair remain active
   processes. No raw v3 rebuild, training run or model-weight publication is
   claimed.
+
+## 2026-11-29 — Colab training profile integration (no real training)
+
+### Implementation
+- Connected the cloud/local YAML profiles to the actual training CLI.
+- Added a CUDA-required Colab profile with automatic BF16/FP16 selection and
+  explicit GPU capability checks.
+- Added configurable batch, optimizer, warmup, checkpointing and logging
+  settings; command-line overrides take precedence over YAML.
+- Kept DataLoader workers at zero and made unsupported multi-worker use fail
+  clearly rather than risk incorrect sample partitioning.
+- Fixed the bounded Parquet stream so small sample limits stop reading early.
+- Added a Colab setup and persistent Drive/checkpoint recovery guide.
+- Added synthetic tests for Parquet streaming, map access and config validation.
+
+### Restrictions
+- No real CommitChronicle training was started.
+- The current repaired corpus is not automatically approved for training;
+  raw F4 v3 rebuild, near-duplicate/family review and provenance/licensing
+  gates remain open.
+- Added `notebooks/03_gitmind_codet5_colab.ipynb` with GPU/manifest checks
+  and a two-flag launch lock.
+- Verified synthetic checkpoint recovery from global_step 2 to global_step 4
+  on CPU; the final model and Trainer state were written.
+- Ruff, formatting, diff checks and all 92 tests pass after the changes.
+- Actual Colab GPU execution and data/license clearance remain open.

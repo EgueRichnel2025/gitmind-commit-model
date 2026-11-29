@@ -251,3 +251,17 @@ completed.
 - [x] Run the sampled near-duplicate audit across all 404 repaired Parquet shards.
 - [ ] Complete near-duplicate/fork-family review on raw diffs and larger samples.
 - [ ] Review sampled near-duplicate candidates and run a full-corpus or stronger holdout analysis.
+
+## F8 — Cloud training preparation (no real training authorized)
+
+- [x] Add a YAML-driven training profile loader with explicit CLI overrides.
+- [x] Add a CUDA-required Colab profile with automatic BF16/FP16 selection.
+- [x] Keep local CPU settings isolated for synthetic smoke tests.
+- [x] Use bounded-memory Parquet streaming for train and random access for validation.
+- [x] Reject unsupported multi-worker loading rather than silently duplicating or truncating data.
+- [x] Add tests for Parquet streaming limits, random access and YAML validation.
+- [x] Create a guarded Colab notebook with Drive paths, GPU checks and manifest validation.
+- [ ] Execute the notebook on a Colab GPU runtime and validate its environment.
+- [ ] Upload/verify the approved dataset manifest and persistent Drive paths.
+- [x] Verify resume from a synthetic checkpoint after the latest runner changes (resumed from step 2 to step 4).
+- [ ] Obtain explicit authorization and clear all data/license gates before any real fine-tuning.
