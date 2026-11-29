@@ -105,3 +105,18 @@ En conséquence, **l'entraînement massif et la publication des poids restent bl
 - `docs/license_review.md`
 - `src/gitmind_commit_model/training/runner.py`
 - `src/gitmind_commit_model/training/parquet_data.py`
+
+
+## Découverte complémentaire — notebook Colab actuel
+
+L'inspection de `notebooks/03_gitmind_codet5_colab.ipynb` montre que sa cellule principale restaure rclone et copie le corpus complet de Drive vers `/content`. Le notebook indique explicitement qu'il ne lance aucun entraînement. Cette procédure n'est pas adaptée à la session actuelle : le transfert rclone massif a déjà déclenché une déconnexion Colab.
+
+Pour la suite, ne pas relancer cette ancienne cellule telle quelle. Préparer une version qui :
+- monte Google Drive nativement ;
+- vérifie le manifeste et l'inventaire sans rescanner le contenu de toutes les lignes ;
+- copie/stage les shards train et validation de façon séquentielle vers le disque local temporaire, avec journal de progression et vérification par shard, ou valide une lecture directe bornée si le staging n'est pas nécessaire ;
+- ne touche jamais à la partition test pendant le développement ;
+- écrit les checkpoints sur `/content` pendant l'optimisation, puis les synchronise vers Drive uniquement après sauvegarde complète ;
+- utilise le runner du dépôt et une véritable option de reprise depuis `checkpoint-*`.
+
+Le staging, la reprise et le débit doivent être éprouvés avant un run de plusieurs millions d'étapes.

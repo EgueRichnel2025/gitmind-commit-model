@@ -40,3 +40,10 @@ Ce fichier consigne les opérations réalisées sur le dépôt local. Chaque ent
 2. Ajouter un test de reprise/persistance réel au runner existant (sur données synthétiques ou échantillon autorisé).
 3. Vérifier l'espace disque Colab et la stratégie de synchronisation checkpoint vers Drive.
 4. Garder l'entraînement massif bloqué jusqu'à décision documentée sur les gates de licence/provenance et de qualité des données.
+
+
+### Inspection complémentaire du notebook Colab
+- Le notebook actuel `notebooks/03_gitmind_codet5_colab.ipynb` restaure rclone et copie le corpus complet vers `/content`; il déclare explicitement ne lancer aucun entraînement.
+- Cette ancienne procédure ne doit pas être relancée telle quelle : le transfert rclone massif a déjà provoqué une déconnexion Colab dans le workflow récent.
+- Décision : préparer un notebook adapté au montage natif Drive et au staging séquentiel vérifié des shards train/validation, avec checkpoints locaux et synchronisation persistante après sauvegarde complète. La partition test reste fermée.
+- Cette inspection n'a modifié aucun code ni notebook.
