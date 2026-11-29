@@ -57,16 +57,21 @@ bounded Parquet stream does not yet implement correct multi-worker sharding.
 
 ### Colab notebook
 
-Use notebooks/03_gitmind_codet5_colab.ipynb. It mounts Drive, checks for a
-CUDA GPU, clones the training branch, installs dependencies without replacing
-Colab's preinstalled PyTorch, checks the dataset manifest and prints the cloud
-profile. Its final cell is deliberately locked with both
-RUN_TRAINING = False and AUTHORIZE_REAL_TRAINING = False.
+Use notebooks/03_gitmind_codet5_colab.ipynb. It uses the dedicated rclone
+remote (rather than drive.mount), restores its configuration from the Colab
+secret RCLONE_CONFIG or a session upload, checks CUDA, clones the training
+branch, installs dependencies without replacing Colab's PyTorch, and copies
+the 10.7 GiB corpus to the temporary /content disk. It verifies the remote
+copy, manifest, shard inventories and Parquet metadata. It also calculates
+the full-corpus step count before presenting a locked, bounded pilot cell.
 
-The notebook expects the approved corpus at
-MyDrive/GitMind/data/commit_chronicle_f4_repaired and persists runs under
-MyDrive/GitMind/runs/codet5-small. Push the repository changes to the
-configured branch before opening the notebook in Colab.
+The current notebook output directory is on temporary Colab storage. A
+persistent checkpoint destination must be configured and capacity-checked
+before any pilot; the notebook therefore keeps PERSISTENT_OUTPUT_READY=False.
+The final cell also requires separate governance and pilot-budget approvals.
+The corpus license/provenance and leakage review remain unresolved, so no
+training is authorized. Push notebook changes to the configured branch
+before reopening it in Colab.
 
 A full pass over tens of millions of examples is a substantial GPU-time
 commitment; first measure throughput on an explicitly approved bounded pilot
