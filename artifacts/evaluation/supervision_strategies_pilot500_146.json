@@ -1,0 +1,4324 @@
+{
+  "schema_version": 1,
+  "created_utc": "2026-11-30T18:20:44.652921+00:00",
+  "experiment": "same_checkpoint_historical_single_window_vs_complete_commit",
+  "split": "validation",
+  "test_split_read": false,
+  "training_performed": false,
+  "sample_file": "/content/drive/MyDrive/GitMind/evaluation/supervision_comparison_sample.json",
+  "sample_sha256": "ee5e419f001c724a827c5a5ccd5effa3238f2f6c15b06a5cca7f408b1e1ac219",
+  "sample_size": 146,
+  "model": "/content/drive/MyDrive/GitMind/checkpoints/pilot-500-steps",
+  "tokenizer_model": "Salesforce/codet5-small",
+  "tokenizer_revision": "b1ee9570c289f21b5922b9c768a1ce12957bf968",
+  "tokenizer_vocab_size": 32100,
+  "selection": {
+    "historical_input": "one deterministic SHA-256-selected window per commit",
+    "seed": 20261130,
+    "same_commit_ids_for_both_modes": true
+  },
+  "generation": {
+    "batch_size": 1,
+    "num_beams": 5,
+    "num_return_sequences": 1,
+    "max_new_tokens": 128,
+    "do_sample": false
+  },
+  "runtime": {
+    "python": "3.13.18",
+    "torch": "2.14.1+cpu",
+    "transformers": "4.57.6",
+    "device": "cpu"
+  },
+  "historical": {
+    "examples": 146,
+    "exact_match": 0.0,
+    "token_precision_micro": 0.060102807433768286,
+    "token_recall_micro": 0.10228802153432032,
+    "token_f1_micro": 0.07571606475716065,
+    "token_precision_macro": 0.09933679422030438,
+    "token_recall_macro": 0.11707348608331716,
+    "token_f1_macro": 0.09047035487200701,
+    "rouge_l_f1_macro": 0.0776436003202624,
+    "sacrebleu": 0.6862876717759242,
+    "sacrebleu_signature": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.6.0",
+    "validation_loss": 4.184775182460118,
+    "input_mode": "historical",
+    "mean_source_tokens": 212.08219178082192
+  },
+  "commit_level": {
+    "examples": 146,
+    "exact_match": 0.0,
+    "token_precision_micro": 0.05798728020950243,
+    "token_recall_micro": 0.10430686406460296,
+    "token_f1_micro": 0.07453714835296947,
+    "token_precision_macro": 0.10241881976077491,
+    "token_recall_macro": 0.11785422646166029,
+    "token_f1_macro": 0.09082210437852802,
+    "rouge_l_f1_macro": 0.08057596485319471,
+    "sacrebleu": 0.7234741214760992,
+    "sacrebleu_signature": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.6.0",
+    "validation_loss": 4.095003957424349,
+    "input_mode": "commit_level",
+    "mean_source_tokens": 261.0
+  },
+  "paired_bootstrap_commit_level_minus_historical": {
+    "exact_match": {
+      "mean_delta": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.0,
+      "bootstrap_samples": 10000,
+      "seed": 20261130
+    },
+    "token_f1": {
+      "mean_delta": 0.0003517495065210041,
+      "ci95_low": -0.009931621125315728,
+      "ci95_high": 0.011435432035157194,
+      "bootstrap_samples": 10000,
+      "seed": 20261130
+    },
+    "rouge_l_f1": {
+      "mean_delta": 0.0029323645329323075,
+      "ci95_low": -0.008305670653378564,
+      "ci95_high": 0.015862217772149988,
+      "bootstrap_samples": 10000,
+      "seed": 20261130
+    }
+  },
+  "examples": [
+    {
+      "commit_id": "01841b7e8671cc926311ba1a83ad9d6ac0900238670faf0abf2a98554a117b9c",
+      "repository": "apache/commons-io",
+      "commit_hash": "d9e154a5d7fb86c686ecbe0b1f2e1d72e65f0993",
+      "license": "Apache License 2.0",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 400,
+      "commit_input_tokens": 400,
+      "target_tokens": 81,
+      "reference": "Remove throws IOException in method isSymlink()\n* Remove throws IOException in method isSymlink()\nThe IOException is caught in 'Files.isSymbolicLink(Path path)' and therefore not thrown anymore in 'public static boolean isSymlink(final File file)'.\n* Update FileUtils.java\nRemove some not thrown IOExceptions\n* Update FileUtils.java\nRemove some not thrown IOExceptions",
+      "historical_prediction": "Move to java.nio.file.Files and java.nio.file.Files.isSymbolicLink",
+      "commit_level_prediction": "Move to java.nio.file.Files and java.nio.file.Files.isSymbolicLink",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.5789473684210527,
+        "token_recall": 0.15942028985507245,
+        "token_f1": 0.24999999999999997,
+        "rouge_l_f1": 0.0967741935483871
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.5789473684210527,
+        "token_recall": 0.15942028985507245,
+        "token_f1": 0.24999999999999997,
+        "rouge_l_f1": 0.0967741935483871
+      }
+    },
+    {
+      "commit_id": "046685b2574f4f5e93c6c15acc6ea355c68fddbf01e512f9c316c05db13b7845",
+      "repository": "taxel/plextraktsync",
+      "commit_hash": "dfc27aab405cfa83d8795a132d11314c41eb688b",
+      "license": "MIT License",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 141,
+      "commit_input_tokens": 141,
+      "target_tokens": 8,
+      "reference": "Update Walker test with dependencies",
+      "historical_prediction": "[test] Use plex_trakt_sync.walker instead of plex_trakt_sync.walker",
+      "commit_level_prediction": "[test] Use plex_trakt_sync.walker instead of plex_trakt_sync.walker",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.16666666666666666,
+        "token_recall": 0.4,
+        "token_f1": 0.23529411764705882,
+        "rouge_l_f1": 0.15384615384615385
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.16666666666666666,
+        "token_recall": 0.4,
+        "token_f1": 0.23529411764705882,
+        "rouge_l_f1": 0.15384615384615385
+      }
+    },
+    {
+      "commit_id": "0b129f8321f120ba8c3d7bf367bad674e24f21125f7d740b076df72bd8f042c0",
+      "repository": "bither/bither-android",
+      "commit_hash": "050721791e3e638efc3a646b84a8ec04fddedec1",
+      "license": "Apache License 2.0",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 205,
+      "commit_input_tokens": 205,
+      "target_tokens": 9,
+      "reference": "delete bitcoin unit (btw)",
+      "historical_prediction": "Add bitcoin unit to net.bither.preference.AppSharedPreference",
+      "commit_level_prediction": "Add bitcoin unit to net.bither.preference.AppSharedPreference",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.18181818181818182,
+        "token_recall": 0.3333333333333333,
+        "token_f1": 0.23529411764705885,
+        "rouge_l_f1": 0.3333333333333333
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.18181818181818182,
+        "token_recall": 0.3333333333333333,
+        "token_f1": 0.23529411764705885,
+        "rouge_l_f1": 0.3333333333333333
+      }
+    },
+    {
+      "commit_id": "11a4580b6f53ab444af410b1b2e75ebb3e8e69f6a2ebaeec486ea73cf491fabc",
+      "repository": "alivetoolkit/alive2",
+      "commit_hash": "16b0469b975c5e30b98c8e270fba38c6b1b7affc",
+      "license": "MIT License",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 238,
+      "commit_input_tokens": 238,
+      "target_tokens": 9,
+      "reference": "privatize fields in attrs classes",
+      "historical_prediction": "[ir] Add a bit to the attrs.h file",
+      "commit_level_prediction": "[ir] Add a bit to the attrs.h file",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.08333333333333333,
+        "token_recall": 0.2,
+        "token_f1": 0.11764705882352941,
+        "rouge_l_f1": 0.14285714285714285
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.08333333333333333,
+        "token_recall": 0.2,
+        "token_f1": 0.11764705882352941,
+        "rouge_l_f1": 0.14285714285714285
+      }
+    },
+    {
+      "commit_id": "12f25d31ff6078f28dd6b018b380daa80ec8fb0112dd6f85c6dedacb48457289",
+      "repository": "bios-marcel/cordless",
+      "commit_hash": "f721c4aeb270dedddb6226f3fa7bd9493fd9ae53",
+      "license": "BSD 3-Clause New or Revised License",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 159,
+      "commit_input_tokens": 159,
+      "target_tokens": 14,
+      "reference": "Release script doesn't attempt pushing scoop package file anymore",
+      "historical_prediction": "[release] Update scoop package to version $RELEASE_DATE",
+      "commit_level_prediction": "[release] Update scoop package to version $RELEASE_DATE",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.3,
+        "token_recall": 0.2727272727272727,
+        "token_f1": 0.28571428571428564,
+        "rouge_l_f1": 0.3529411764705882
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.3,
+        "token_recall": 0.2727272727272727,
+        "token_f1": 0.28571428571428564,
+        "rouge_l_f1": 0.3529411764705882
+      }
+    },
+    {
+      "commit_id": "2d11a94a9a18e853ded828772bffc465aaeae45b5928edf334b8b2fbad7db9a9",
+      "repository": "apache/commons-io",
+      "commit_hash": "c14b996cb61708f9aa66f5ad0ddabed9ef8b672e",
+      "license": "Apache License 2.0",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 160,
+      "commit_input_tokens": 160,
+      "target_tokens": 12,
+      "reference": "Resue ClosedWriter.CLOSED_WRITER.",
+      "historical_prediction": "[src] Use TaggedWriter.CLOSED_WRITER as well as TaggedWriter.CLOSED_WRITER as well as TaggedWriter.CLOSED_WRITER as well as TaggedWriter.CLOSED_WRITER as well as TaggedWriter.CLOSED_WRITER as well as TaggedWriter.CLOSED_WRITER",
+      "commit_level_prediction": "[src] Use TaggedWriter.CLOSED_WRITER as well as TaggedWriter.CLOSED_WRITER as well as TaggedWriter.CLOSED_WRITER as well as TaggedWriter.CLOSED_WRITER as well as TaggedWriter.CLOSED_WRITER as well as TaggedWriter.CLOSED_WRITER",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.08108108108108109,
+        "token_recall": 0.6,
+        "token_f1": 0.14285714285714288,
+        "rouge_l_f1": 0.0625
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.08108108108108109,
+        "token_recall": 0.6,
+        "token_f1": 0.14285714285714288,
+        "rouge_l_f1": 0.0625
+      }
+    },
+    {
+      "commit_id": "2d37d6eafef793cd6c8e8080d4c7b8ff786d04505cff8ccf57153ce515614095",
+      "repository": "matrix-org/dendrite",
+      "commit_hash": "04bc09f591ec9562bf7070fb45a8c1c5979e686f",
+      "license": "Apache License 2.0",
+      "file_count": 2,
+      "historical_chunk_count": 2,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 259,
+      "commit_input_tokens": 411,
+      "target_tokens": 20,
+      "reference": "Defer keyserver and federationsender wakeups to give HTTP listeners time to start",
+      "historical_prediction": "Update federationsender/queue.go and update federationsender/queue.go",
+      "commit_level_prediction": "Update keyserver for federationsender",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.15384615384615385,
+        "token_recall": 0.16666666666666666,
+        "token_f1": 0.16,
+        "rouge_l_f1": 0.1904761904761905
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.5,
+        "token_recall": 0.16666666666666666,
+        "token_f1": 0.25,
+        "rouge_l_f1": 0.25
+      }
+    },
+    {
+      "commit_id": "409bda2ceeaeb7531fe9a12ea41f15230a6c8df798e2836041a534a1bce954dd",
+      "repository": "alivetoolkit/alive2",
+      "commit_hash": "8e7b2d664ca3d22dd76c369e92d209bb8bc85578",
+      "license": "MIT License",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 152,
+      "commit_input_tokens": 152,
+      "target_tokens": 5,
+      "reference": "remove expr copy",
+      "historical_prediction": "Introduce memory.cpp",
+      "commit_level_prediction": "Introduce memory.cpp",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      }
+    },
+    {
+      "commit_id": "4eb6d4debda267d40e68ebe4f3e5d8212442ecebe6f7834151817dd8c091acfa",
+      "repository": "sap-labs-france/ev-server",
+      "commit_hash": "bdccd20ad6c3fead01ad274857574fb10cdbdb3e",
+      "license": "Apache License 2.0",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 167,
+      "commit_input_tokens": 167,
+      "target_tokens": 9,
+      "reference": "deleted double check of registrationtoken exists",
+      "historical_prediction": "Update registrationTokenService.ts",
+      "commit_level_prediction": "Update registrationTokenService.ts",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      }
+    },
+    {
+      "commit_id": "59efafd6d00c8534a2b2ba03d166e2f078dfa1a022c027fc6ddec42bbbdc721a",
+      "repository": "open-telemetry/opentelemetry-java-instrumentation",
+      "commit_hash": "99b82c51447cebcb1094fe7a7ac5fc595605b73f",
+      "license": "Apache License 2.0",
+      "file_count": 3,
+      "historical_chunk_count": 3,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 161,
+      "commit_input_tokens": 471,
+      "target_tokens": 9,
+      "reference": "Fix rocketmq latest dep tests",
+      "historical_prediction": "[instrumentation] Add a bug in RocketMQ",
+      "commit_level_prediction": "Upgrade rocketmq-client to 4.8.0",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.125,
+        "token_recall": 0.2,
+        "token_f1": 0.15384615384615385,
+        "rouge_l_f1": 0.1818181818181818
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.1,
+        "token_recall": 0.2,
+        "token_f1": 0.13333333333333333,
+        "rouge_l_f1": 0.16666666666666666
+      }
+    },
+    {
+      "commit_id": "667cf00180b7df9ea3b636b5870d358ca4902dc7051ad5e26bfa432b96821cb1",
+      "repository": "taxel/plextraktsync",
+      "commit_hash": "229bac4e71ed8e51bcc8230849ebadca476257e9",
+      "license": "MIT License",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 153,
+      "commit_input_tokens": 153,
+      "target_tokens": 5,
+      "reference": "Use HEAD reference",
+      "historical_prediction": "Build plextraktsync",
+      "commit_level_prediction": "Build plextraktsync",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      }
+    },
+    {
+      "commit_id": "6ee857055f88263c839e30ea5b9b300075980e841cf2af160229ad145c380b74",
+      "repository": "open-telemetry/opentelemetry-java-instrumentation",
+      "commit_hash": "2d60dc2c45c2603d1f293921b7cf4f8facc7ad1b",
+      "license": "Apache License 2.0",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 141,
+      "commit_input_tokens": 141,
+      "target_tokens": 7,
+      "reference": "Fix sqlNormalizerEnabled initialization",
+      "historical_prediction": "[agent-bootstrap] Add SQL_NORMALIZER_ENABLED and SQL_NORMALIZER_ENABLED to Config.java",
+      "commit_level_prediction": "[agent-bootstrap] Add SQL_NORMALIZER_ENABLED and SQL_NORMALIZER_ENABLED to Config.java",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      }
+    },
+    {
+      "commit_id": "72bd863ce287bd56ee93ab886fd50a3b11ba9b6ca33d2961cfd471a9116b07ba",
+      "repository": "open-telemetry/opentelemetry-java-instrumentation",
+      "commit_hash": "4293327c2e6b85b909b339938221b7886f5b6e32",
+      "license": "Apache License 2.0",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 242,
+      "commit_input_tokens": 242,
+      "target_tokens": 9,
+      "reference": "Add propagator config to README",
+      "historical_prediction": "[open-telemetry] Workaround for logging",
+      "commit_level_prediction": "[open-telemetry] Workaround for logging",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      }
+    },
+    {
+      "commit_id": "832d568e99fbc1f47f9f8aff0d808b78ba26fed96a2d631afc52d51983443d07",
+      "repository": "open-telemetry/opentelemetry-java-instrumentation",
+      "commit_hash": "8b42d286e853b7ebfa65a2c1ef6d2c467c531acb",
+      "license": "Apache License 2.0",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 131,
+      "commit_input_tokens": 131,
+      "target_tokens": 17,
+      "reference": "Removing unnecessary test code\nRemoving unnecessary test code left over from initial port integration",
+      "historical_prediction": "Update SpringJpaTest.groovy and update SpringJpaTest.groovy and update SpringJpaTest.groovy and update SpringJpaTest.groovy and update SpringJpaTest.groovy and update SpringJpaTest.groovy and update SpringJpaTest.groovy and update SpringJpaTest.groovy and update SpringJpaTest.groovy and update SpringJpaTest.groovy and update SpringJpaTest.groovy",
+      "commit_level_prediction": "Update SpringJpaTest.groovy and update SpringJpaTest.groovy and update SpringJpaTest.groovy and update SpringJpaTest.groovy and update SpringJpaTest.groovy and update SpringJpaTest.groovy and update SpringJpaTest.groovy and update SpringJpaTest.groovy and update SpringJpaTest.groovy and update SpringJpaTest.groovy and update SpringJpaTest.groovy",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      }
+    },
+    {
+      "commit_id": "949593c65ea0124c9a70dc1312f0994214607b202104a7994754063a41127e74",
+      "repository": "agoric/ses-shim",
+      "commit_hash": "dc4e5bc4a17bf1cf2a104dbbd5d09439bbe13d06",
+      "license": "Apache License 2.0",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 331,
+      "commit_input_tokens": 331,
+      "target_tokens": 11,
+      "reference": "result of npm audit fix in integration-test",
+      "historical_prediction": "Update https://github.com/npmjs/npmjs/blob/master/package-lock.json",
+      "commit_level_prediction": "Update https://github.com/npmjs/npmjs/blob/master/package-lock.json",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.045454545454545456,
+        "token_recall": 0.1111111111111111,
+        "token_f1": 0.06451612903225805,
+        "rouge_l_f1": 0.0
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.045454545454545456,
+        "token_recall": 0.1111111111111111,
+        "token_f1": 0.06451612903225805,
+        "rouge_l_f1": 0.0
+      }
+    },
+    {
+      "commit_id": "a1400f480af839f203e25484fb784c75c24de13e7c0b38aeb98630ea071a8d47",
+      "repository": "apache/commons-io",
+      "commit_hash": "9366e1dd3cd7d5a91cbcace40baa32fbc0f78a60",
+      "license": "Apache License 2.0",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 113,
+      "commit_input_tokens": 113,
+      "target_tokens": 8,
+      "reference": "Package private variable can be private",
+      "historical_prediction": "[src] Add a new thread to the FileCleaner.java",
+      "commit_level_prediction": "[src] Add a new thread to the FileCleaner.java",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      }
+    },
+    {
+      "commit_id": "aab5fc866e150e234b59b113d842cc7a4527d6e5eff58bbcacc2a53f353efba4",
+      "repository": "sap-labs-france/ev-server",
+      "commit_hash": "c1540f476478e28f85602e1bf755b157ad150f3d",
+      "license": "Apache License 2.0",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 468,
+      "commit_input_tokens": 468,
+      "target_tokens": 11,
+      "reference": "Send notification to Hubject when charging stops",
+      "historical_prediction": "[src] Send Charging Notification End to OICP",
+      "commit_level_prediction": "[src] Send Charging Notification End to OICP",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.4444444444444444,
+        "token_recall": 0.5714285714285714,
+        "token_f1": 0.5,
+        "rouge_l_f1": 0.42857142857142855
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.4444444444444444,
+        "token_recall": 0.5714285714285714,
+        "token_f1": 0.5,
+        "rouge_l_f1": 0.42857142857142855
+      }
+    },
+    {
+      "commit_id": "af8d28b4d6940b89e6eb780c63b57d73f2bc1ccd7636e6b4b2971ad0c29c49e0",
+      "repository": "aflplusplus/aflplusplus",
+      "commit_hash": "c204efaaab59551bb325af64620626be40aae993",
+      "license": "Apache License 2.0",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 116,
+      "commit_input_tokens": 116,
+      "target_tokens": 12,
+      "reference": "Compile fix for LLVM 3.8.0",
+      "historical_prediction": "[llvm] Use LVMInsTrim.so.cc instead of llvm_mode.so.cc and llvm_mode.so.cc and llvm_mode.so.cc and llvm_mode.so.cc and llvm_mode.so.cc",
+      "commit_level_prediction": "[llvm] Use LVMInsTrim.so.cc instead of llvm_mode.so.cc and llvm_mode.so.cc and llvm_mode.so.cc and llvm_mode.so.cc and llvm_mode.so.cc",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.075,
+        "token_recall": 0.3333333333333333,
+        "token_f1": 0.12244897959183673,
+        "rouge_l_f1": 0.060606060606060615
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.075,
+        "token_recall": 0.3333333333333333,
+        "token_f1": 0.12244897959183673,
+        "rouge_l_f1": 0.060606060606060615
+      }
+    },
+    {
+      "commit_id": "b3965f589e2d4dce0d2b257bb18a6f97f995b752c90d8eea7c129b90298ef41f",
+      "repository": "xing/beetle",
+      "commit_hash": "6f2584e601c5e2b442d3b640466db872172b97f3",
+      "license": "MIT License",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 286,
+      "commit_input_tokens": 286,
+      "target_tokens": 14,
+      "reference": "travis: updates go and ruby versions used for testing",
+      "historical_prediction": "[bionic] Make sure the node is running in the node.js",
+      "commit_level_prediction": "[bionic] Make sure the node is running in the node.js",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      }
+    },
+    {
+      "commit_id": "b6ddb6206227c761c281f2ae02423fa57ea5bc4140037fbf7dab6ca06c8693a2",
+      "repository": "agoric/ses-shim",
+      "commit_hash": "36002739bf5151e13b6b8f0df9f0313207a62297",
+      "license": "Apache License 2.0",
+      "file_count": 2,
+      "historical_chunk_count": 2,
+      "selected_historical_chunk_index": 1,
+      "historical_input_tokens": 87,
+      "commit_input_tokens": 173,
+      "target_tokens": 13,
+      "reference": "chore(ses): v0.10.3",
+      "historical_prediction": "Update version to 0.10.3",
+      "commit_level_prediction": "Update latest version in SES.md",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.5,
+        "token_recall": 0.4,
+        "token_f1": 0.4444444444444445,
+        "rouge_l_f1": 0.3636363636363636
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.2857142857142857,
+        "token_recall": 0.2,
+        "token_f1": 0.23529411764705882,
+        "rouge_l_f1": 0.1818181818181818
+      }
+    },
+    {
+      "commit_id": "bf1909db3bc1908f58b3403e0703ef28054b51864cff65c1a6255aea935e4a0b",
+      "repository": "sap-labs-france/ev-server",
+      "commit_hash": "ed54c0bbe4cbabe02678a5d2b35b9c3d77df8edc",
+      "license": "Apache License 2.0",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 184,
+      "commit_input_tokens": 184,
+      "target_tokens": 5,
+      "reference": "changed wrong comment",
+      "historical_prediction": "[src] Add new charging schedule to ChargingStationVendorIntegration.ts",
+      "commit_level_prediction": "[src] Add new charging schedule to ChargingStationVendorIntegration.ts",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      }
+    },
+    {
+      "commit_id": "e6c2d2b68e7f2fbc61367c8002c6667222d842fb0f53dfca43af6d372b0e4ba4",
+      "repository": "bios-marcel/cordless",
+      "commit_hash": "f2ac38eb19622eda51b1a5effb3b74072a2e85d3",
+      "license": "BSD 3-Clause New or Revised License",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 159,
+      "commit_input_tokens": 159,
+      "target_tokens": 10,
+      "reference": "Update README with Homebrew instructions",
+      "historical_prediction": "Update bios-Marcel and bios-Marcel and bios-Marcel",
+      "commit_level_prediction": "Update bios-Marcel and bios-Marcel and bios-Marcel",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.08333333333333333,
+        "token_recall": 0.2,
+        "token_f1": 0.11764705882352941,
+        "rouge_l_f1": 0.14285714285714285
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.08333333333333333,
+        "token_recall": 0.2,
+        "token_f1": 0.11764705882352941,
+        "rouge_l_f1": 0.14285714285714285
+      }
+    },
+    {
+      "commit_id": "f6ddd0bca44543096a776b0bc22fc11db2a0ee1c0bcd3ed6a00bac1ce9178536",
+      "repository": "sap-labs-france/ev-server",
+      "commit_hash": "d5520a62e974b67dbf13c849415d7c70d48c8c28",
+      "license": "Apache License 2.0",
+      "file_count": 2,
+      "historical_chunk_count": 2,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 207,
+      "commit_input_tokens": 438,
+      "target_tokens": 8,
+      "reference": "Disable the schema validation in Auth",
+      "historical_prediction": "[src] Add validation logic to AuthorizationValidatorStorage",
+      "commit_level_prediction": "[src] Add authorization validation logic to ServerAction.BOOTSTRAP_STARTUP and ServerAction.BOOTSTRAP_STARTUP and ServerAction.BOOTSTRAP_STARTUP and ServerAction.BOOTSTRAP_STARTUP and ServerAction.BOOTSTRAP_STARTUP and ServerAction.BOOTSTRAP_STARTUP and ServerAction.BOOTSTRAP_STARTUP and ServerAction.BOOTSTRAP_STARTUP and ServerAction.BOOTSTRAP_STARTUP\n",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.125,
+        "token_recall": 0.16666666666666666,
+        "token_f1": 0.14285714285714288,
+        "rouge_l_f1": 0.16666666666666666
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.023255813953488372,
+        "token_recall": 0.16666666666666666,
+        "token_f1": 0.04081632653061224,
+        "rouge_l_f1": 0.05263157894736842
+      }
+    },
+    {
+      "commit_id": "19ae0c6664598808d5fb6ee4449d5c5db66e57ce217f42e6bf138facfd3d3577",
+      "repository": "graphcore/tensorflow",
+      "commit_hash": "b0807af51e448c9edc9e15c7d107aa3c560b05a9",
+      "license": "Apache License 2.0",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 266,
+      "commit_input_tokens": 266,
+      "target_tokens": 9,
+      "reference": "Get the latest stable branch from git",
+      "historical_prediction": "Build aar with docker",
+      "commit_level_prediction": "Build aar with docker",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      }
+    },
+    {
+      "commit_id": "1c308f34228a1ff66f449da6e7fe6b6702d9513572f8f7ee65c9654199ea43e8",
+      "repository": "graphcore/tensorflow",
+      "commit_hash": "97e66d5fb44858cf260e35cb1ae25e37618cdbba",
+      "license": "Apache License 2.0",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 202,
+      "commit_input_tokens": 202,
+      "target_tokens": 16,
+      "reference": "compat: Update forward compatibility horizon to 2020-11-05",
+      "historical_prediction": "[tensorflow] Use `forward_compatibility_horizon()` instead of `forward_compatibility_horizon()` and `forward_compatibility_horizon()` and `forward_compatibility_horizon()`",
+      "commit_level_prediction": "[tensorflow] Use `forward_compatibility_horizon()` instead of `forward_compatibility_horizon()` and `forward_compatibility_horizon()` and `forward_compatibility_horizon()`",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      }
+    },
+    {
+      "commit_id": "235b6b644ded31ddacc97e6a88722c30b3b4c254ac30772e34bfac35dc994f0f",
+      "repository": "graphcore/tensorflow",
+      "commit_hash": "ae4794f5154eca0589ec13c86bb27792cc09024a",
+      "license": "Apache License 2.0",
+      "file_count": 2,
+      "historical_chunk_count": 2,
+      "selected_historical_chunk_index": 1,
+      "historical_input_tokens": 291,
+      "commit_input_tokens": 432,
+      "target_tokens": 40,
+      "reference": "Verify non-scalar inputs for HLO concat\nXLA HLO concat does not accept scalars, so fail verification if this occurs. Avoids segfault when accessing an empty output shape.",
+      "historical_prediction": "[tensorflow] Add a bug in mhlo.concatenate",
+      "commit_level_prediction": "[mhlo] Make sure we don't have a rank",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.1,
+        "token_recall": 0.03125,
+        "token_f1": 0.047619047619047616,
+        "rouge_l_f1": 0.0
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      }
+    },
+    {
+      "commit_id": "3eef6c93d8e4002913d054bf06d7f4d64555fe8b446e7c9061eb4a3bd5f4ec23",
+      "repository": "gluesql/gluesql",
+      "commit_hash": "c84b3137218632cdd1b39b94a591c143d7e93d20",
+      "license": "Apache License 2.0",
+      "file_count": 2,
+      "historical_chunk_count": 2,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 229,
+      "commit_input_tokens": 358,
+      "target_tokens": 18,
+      "reference": "Add filter.rs Bracketed expr support (ex. \"(\", \")\")",
+      "historical_prediction": "[src] Update TableA and update TableA and update TableA and update TableA and update TableA and update TableA and update TableA and update TableA and update TableA and update TableA and update TableA and update TableA and update TableA and update TableA and update TableA and update TableA and update TableA and update TableA and update TableA and update TableA",
+      "commit_level_prediction": "[src] Refactor all rows in a table",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      }
+    },
+    {
+      "commit_id": "59ebb97d5e8206facffc6f94e0c01987d01ccc97f12f2190e35120b9d01e68b2",
+      "repository": "graphcore/tensorflow",
+      "commit_hash": "4b6c1e5418c43c38d3b0f9e3bd45e4c915439a1a",
+      "license": "Apache License 2.0",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 141,
+      "commit_input_tokens": 141,
+      "target_tokens": 28,
+      "reference": "Delete modifyGraphWithDelegate from the (non-public) NativeInterpreterWrapper\nclass, since that method is no longer used.",
+      "historical_prediction": "[tensorflow] Use nativeInterpreterWrapper.java instead of nativeInterpreterWrapper.java instead of nativeInterpreterWrapper.java",
+      "commit_level_prediction": "[tensorflow] Use nativeInterpreterWrapper.java instead of nativeInterpreterWrapper.java instead of nativeInterpreterWrapper.java",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.11764705882352941,
+        "token_recall": 0.1,
+        "token_f1": 0.1081081081081081,
+        "rouge_l_f1": 0.07407407407407407
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.11764705882352941,
+        "token_recall": 0.1,
+        "token_f1": 0.1081081081081081,
+        "rouge_l_f1": 0.07407407407407407
+      }
+    },
+    {
+      "commit_id": "7b333af7b0eb332f577bca344762b4450dc3122e6c8c03e583861520952976b6",
+      "repository": "graphcore/tensorflow",
+      "commit_hash": "6b814aff623e7009a7d2566bbaf080393fb56086",
+      "license": "Apache License 2.0",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 202,
+      "commit_input_tokens": 202,
+      "target_tokens": 16,
+      "reference": "compat: Update forward compatibility horizon to 2021-01-29",
+      "historical_prediction": "[tensorflow] Use `forward_compatibility_horizon()` instead of `forward_compatibility_horizon()` and `forward_compatibility_horizon()` and `forward_compatibility_horizon()`",
+      "commit_level_prediction": "[tensorflow] Use `forward_compatibility_horizon()` instead of `forward_compatibility_horizon()` and `forward_compatibility_horizon()` and `forward_compatibility_horizon()`",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      }
+    },
+    {
+      "commit_id": "7ddb220b26493af75968e6f48c93f3f475fc89dad120b2a990ed0c8d7b23098e",
+      "repository": "graphcore/tensorflow",
+      "commit_hash": "002aa180df3af74f5826d8824cbfc447414be5fe",
+      "license": "Apache License 2.0",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 132,
+      "commit_input_tokens": 132,
+      "target_tokens": 10,
+      "reference": "Update GraphDef version to 762.",
+      "historical_prediction": "Update version.h",
+      "commit_level_prediction": "Update version.h",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.75,
+        "token_recall": 0.5,
+        "token_f1": 0.6,
+        "rouge_l_f1": 0.5
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.75,
+        "token_recall": 0.5,
+        "token_f1": 0.6,
+        "rouge_l_f1": 0.5
+      }
+    },
+    {
+      "commit_id": "864fb7d0833979cb771d85f40933b7123c535fd7794d0a4eeaed634ceae5d602",
+      "repository": "graphcore/tensorflow",
+      "commit_hash": "a4d6aed0a7f636cb1bdb27ac1b831ac148c55f9f",
+      "license": "Apache License 2.0",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 202,
+      "commit_input_tokens": 202,
+      "target_tokens": 16,
+      "reference": "compat: Update forward compatibility horizon to 2020-09-21",
+      "historical_prediction": "[tensorflow] Use `forward_compatibility_horizon()` instead of `forward_compatibility_horizon()` and `forward_compatibility_horizon()` and `forward_compatibility_horizon()`",
+      "commit_level_prediction": "[tensorflow] Use `forward_compatibility_horizon()` instead of `forward_compatibility_horizon()` and `forward_compatibility_horizon()` and `forward_compatibility_horizon()`",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      }
+    },
+    {
+      "commit_id": "8e30fe9483de83baa0740ed9e2e9f0d205af2c571ba4a8d87281f618840c59c2",
+      "repository": "nemtech/symbol-sdk-typescript-javascript",
+      "commit_hash": "2c751587322797a74c467c1b86b26f25dcbf61e9",
+      "license": "Apache License 2.0",
+      "file_count": 2,
+      "historical_chunk_count": 2,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 72,
+      "commit_input_tokens": 153,
+      "target_tokens": 10,
+      "reference": "Creating new version 0.20.2",
+      "historical_prediction": "Update package-lock.json and package-lock.json",
+      "commit_level_prediction": "Update version to 0.20.2",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.16666666666666666,
+        "token_recall": 0.25,
+        "token_f1": 0.2,
+        "rouge_l_f1": 0.0
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.75,
+        "token_recall": 0.75,
+        "token_f1": 0.75,
+        "rouge_l_f1": 0.6666666666666666
+      }
+    },
+    {
+      "commit_id": "9b5b283976fa4596c823a27f0d819ec6c2d2bcb08c1fa475af6147db1679be71",
+      "repository": "graphcore/tensorflow",
+      "commit_hash": "d82f829be253ad1c62daf556886bcc546f9b1b19",
+      "license": "Apache License 2.0",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 124,
+      "commit_input_tokens": 124,
+      "target_tokens": 6,
+      "reference": "Internal fix on metrics",
+      "historical_prediction": "Update tensorflow/lite/python/metrics_nonportable.py",
+      "commit_level_prediction": "Update tensorflow/lite/python/metrics_nonportable.py",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      }
+    },
+    {
+      "commit_id": "9be0089ed87d000889d272bf7cd4ee6a020094176838414b066467d615b04d88",
+      "repository": "graphcore/tensorflow",
+      "commit_hash": "0aecfb3ece736c6ea380120397f69f29d2c41b9e",
+      "license": "Apache License 2.0",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 174,
+      "commit_input_tokens": 174,
+      "target_tokens": 25,
+      "reference": "[TF:TRT] Disable a failing test.\nDisable ConvertEinsum for kExplicitBatch mode.",
+      "historical_prediction": "Update tf2tensorrt/convert/convert_nodes_test.cc and tf2tensorrt/convert/convert_nodes_test.cc",
+      "commit_level_prediction": "Update tf2tensorrt/convert/convert_nodes_test.cc and tf2tensorrt/convert/convert_nodes_test.cc",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.125,
+        "token_recall": 0.125,
+        "token_f1": 0.125,
+        "rouge_l_f1": 0.0
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.125,
+        "token_recall": 0.125,
+        "token_f1": 0.125,
+        "rouge_l_f1": 0.0
+      }
+    },
+    {
+      "commit_id": "d8a4fa178f75f7ff20d0d590dc883a1fb385e9051aca68b0a2a27f4b29446db1",
+      "repository": "graphcore/tensorflow",
+      "commit_hash": "f649375784cc8d6d631b9bc903a53eb2a696c762",
+      "license": "Apache License 2.0",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 121,
+      "commit_input_tokens": 121,
+      "target_tokens": 34,
+      "reference": "Disables //third_party/tensorflow/python:control_flow_ops_test on CUDA_ASAN because of flaky failures.",
+      "historical_prediction": "Update cuda_py_test.py and cuda_py_test.py",
+      "commit_level_prediction": "Update cuda_py_test.py and cuda_py_test.py",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.125,
+        "token_recall": 0.058823529411764705,
+        "token_f1": 0.07999999999999999,
+        "rouge_l_f1": 0.0
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.125,
+        "token_recall": 0.058823529411764705,
+        "token_f1": 0.07999999999999999,
+        "rouge_l_f1": 0.0
+      }
+    },
+    {
+      "commit_id": "dfe5757e4c03620a9d11110c8d23e3871d626b0fc1860f5734f99a13c9472f06",
+      "repository": "graphcore/tensorflow",
+      "commit_hash": "3ce35288b48712752b9f288a551351ad318dd374",
+      "license": "Apache License 2.0",
+      "file_count": 2,
+      "historical_chunk_count": 2,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 117,
+      "commit_input_tokens": 372,
+      "target_tokens": 11,
+      "reference": "Add more logging to a random_ops test",
+      "historical_prediction": "[tensorflow] Use tf_xla_py_test instead of tf_xla_py_test instead of tf_xla_py_test",
+      "commit_level_prediction": "[tensorflow] Add testTruncatedNormalIsNotConstant to testTruncatedNormalIsNotConstant to testTruncatedNormalIsNotConstant to testTruncatedNormalIsNotConstant to testTruncatedNormalIsNotConstant to testTruncatedNormalIsNotConstant to testTruncatedNormalIsNotConstant to testTruncatedNormalIsNotConstant to testTruncatedNormalIsNotConstant to testTruncatedNormalIsNotConstant to testTruncatedNormalIsNotConstant to testTruncatedNormalIsNotConstant to testTruncatedNormalIsNotConstant to testTruncatedNormalIsNotConstant to testTruncatedNormalIsNotConstant to testTruncatedNormal",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.05714285714285714,
+        "token_recall": 0.2857142857142857,
+        "token_f1": 0.09523809523809522,
+        "rouge_l_f1": 0.1
+      }
+    },
+    {
+      "commit_id": "e06026f2abe95ff02cc87c4df20614b9b9fc042dc4d988d4b3bdd4a6ef69bdaa",
+      "repository": "alibaba-fusion/next",
+      "commit_hash": "ee9104f7d6a1db48370f507481697cc434fb57b5",
+      "license": "MIT License",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 123,
+      "commit_input_tokens": 123,
+      "target_tokens": 8,
+      "reference": "chore(*): fix daily",
+      "historical_prediction": "[src] Use pagination.jsx instead of pagination.jsx",
+      "commit_level_prediction": "[src] Use pagination.jsx instead of pagination.jsx",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      }
+    },
+    {
+      "commit_id": "e0b67bb2ed0c57a24564fc275e81c5afb72f688f2773ca8b2aec4ac95a521bdd",
+      "repository": "graphcore/tensorflow",
+      "commit_hash": "3b39c49494c3dd3179a2392a4ec1d8bdc7dc94bc",
+      "license": "Apache License 2.0",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 164,
+      "commit_input_tokens": 164,
+      "target_tokens": 5,
+      "reference": "Use the static",
+      "historical_prediction": "Use_cudnn.cc and use_cudnn.cc",
+      "commit_level_prediction": "Use_cudnn.cc and use_cudnn.cc",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      }
+    },
+    {
+      "commit_id": "e9ac8477ddb99d9dd8d49fb06212a54b0442597d094e0d2dce921f9868ae4ba3",
+      "repository": "graphcore/tensorflow",
+      "commit_hash": "ed8c52f0ddbbe08f99b71c85e588962704f6f7df",
+      "license": "Apache License 2.0",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 484,
+      "commit_input_tokens": 484,
+      "target_tokens": 20,
+      "reference": "Consolidate int32_t axis to int for micro o EXPAND_DIMS",
+      "historical_prediction": "Add expand_dims.cc to tensorflow",
+      "commit_level_prediction": "Add expand_dims.cc to tensorflow",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.3333333333333333,
+        "token_recall": 0.2222222222222222,
+        "token_f1": 0.26666666666666666,
+        "rouge_l_f1": 0.14285714285714285
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.3333333333333333,
+        "token_recall": 0.2222222222222222,
+        "token_f1": 0.26666666666666666,
+        "rouge_l_f1": 0.14285714285714285
+      }
+    },
+    {
+      "commit_id": "eced6de86a9400712f4500f30e6af8cddcaabc71d0e9292544036cae18469657",
+      "repository": "alibaba-fusion/next",
+      "commit_hash": "0dc17d28b9f00c9157f43b83334943a309629f97",
+      "license": "MIT License",
+      "file_count": 2,
+      "historical_chunk_count": 2,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 192,
+      "commit_input_tokens": 284,
+      "target_tokens": 12,
+      "reference": "fix(Form): line-height of label fix",
+      "historical_prediction": "[docs] Add password to base.md",
+      "commit_level_prediction": "[docs] Add some extra extra extra extra extra extra extra extra extra extra extra extra extra extra extra extra extra extra extra extra extra extra extra extra extra extra extra extra extra extra extra extra extra extra extra extra extra extra extra extra extra extra extra extra extra extra extra extra extra extra extra extra extra extra extra extra extra extra extra extra extra extra extra extra extra extra extra extra extra extra extra extra extra extra extra extra extra extra extra extra extra extra extra extra extra extra extra extra extra extra extra extra extra",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      }
+    },
+    {
+      "commit_id": "f3100ec2dc71053d98718003da1e0bf831968731ee00621b5ca399ebd9cedfa9",
+      "repository": "graphcore/tensorflow",
+      "commit_hash": "d58a39730d73f7076cdae020da6a4a8954f1d3f4",
+      "license": "Apache License 2.0",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 476,
+      "commit_input_tokens": 476,
+      "target_tokens": 6,
+      "reference": "Internal maintenance change.",
+      "historical_prediction": "[tensorflow] Add reviewers to Golden",
+      "commit_level_prediction": "[tensorflow] Add reviewers to Golden",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      }
+    },
+    {
+      "commit_id": "12253668a12fbf0fade7f2953a1610d102ba66eb4b700ff97f000861d2df540c",
+      "repository": "olsf/libra",
+      "commit_hash": "d7095a369399f933e5286133a5b661e18a6eff8d",
+      "license": "Apache License 2.0",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 190,
+      "commit_input_tokens": 190,
+      "target_tokens": 27,
+      "reference": "[cluster-test] Increase TXN_MAX_WAIT by 20 seconds\nCloses:\nApproved by: andll",
+      "historical_prediction": "Update tx_emitter.rs.tx_emitter.rs.tx_emitter.rs.tx_emitter.rs.tx_emitter.rs.tx_emitter.rs.tx_emitter.rs.tx_emitter.rs.tx_emitter.rs.tx_emitter.rs.tx_emitter.rs.tx_emitter.rs.tx_emitter.rs.tx_emitter.rs.tx_emitter.rs.tx_emitter.rs.tx",
+      "commit_level_prediction": "Update tx_emitter.rs.tx_emitter.rs.tx_emitter.rs.tx_emitter.rs.tx_emitter.rs.tx_emitter.rs.tx_emitter.rs.tx_emitter.rs.tx_emitter.rs.tx_emitter.rs.tx_emitter.rs.tx_emitter.rs.tx_emitter.rs.tx_emitter.rs.tx_emitter.rs.tx_emitter.rs.tx",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      }
+    },
+    {
+      "commit_id": "17067c9ffc227e6ef297fbe4f3b24843882f0f045e4c249916e6888cfebd56a1",
+      "repository": "wso2/micro-integrator",
+      "commit_hash": "1ff0c41eecdf016b1ea905e7e2d836c36605c725",
+      "license": "Apache License 2.0",
+      "file_count": 2,
+      "historical_chunk_count": 2,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 133,
+      "commit_input_tokens": 309,
+      "target_tokens": 10,
+      "reference": "Added configurations to enable OtlpExporter",
+      "historical_prediction": "LogTelemetryManager and OLPTelemetryManager",
+      "commit_level_prediction": "[distribution] Set up opentelemetry.otlp.header_properties and otlp.header_properties",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      }
+    },
+    {
+      "commit_id": "219786dcadacace296ad93200f628344884c51d7fb1bfc142aa1b71eb2469199",
+      "repository": "readthedocs/readthedocs.org",
+      "commit_hash": "83caf8fe8ae6953b4d47e1792b085fdce86240c0",
+      "license": "MIT License",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 106,
+      "commit_input_tokens": 106,
+      "target_tokens": 12,
+      "reference": "Hotfix not building stable versions until we fix recursion",
+      "historical_prediction": "ProjectViewSet.update_stable_version",
+      "commit_level_prediction": "ProjectViewSet.update_stable_version",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      }
+    },
+    {
+      "commit_id": "2b5560b8ef66cb83a8ccf623c4d0891e7c5e64cd5fc988fcb727134fd4d6f19c",
+      "repository": "readthedocs/readthedocs.org",
+      "commit_hash": "b54997b2ed29825faa54471c96311794d90433c4",
+      "license": "MIT License",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 182,
+      "commit_input_tokens": 182,
+      "target_tokens": 9,
+      "reference": "Clarify implicit versioning rules",
+      "historical_prediction": "Update docs/versions.rst and docs/versions.rst",
+      "commit_level_prediction": "Update docs/versions.rst and docs/versions.rst",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      }
+    },
+    {
+      "commit_id": "506445cde1e692240bdcb83fd37864e0132758e7f8a3776f4d3a8545626163a2",
+      "repository": "pymedphys/pymedphys",
+      "commit_hash": "a061e0a4b7ec04c17b7600c917cf203e85ca9b91",
+      "license": "Apache License 2.0",
+      "file_count": 2,
+      "historical_chunk_count": 2,
+      "selected_historical_chunk_index": 1,
+      "historical_input_tokens": 163,
+      "commit_input_tokens": 320,
+      "target_tokens": 12,
+      "reference": "added --path to  graticule directory parsing",
+      "historical_prediction": "[pymedphys] Add a bug in jaws",
+      "commit_level_prediction": "[pymedphys] Create a new directory",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.14285714285714285,
+        "token_recall": 0.125,
+        "token_f1": 0.13333333333333333,
+        "rouge_l_f1": 0.1818181818181818
+      }
+    },
+    {
+      "commit_id": "533d14fcc5e2c96836490d9577813988fcf36381fdafa7e4df59bc806c3f9dc2",
+      "repository": "jamesagnew/hapi-fhir",
+      "commit_hash": "49ed374d2f6a6a2c7b7f5229a5aace036151acd3",
+      "license": "Apache License 2.0",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 323,
+      "commit_input_tokens": 323,
+      "target_tokens": 12,
+      "reference": "Remove test code that accudentally got committed",
+      "historical_prediction": "[hapi] Add support for Pointcut.INTERCEPTOR_REGISTERED\nAlso add support for Pointcut.INTERCEPTOR_REGISTERED\nAlso add support for Pointcut.INTERCEPTOR_REGISTERED\nAlso add support for Pointcut.INTERCEPTOR_REGISTERED\nAlso add support for Pointcut.INTERCEPTOR_REGISTERED\nAlso add support for Pointcut.INTERCEPTOR_REGISTERED\nAlso add support for Point",
+      "commit_level_prediction": "[hapi] Add support for Pointcut.INTERCEPTOR_REGISTERED\nAlso add support for Pointcut.INTERCEPTOR_REGISTERED\nAlso add support for Pointcut.INTERCEPTOR_REGISTERED\nAlso add support for Pointcut.INTERCEPTOR_REGISTERED\nAlso add support for Pointcut.INTERCEPTOR_REGISTERED\nAlso add support for Pointcut.INTERCEPTOR_REGISTERED\nAlso add support for Point",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      }
+    },
+    {
+      "commit_id": "583f87c83c85ee65f46dd57831643a3c0dc0338526fe3f2987b30281d8ffe8ec",
+      "repository": "olsf/libra",
+      "commit_hash": "3dac1369fdacc837b7cf2a0f9fba43fcdd973b9d",
+      "license": "Apache License 2.0",
+      "file_count": 2,
+      "historical_chunk_count": 2,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 258,
+      "commit_input_tokens": 406,
+      "target_tokens": 23,
+      "reference": "[libra_swarm] display instructions to connect to local cluster on launch\nFAQ from community",
+      "historical_prediction": "[libra_swarm] Create a temporary temporary file",
+      "commit_level_prediction": "[libra_swarm] Create a temporary node file",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.375,
+        "token_recall": 0.2,
+        "token_f1": 0.26086956521739135,
+        "rouge_l_f1": 0.10526315789473684
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.375,
+        "token_recall": 0.2,
+        "token_f1": 0.26086956521739135,
+        "rouge_l_f1": 0.10526315789473684
+      }
+    },
+    {
+      "commit_id": "5d924600f21dc58f1f5a78c4d6638590ad4fc57763f96cd953b876dd03908281",
+      "repository": "kivy/plyer",
+      "commit_hash": "05811538a4a11ce914cf4b2aa772de1677bb8abf",
+      "license": "MIT License",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 199,
+      "commit_input_tokens": 199,
+      "target_tokens": 10,
+      "reference": "Android STT: Improve docs",
+      "historical_prediction": "Update Android Speech.py",
+      "commit_level_prediction": "Update Android Speech.py",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.2,
+        "token_recall": 0.2,
+        "token_f1": 0.20000000000000004,
+        "rouge_l_f1": 0.25
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.2,
+        "token_recall": 0.2,
+        "token_f1": 0.20000000000000004,
+        "rouge_l_f1": 0.25
+      }
+    },
+    {
+      "commit_id": "61c8ef2dda03f76ddd68769cca218d94835fbed5f088b4cf3bc1cca867ba6d21",
+      "repository": "epinio/epinio",
+      "commit_hash": "772ded33e795e544b643e2f3bb62bc84a0e669a7",
+      "license": "Apache License 2.0",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 127,
+      "commit_input_tokens": 127,
+      "target_tokens": 19,
+      "reference": "feat: do not trigger codeql in PRs changing only tests and doc files.",
+      "historical_prediction": "Update codeql-analysis.yml",
+      "commit_level_prediction": "Update codeql-analysis.yml",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.3333333333333333,
+        "token_recall": 0.13333333333333333,
+        "token_f1": 0.19047619047619044,
+        "rouge_l_f1": 0.11764705882352941
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.3333333333333333,
+        "token_recall": 0.13333333333333333,
+        "token_f1": 0.19047619047619044,
+        "rouge_l_f1": 0.11764705882352941
+      }
+    },
+    {
+      "commit_id": "6780dab2ab82119659e352d000e8db9e15955ce0ebee7a6c911b006a80850e94",
+      "repository": "wikimedia/mediawiki-vagrant",
+      "commit_hash": "e6cff7c39b4cab495864ad753ad6b25e21704807",
+      "license": "MIT License",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 99,
+      "commit_input_tokens": 99,
+      "target_tokens": 9,
+      "reference": "Add poolcounter to thumbor role",
+      "historical_prediction": "[puppet] Update role.thumbor.pp and update role.thumbor.pp and update role.thumbor.pp and update role.thumbor.pp and update role.thumbor.pp and update role.thumbor.pp and update role.thumbor.pp",
+      "commit_level_prediction": "[puppet] Update role.thumbor.pp and update role.thumbor.pp and update role.thumbor.pp and update role.thumbor.pp and update role.thumbor.pp and update role.thumbor.pp and update role.thumbor.pp",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0392156862745098,
+        "token_recall": 0.4,
+        "token_f1": 0.07142857142857142,
+        "rouge_l_f1": 0.09999999999999999
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0392156862745098,
+        "token_recall": 0.4,
+        "token_f1": 0.07142857142857142,
+        "rouge_l_f1": 0.09999999999999999
+      }
+    },
+    {
+      "commit_id": "6f3d6392659829376a364f7bd9c5ab0666d5d080adc78be3d4c9f93916f1060c",
+      "repository": "marko-js/marko",
+      "commit_hash": "0f573df42ff1cb9ab5101970494597e7922bbe0a",
+      "license": "MIT License",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 435,
+      "commit_input_tokens": 435,
+      "target_tokens": 10,
+      "reference": "chore: build dist for ci tests",
+      "historical_prediction": "[marko-project] Update coverage.lcov",
+      "commit_level_prediction": "[marko-project] Update coverage.lcov",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      }
+    },
+    {
+      "commit_id": "71f9ae4e5b09d6b524b9dcc1851e19dbddb348007e986a3f19acd715cef69751",
+      "repository": "readthedocs/readthedocs.org",
+      "commit_hash": "c032b12401e3758c9ef32a038675a861cde45f8c",
+      "license": "MIT License",
+      "file_count": 3,
+      "historical_chunk_count": 3,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 149,
+      "commit_input_tokens": 472,
+      "target_tokens": 10,
+      "reference": "Use a cached property for the latest build",
+      "historical_prediction": "[readthedocs] Add privacy_tags.py to get_public_projects.py",
+      "commit_level_prediction": "[readthedocs] Add privacy tags to the queryset",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.1111111111111111,
+        "token_recall": 0.125,
+        "token_f1": 0.11764705882352941,
+        "rouge_l_f1": 0.13333333333333333
+      }
+    },
+    {
+      "commit_id": "7471e2db428f3c358cdec57a958c7cb36b0746788dc0b4bcd48cdb3d63df3ef6",
+      "repository": "darwin-education/resium",
+      "commit_hash": "e86478a9839da8491b27eff226b1e63afeb514ff",
+      "license": "MIT License",
+      "file_count": 2,
+      "historical_chunk_count": 2,
+      "selected_historical_chunk_index": 1,
+      "historical_input_tokens": 186,
+      "commit_input_tokens": 350,
+      "target_tokens": 8,
+      "reference": "fix: fix type of props",
+      "historical_prediction": "Update WallGraphicsCesiumProps",
+      "commit_level_prediction": "Set up WallGraphicsCesiumProps",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      }
+    },
+    {
+      "commit_id": "7cc12fe05b402d6f16c553ac113f286e7d341f980c42795328b3dd3e15b50a40",
+      "repository": "readthedocs/readthedocs.org",
+      "commit_hash": "3c581d8768120d500929d2d5809955a8555e940e",
+      "license": "MIT License",
+      "file_count": 2,
+      "historical_chunk_count": 2,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 145,
+      "commit_input_tokens": 492,
+      "target_tokens": 55,
+      "reference": "Make `resolve_domain` work when a project is subproject of itself\nThis is an invalid db state since this relationship is not possible,\nbut there are some old project that has this relationship and we want\nto avoid breaking the code for this cases.",
+      "historical_prediction": "[readthedocs] Make sure the parent is the same as the parent",
+      "commit_level_prediction": "Add test_domain_resolver.py to readthedocs/core/resolver.py and readthedocs/core/resolver.py and readthedocs/core/resolver.py and readthedocs/core/resolver.py and readthedocs/core/resolver.py",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.23076923076923078,
+        "token_recall": 0.06382978723404255,
+        "token_f1": 0.1,
+        "rouge_l_f1": 0.11111111111111109
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.06818181818181818,
+        "token_recall": 0.06382978723404255,
+        "token_f1": 0.06593406593406594,
+        "rouge_l_f1": 0.02816901408450704
+      }
+    },
+    {
+      "commit_id": "88111335b3fb8e2ff6a0c6b9bc2c47db7bbf288cbb7f5544db305de6547c3528",
+      "repository": "wso2/micro-integrator",
+      "commit_hash": "10a451f3433d4eb8dfb0c0d791ad0aa15dda1063",
+      "license": "Apache License 2.0",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 447,
+      "commit_input_tokens": 447,
+      "target_tokens": 7,
+      "reference": "WSO2 Library link",
+      "historical_prediction": "Add support for Micro integrator",
+      "commit_level_prediction": "Add support for Micro integrator",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      }
+    },
+    {
+      "commit_id": "9dda22a910d81deb1097adfa3aab4d047b87492720daceb7d221e3ddd1b8599d",
+      "repository": "marko-js/marko",
+      "commit_hash": "25405da6690b00b76f81c4ae71508f37ed8b6fc4",
+      "license": "MIT License",
+      "file_count": 4,
+      "historical_chunk_count": 4,
+      "selected_historical_chunk_index": 1,
+      "historical_input_tokens": 54,
+      "commit_input_tokens": 484,
+      "target_tokens": 14,
+      "reference": "Add back abiity to get child component element from getEl",
+      "historical_prediction": "fixtures-deprecated and get-el-nested-component/components/child.marko",
+      "commit_level_prediction": "Component.getEl doesn't have a child component",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.17647058823529413,
+        "token_recall": 0.3,
+        "token_f1": 0.22222222222222224,
+        "rouge_l_f1": 0.20000000000000004
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.3,
+        "token_recall": 0.3,
+        "token_f1": 0.3,
+        "rouge_l_f1": 0.22222222222222224
+      }
+    },
+    {
+      "commit_id": "aa9ef8fc39b6717f09e4d6ce01b2db440adb7985891b2c265bb9b5d11396f1e9",
+      "repository": "readthedocs/readthedocs.org",
+      "commit_hash": "24ba76222df361d6e284bf2c028dc74f0e0271d1",
+      "license": "MIT License",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 119,
+      "commit_input_tokens": 119,
+      "target_tokens": 9,
+      "reference": "Show latexrc file on build output",
+      "historical_prediction": "[readthedocs]",
+      "commit_level_prediction": "[readthedocs]",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      }
+    },
+    {
+      "commit_id": "cf719c778613f0c65969987eb0ff53a5e1caeb8a9c78433709b40b3d4c04fad9",
+      "repository": "readthedocs/readthedocs.org",
+      "commit_hash": "d0ddcb6c191b002c9dc620d8059faf736ec2c379",
+      "license": "MIT License",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 140,
+      "commit_input_tokens": 140,
+      "target_tokens": 15,
+      "reference": "Don't call virtualenv with `--no-site-packages`",
+      "historical_prediction": "[readthedocs] Add site_packages to doc_builder",
+      "commit_level_prediction": "[readthedocs] Add site_packages to doc_builder",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      }
+    },
+    {
+      "commit_id": "dd4d60416b8b52e659a82c66f1ee35a48476661b29f8ae512b3673c907e98340",
+      "repository": "svaarala/duktape",
+      "commit_hash": "1b088804e40cf392356d46b3bd5e38ab48791c11",
+      "license": "MIT License",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 326,
+      "commit_input_tokens": 326,
+      "target_tokens": 9,
+      "reference": "2.2 release notes tweaks",
+      "historical_prediction": "Add bugfixes to release-notes-v2-2.rst and release-notes-v2-2.rst",
+      "commit_level_prediction": "Add bugfixes to release-notes-v2-2.rst and release-notes-v2-2.rst",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.22727272727272727,
+        "token_recall": 0.8333333333333334,
+        "token_f1": 0.35714285714285715,
+        "rouge_l_f1": 0.3157894736842105
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.22727272727272727,
+        "token_recall": 0.8333333333333334,
+        "token_f1": 0.35714285714285715,
+        "rouge_l_f1": 0.3157894736842105
+      }
+    },
+    {
+      "commit_id": "e14a317bc9957aba51f5b3ddd02fe74fac6b9d762297f9f8164b4ea436bcf67c",
+      "repository": "readthedocs/readthedocs.org",
+      "commit_hash": "a6d5ae085485fb2227071b713d88e55c775b344e",
+      "license": "MIT License",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 125,
+      "commit_input_tokens": 125,
+      "target_tokens": 6,
+      "reference": "Fix silly lint",
+      "historical_prediction": "SupportView.get_context_data() and SupportView.get_context_data()",
+      "commit_level_prediction": "SupportView.get_context_data() and SupportView.get_context_data()",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      }
+    },
+    {
+      "commit_id": "e745be5b1b31cd8b04bd30f62f5da5225b7d18987ac829877a30f3d2568c4a73",
+      "repository": "readthedocs/readthedocs.org",
+      "commit_hash": "11add5db8cded4bff543a7317d2e6736056c1bee",
+      "license": "MIT License",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 403,
+      "commit_input_tokens": 403,
+      "target_tokens": 6,
+      "reference": "Return explicitly a boolean",
+      "historical_prediction": "Update readthedocs.builds.models.Version and readthedocs.builds.models.Version and readthedocs.builds.models.Version and readthedocs.builds.models.Version and readthedocs.builds.models.Version and readthedocs.builds.models.Version and readthedocs.builds.models.Version and readthedocs.builds.models.Version and readthedocs.builds.models.",
+      "commit_level_prediction": "Update readthedocs.builds.models.Version and readthedocs.builds.models.Version and readthedocs.builds.models.Version and readthedocs.builds.models.Version and readthedocs.builds.models.Version and readthedocs.builds.models.Version and readthedocs.builds.models.Version and readthedocs.builds.models.Version and readthedocs.builds.models.",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      }
+    },
+    {
+      "commit_id": "edb82ab59ed8ee1bd30932b7aebba2250f3ef3205f70239ab9af1fe9f1b284b3",
+      "repository": "epinio/epinio",
+      "commit_hash": "b38e7a1a25442e5a85d4c63f907b2cc93f8a06b6",
+      "license": "Apache License 2.0",
+      "file_count": 2,
+      "historical_chunk_count": 2,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 105,
+      "commit_input_tokens": 213,
+      "target_tokens": 27,
+      "reference": "fix: Reduce ginkgo nodes to 4\nbecause one of our runners can't fit 6 clusters because of disk space",
+      "historical_prediction": "[github] Make test-acceptance\nAlso, make test-acceptance\nAlso, make test-acceptance\nAlso, make test-acceptance\nAlso, make test-acceptance\nAlso, make test-acceptance\nAlso, make test-acceptance\nAlso, make test-acceptance\nAlso, make test-acceptance\nAlso, make test-acceptance\nAlso, make test-acceptance",
+      "commit_level_prediction": "[github] Make test-acceptance\nAlso, make test-acceptance\nAlso, make test-acceptance\nAlso, make test-acceptance\nAlso, make test-acceptance\nAlso, make test-acceptance\nAlso, make test-acceptance\nAlso, make test-acceptance\nAlso, make test-acceptance\nAlso, make test-acceptance\nAlso, make test-acceptance",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      }
+    },
+    {
+      "commit_id": "efd7e7b2d0c9b1442482ecead248611a5aebed3e27c84c72762a92facd0cee0a",
+      "repository": "epinio/epinio",
+      "commit_hash": "85014a280f4e20515192ceb121e35288a83e06b8",
+      "license": "Apache License 2.0",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 159,
+      "commit_input_tokens": 159,
+      "target_tokens": 10,
+      "reference": "feat: Run all tests without cert verification",
+      "historical_prediction": "Add support for docker network",
+      "commit_level_prediction": "Add support for docker network",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      }
+    },
+    {
+      "commit_id": "eff3b0fd5385455010358796c220c29e2f2b5e94a8637992fbb64a14818f4943",
+      "repository": "epinio/epinio",
+      "commit_hash": "76156c9d3ac59238bb9e2800269f1da23c420a10",
+      "license": "Apache License 2.0",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 146,
+      "commit_input_tokens": 146,
+      "target_tokens": 18,
+      "reference": "fix: Report code line when test fails\nExpect inside Eventually needs an offset",
+      "historical_prediction": "Update api_v1_services_mutation_test.go",
+      "commit_level_prediction": "Update api_v1_services_mutation_test.go",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      }
+    },
+    {
+      "commit_id": "f0fa9869a1731a80fcd1d0b47af513fcde662cef6539a351eccc88553dd34c13",
+      "repository": "scisharp/tensorflow.net",
+      "commit_hash": "601c42341cd06bc5f54f168cfa5a0b725686f2fb",
+      "license": "Apache License 2.0",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 428,
+      "commit_input_tokens": 428,
+      "target_tokens": 6,
+      "reference": "fix attrs missing.",
+      "historical_prediction": "Set op_attr_with_defaults and op_attr_list_sizes",
+      "commit_level_prediction": "Set op_attr_with_defaults and op_attr_list_sizes",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      }
+    },
+    {
+      "commit_id": "f5335fa48c935ced1d1d152abdb7e3e28fe35f8adcd890fcee702519d2ba075f",
+      "repository": "readthedocs/readthedocs.org",
+      "commit_hash": "1600b5759e314d8aded148130f79da2fc082664d",
+      "license": "MIT License",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 314,
+      "commit_input_tokens": 314,
+      "target_tokens": 15,
+      "reference": "Docs: recommend using `pip` instead of `setuptools`",
+      "historical_prediction": "Add extra requirements to docs/user/config-file/v2.rst to docs/user/config-file/v2.rst and docs/user/config-file/v2.rst and docs/user/config-file/v2.rst and docs/user/config-file/v2.rst and docs/user/config-file/v2.rst and docs/user/config-file/v2.rst",
+      "commit_level_prediction": "Add extra requirements to docs/user/config-file/v2.rst to docs/user/config-file/v2.rst and docs/user/config-file/v2.rst and docs/user/config-file/v2.rst and docs/user/config-file/v2.rst and docs/user/config-file/v2.rst and docs/user/config-file/v2.rst",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.011494252873563218,
+        "token_recall": 0.08333333333333333,
+        "token_f1": 0.0202020202020202,
+        "rouge_l_f1": 0.03389830508474577
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.011494252873563218,
+        "token_recall": 0.08333333333333333,
+        "token_f1": 0.0202020202020202,
+        "rouge_l_f1": 0.03389830508474577
+      }
+    },
+    {
+      "commit_id": "fc6e1086ae82bb59c0559dba3c0d451593aba5bcc1179555c1ecacacf66f8c76",
+      "repository": "readthedocs/readthedocs.org",
+      "commit_hash": "59e7b004c974004ee32518e98f54895017a711e4",
+      "license": "MIT License",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 117,
+      "commit_input_tokens": 117,
+      "target_tokens": 13,
+      "reference": "Docs: add --keep-going to not fail fast",
+      "historical_prediction": "[sphinx] Add linkcheck to docs.yml",
+      "commit_level_prediction": "[sphinx] Add linkcheck to docs.yml",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.3333333333333333,
+        "token_recall": 0.25,
+        "token_f1": 0.28571428571428575,
+        "rouge_l_f1": 0.28571428571428575
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.3333333333333333,
+        "token_recall": 0.25,
+        "token_f1": 0.28571428571428575,
+        "rouge_l_f1": 0.28571428571428575
+      }
+    },
+    {
+      "commit_id": "06078ba43a147164b3388e061e873c92ac59cb20572ea6dd7302f19e0522dcf2",
+      "repository": "almasb/fxgl",
+      "commit_hash": "fc262926c87742ba89637037d5ba5570cd9d00b4",
+      "license": "MIT License",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 168,
+      "commit_input_tokens": 168,
+      "target_tokens": 6,
+      "reference": "release 11.15",
+      "historical_prediction": "[maven-compiler-plugin] Update version to 11.14 and 11.15",
+      "commit_level_prediction": "[maven-compiler-plugin] Update version to 11.14 and 11.15",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.17647058823529413,
+        "token_recall": 0.75,
+        "token_f1": 0.2857142857142857,
+        "rouge_l_f1": 0.28571428571428575
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.17647058823529413,
+        "token_recall": 0.75,
+        "token_f1": 0.2857142857142857,
+        "rouge_l_f1": 0.28571428571428575
+      }
+    },
+    {
+      "commit_id": "076c0fc64acb08b939bc482bb5956495f67fde71152c9b6781119dcd4fc60aeb",
+      "repository": "mitsuba-renderer/drjit",
+      "commit_hash": "c309d0f581ed56c4409d2bf6f3b8e7d147ce01f0",
+      "license": "BSD 3-Clause New or Revised License",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 278,
+      "commit_input_tokens": 278,
+      "target_tokens": 15,
+      "reference": "Enoki python bindings: left-hand form of arithmetic operators",
+      "historical_prediction": "[src] Make sure the value is an integer",
+      "commit_level_prediction": "[src] Make sure the value is an integer",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      }
+    },
+    {
+      "commit_id": "0861c6ab7ab8ab604b372ec9b8b4da2e714048135c585fadd3b61c657d32e110",
+      "repository": "xamarin/googleapisforioscomponents",
+      "commit_hash": "f59414bcbc2655a9d5ece13d3eb533ace1f5741f",
+      "license": "MIT License",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 111,
+      "commit_input_tokens": 111,
+      "target_tokens": 13,
+      "reference": "Change BaseType MediaView from NSObject to UIView",
+      "historical_prediction": "Update Google.MobileAds/source/Google.MobileAds/ApiDefinition.cs",
+      "commit_level_prediction": "Update Google.MobileAds/source/Google.MobileAds/ApiDefinition.cs",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      }
+    },
+    {
+      "commit_id": "0aa6dfacc2ac21cc04e85312b2d37105b18ca3cc3d8af47566558e27ad71038c",
+      "repository": "overtools/owlib",
+      "commit_hash": "f7008a5bfe3a0cefdf707e6410ca13ee16ffa919",
+      "license": "MIT License",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 84,
+      "commit_input_tokens": 84,
+      "target_tokens": 18,
+      "reference": "Fixed Release build compilaton on MSVS 2019\nException -> System.Exception",
+      "historical_prediction": "Update DataTool.Helper.cs and DataTool.Helper.cs and DataTool.Helper.cs",
+      "commit_level_prediction": "Update DataTool.Helper.cs and DataTool.Helper.cs and DataTool.Helper.cs",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.05555555555555555,
+        "token_recall": 0.07692307692307693,
+        "token_f1": 0.06451612903225808,
+        "rouge_l_f1": 0.0
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.05555555555555555,
+        "token_recall": 0.07692307692307693,
+        "token_f1": 0.06451612903225808,
+        "rouge_l_f1": 0.0
+      }
+    },
+    {
+      "commit_id": "0d9947d9ad6bad1e4c9a34fef6c801a382bb658e23850db057c109dc6fb38a54",
+      "repository": "webdollar/node-webdollar",
+      "commit_hash": "5a401e29ded43fc7399fc55217789b5cbdbf028a",
+      "license": "MIT License",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 243,
+      "commit_input_tokens": 243,
+      "target_tokens": 8,
+      "reference": "cli menu not checking for errors",
+      "historical_prediction": "Update CLI-Menu.js",
+      "commit_level_prediction": "Update CLI-Menu.js",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.3333333333333333,
+        "token_recall": 0.3333333333333333,
+        "token_f1": 0.3333333333333333,
+        "rouge_l_f1": 0.4
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.3333333333333333,
+        "token_recall": 0.3333333333333333,
+        "token_f1": 0.3333333333333333,
+        "rouge_l_f1": 0.4
+      }
+    },
+    {
+      "commit_id": "17f203ddc6515e2ef61776019ca2bc3e1ef07c8f6a0d255434062c498492a361",
+      "repository": "almasb/fxgl",
+      "commit_hash": "02d15e40de0a2f672da8637a1732618b67d6cbc1",
+      "license": "MIT License",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 228,
+      "commit_input_tokens": 228,
+      "target_tokens": 11,
+      "reference": "added convenience methods sinDegF cosDegF",
+      "historical_prediction": "[fxgl] Add a bug in FXGLMath.java",
+      "commit_level_prediction": "[fxgl] Add a bug in FXGLMath.java",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      }
+    },
+    {
+      "commit_id": "1fcb242a20c1f79062095231a6348421b59871da9a44573ad306eb88c9677fa2",
+      "repository": "angulardart/angular",
+      "commit_hash": "ec7178133d182da5bd84c0b1916e156b8ecf6d9a",
+      "license": "MIT License",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 265,
+      "commit_input_tokens": 265,
+      "target_tokens": 17,
+      "reference": "Add an issue template, re-organize docs a bit.\nCloses",
+      "historical_prediction": "Add a bug to the issue template",
+      "commit_level_prediction": "Add a bug to the issue template",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.5714285714285714,
+        "token_recall": 0.3076923076923077,
+        "token_f1": 0.4,
+        "rouge_l_f1": 0.3529411764705882
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.5714285714285714,
+        "token_recall": 0.3076923076923077,
+        "token_f1": 0.4,
+        "rouge_l_f1": 0.3529411764705882
+      }
+    },
+    {
+      "commit_id": "22bca058d994ec5000f5c605613178fdca762b85a2cc5bcf912b03a06d138051",
+      "repository": "almasb/fxgl",
+      "commit_hash": "6777b8d8cafa338a92ca9dc6e10eba0844372994",
+      "license": "MIT License",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 243,
+      "commit_input_tokens": 243,
+      "target_tokens": 20,
+      "reference": "replaced force update event with force update listeners since SingleChange prevents the listeners from being notified",
+      "historical_prediction": "[fxgl] Add listener to PropertyMap",
+      "commit_level_prediction": "[fxgl] Add listener to PropertyMap",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      }
+    },
+    {
+      "commit_id": "2d06f618a27620ff05f79941ec77eaa240bc935052dcf9a4e4e0e9e61b47bdb1",
+      "repository": "dart-lang/dart-services",
+      "commit_hash": "2fe228c7aec0f71f36f4c5eaff470d7245ed4b29",
+      "license": "BSD 3-Clause New or Revised License",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 126,
+      "commit_input_tokens": 126,
+      "target_tokens": 7,
+      "reference": "Tweak test for CI",
+      "historical_prediction": "[flutter_analysis_server_test] Add a bug in flutter_analysis_server_test.dart",
+      "commit_level_prediction": "[flutter_analysis_server_test] Add a bug in flutter_analysis_server_test.dart",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      }
+    },
+    {
+      "commit_id": "30c3e2bba203965008a5219e1ff06c7c4489db9c718814b454ae315de59f129e",
+      "repository": "ninjadev/nin",
+      "commit_hash": "4752bc40638ce445ee93db7eeb02dd4cb426838d",
+      "license": "Apache License 2.0",
+      "file_count": 3,
+      "historical_chunk_count": 3,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 75,
+      "commit_input_tokens": 479,
+      "target_tokens": 7,
+      "reference": "Add elasticOut interpolate function",
+      "historical_prediction": "smoothstep and elasticOut",
+      "commit_level_prediction": "[nin] Add smoothstep and elastic out to nin",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.3333333333333333,
+        "token_recall": 0.25,
+        "token_f1": 0.28571428571428575,
+        "rouge_l_f1": 0.28571428571428575
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.1,
+        "token_recall": 0.25,
+        "token_f1": 0.14285714285714288,
+        "rouge_l_f1": 0.16666666666666666
+      }
+    },
+    {
+      "commit_id": "37479aa9b8094b0f6828e186a05f581f1a0b06cde181c32e212067b63bb9a051",
+      "repository": "webdollar/node-webdollar",
+      "commit_hash": "4cf376a05a23441aec72ddb928e7404105c40988",
+      "license": "MIT License",
+      "file_count": 2,
+      "historical_chunk_count": 2,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 170,
+      "commit_input_tokens": 305,
+      "target_tokens": 8,
+      "reference": "Don't accept wrong tx hashes",
+      "historical_prediction": "[src] Create a new transaction on the interface blockchain",
+      "commit_level_prediction": "[src] Add transaction to TransactionsDownloadManager",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      }
+    },
+    {
+      "commit_id": "43cbc92bf7930afb281621a7f9add89ecb7f2bc8a56f6d679a98663cf12ffc70",
+      "repository": "ohmyzsh/ohmyzsh",
+      "commit_hash": "1cf42a506ff55d12c3246239332469d193bbf4b1",
+      "license": "MIT License",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 450,
+      "commit_input_tokens": 450,
+      "target_tokens": 14,
+      "reference": "installer: add option to not run zsh at the end",
+      "historical_prediction": "[tools] Make sure we don't want to run zsh after the install.sh\nAlso don't want to run zsh after the install.sh\nAlso don't want to run zsh after the install.sh\nAlso don't want to run zsh after the install.sh\nAlso don't want to run zsh after the install.sh\nAlso don't want to run zsh after the install.sh\nAlso don't",
+      "commit_level_prediction": "[tools] Make sure we don't want to run zsh after the install.sh\nAlso don't want to run zsh after the install.sh\nAlso don't want to run zsh after the install.sh\nAlso don't want to run zsh after the install.sh\nAlso don't want to run zsh after the install.sh\nAlso don't want to run zsh after the install.sh\nAlso don't",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.04597701149425287,
+        "token_recall": 0.36363636363636365,
+        "token_f1": 0.0816326530612245,
+        "rouge_l_f1": 0.09756097560975609
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.04597701149425287,
+        "token_recall": 0.36363636363636365,
+        "token_f1": 0.0816326530612245,
+        "rouge_l_f1": 0.09756097560975609
+      }
+    },
+    {
+      "commit_id": "4c00ae6afca1f81f9cc5294953f96eb3ff2b63620fc5893c35d9e50d8ab24e03",
+      "repository": "angulardart/angular",
+      "commit_hash": "2a85e32e750ca349042394645037ede4c0ad3b28",
+      "license": "MIT License",
+      "file_count": 3,
+      "historical_chunk_count": 3,
+      "selected_historical_chunk_index": 1,
+      "historical_input_tokens": 91,
+      "commit_input_tokens": 265,
+      "target_tokens": 40,
+      "reference": "Fix errors in pubspec:\n1) Need dependency override for analyzer in angular and angular_compiler\n2) Had wrong path for angular_ast in angular_router/example.",
+      "historical_prediction": "Update angular_compiler/pubspec.yaml and angular_compiler/pubspec.yaml",
+      "commit_level_prediction": "Update angular_router/example/pubspec.yaml",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.4166666666666667,
+        "token_recall": 0.17857142857142858,
+        "token_f1": 0.25,
+        "rouge_l_f1": 0.19354838709677416
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.625,
+        "token_recall": 0.17857142857142858,
+        "token_f1": 0.2777777777777778,
+        "rouge_l_f1": 0.14285714285714285
+      }
+    },
+    {
+      "commit_id": "4ed4ef994d47b8a5f2ccfdd65d22702d99a1dec1ee2aa25768c190e50088f581",
+      "repository": "redox-os/relibc",
+      "commit_hash": "477e8eb4e03f2eac591b2b1212167831ffef5afd",
+      "license": "MIT License",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 434,
+      "commit_input_tokens": 434,
+      "target_tokens": 13,
+      "reference": "Exit run, expected, or verify on error in loop",
+      "historical_prediction": "[test] Makefile",
+      "commit_level_prediction": "[test] Makefile",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      }
+    },
+    {
+      "commit_id": "57a13bc446bc881175ac74212456a452d7579e1c81efc599c56aa391f3dd24fd",
+      "repository": "overtools/owlib",
+      "commit_hash": "56a91dafd28e7d188c280267fdb1e4acb541d83a",
+      "license": "MIT License",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 331,
+      "commit_input_tokens": 331,
+      "target_tokens": 7,
+      "reference": "improve enum generation",
+      "historical_prediction": "[TankLibHelper] Create classes.cs",
+      "commit_level_prediction": "[TankLibHelper] Create classes.cs",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      }
+    },
+    {
+      "commit_id": "5e84e7d22e0e82b236d8aa2ca89d31ed8c646d63cfb37aaa199bfb0cd787f2ea",
+      "repository": "szellmann/visionaray",
+      "commit_hash": "8e11848c160f06838a7d5766cfe2c06a130d9465",
+      "license": "MIT License",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 155,
+      "commit_input_tokens": 155,
+      "target_tokens": 10,
+      "reference": "Make sure SDL was found when using it",
+      "historical_prediction": "[src] MakeLists.txt and CMakeLists.txt",
+      "commit_level_prediction": "[src] MakeLists.txt and CMakeLists.txt",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      }
+    },
+    {
+      "commit_id": "5f0481e06d37fb9bb9dc01629cffe4b70a8d204897969956e26717abb9d5a7ae",
+      "repository": "roscisz/tensorhive",
+      "commit_hash": "bc8c54130bd2c3782ed1f01b1c051cd0793556ab",
+      "license": "Apache License 2.0",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 142,
+      "commit_input_tokens": 142,
+      "target_tokens": 10,
+      "reference": "Fix inconsistency when db object is updated",
+      "historical_prediction": "[tensorhive] Add logging to CRUDModel.py",
+      "commit_level_prediction": "[tensorhive] Add logging to CRUDModel.py",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      }
+    },
+    {
+      "commit_id": "610c4dbb1f00b11aeab0a584245c5d0aebf395455ac9db85ee9589dbd09e51b3",
+      "repository": "line/promgen",
+      "commit_hash": "2a6c5227d1557e64a5d49ec6a68cbbf2b73b7725",
+      "license": "MIT License",
+      "file_count": 2,
+      "historical_chunk_count": 2,
+      "selected_historical_chunk_index": 1,
+      "historical_input_tokens": 136,
+      "commit_input_tokens": 278,
+      "target_tokens": 10,
+      "reference": "Link back to Promgen in processed alert",
+      "historical_prediction": "[promgen] Add support for alertmanager.json to test_webhook.py",
+      "commit_level_prediction": "[promgen] Add a bug in alertmanager.json",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.15384615384615385,
+        "token_recall": 0.2857142857142857,
+        "token_f1": 0.2,
+        "rouge_l_f1": 0.125
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.2,
+        "token_recall": 0.2857142857142857,
+        "token_f1": 0.23529411764705882,
+        "rouge_l_f1": 0.2857142857142857
+      }
+    },
+    {
+      "commit_id": "615a722722041cd2b3230b704594e8bc5e1f761d4f912867831f5a1f6d8213b5",
+      "repository": "almasb/fxgl",
+      "commit_hash": "fa73b6854834c99ad3d0e7e04f955ae5db923680",
+      "license": "MIT License",
+      "file_count": 2,
+      "historical_chunk_count": 2,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 117,
+      "commit_input_tokens": 376,
+      "target_tokens": 7,
+      "reference": "convention for experimental features",
+      "historical_prediction": "[fxgl] Add support for experimental TiledLargeMap",
+      "commit_level_prediction": "[fxgl] Add a bug in ReadOnlyGameSettings.java",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.25,
+        "token_recall": 0.5,
+        "token_f1": 0.3333333333333333,
+        "rouge_l_f1": 0.4
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      }
+    },
+    {
+      "commit_id": "68e145923670577a047b97c3621969afb2636c3c6cc9521bf523621215e274bc",
+      "repository": "reviewboard/rbtools",
+      "commit_hash": "6d7e1facee12f9c482af004615bb8e9468427d23",
+      "license": "MIT License",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 117,
+      "commit_input_tokens": 117,
+      "target_tokens": 12,
+      "reference": "Bump the version to 3.1 dev.",
+      "historical_prediction": "[rbtools] Add version string to rbtools",
+      "commit_level_prediction": "[rbtools] Add version string to rbtools",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.25,
+        "token_recall": 0.2222222222222222,
+        "token_f1": 0.23529411764705882,
+        "rouge_l_f1": 0.30769230769230765
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.25,
+        "token_recall": 0.2222222222222222,
+        "token_f1": 0.23529411764705882,
+        "rouge_l_f1": 0.30769230769230765
+      }
+    },
+    {
+      "commit_id": "816db0ee3c8317745c94bd6be2cdbefbfc79a86e53b3b5b310d7a3289945e7a1",
+      "repository": "lxc/pylxd",
+      "commit_hash": "b5920924c5479f9291127446c996d040bee2d1d0",
+      "license": "Apache License 2.0",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 162,
+      "commit_input_tokens": 162,
+      "target_tokens": 7,
+      "reference": "move model tests under models",
+      "historical_prediction": "[pylxd] Create a new certificate for pylxd.crt",
+      "commit_level_prediction": "[pylxd] Create a new certificate for pylxd.crt",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      }
+    },
+    {
+      "commit_id": "819f0ab08f3e175f36d209459f0a014d232dc1e9fbe0dbdfff884621e75b9d02",
+      "repository": "webdollar/node-webdollar",
+      "commit_hash": "37dc72d133346ec9d9e2abb86e1a65107b473514",
+      "license": "MIT License",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 99,
+      "commit_input_tokens": 99,
+      "target_tokens": 6,
+      "reference": "fix Pools Utils",
+      "historical_prediction": "[src] Make sure the poolWebsite is a string",
+      "commit_level_prediction": "[src] Make sure the poolWebsite is a string",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      }
+    },
+    {
+      "commit_id": "85d49abb2d7a6acc6949c90f890dbe9321771807f21fc87e7cd81f97573e26d9",
+      "repository": "azure/acs-engine",
+      "commit_hash": "78d158ede3fd120ccf0e3ac3130cf4f56a4a6eca",
+      "license": "MIT License",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 287,
+      "commit_input_tokens": 287,
+      "target_tokens": 11,
+      "reference": "normalizing the location in agent pool only clusters",
+      "historical_prediction": "[pkg] Convert v20170831 and vLabsAgentPoolOnlyResourcePurchasePlan",
+      "commit_level_prediction": "[pkg] Convert v20170831 and vLabsAgentPoolOnlyResourcePurchasePlan",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      }
+    },
+    {
+      "commit_id": "8ca6934da62f0dbde350cb0b71de6ed3dc093318a5a30a45acf1d6857ffd8df6",
+      "repository": "almasb/fxgl",
+      "commit_hash": "a8e9246e3175dbd2f0033470c0c10f290c873fce",
+      "license": "MIT License",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 143,
+      "commit_input_tokens": 143,
+      "target_tokens": 10,
+      "reference": "ignore warnings if the requested language is none",
+      "historical_prediction": "[fxgl] Use LocalizationService.getLocalizedString instead of LocalizationService.getLocalizedString",
+      "commit_level_prediction": "[fxgl] Use LocalizationService.getLocalizedString instead of LocalizationService.getLocalizedString",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      }
+    },
+    {
+      "commit_id": "90b2806704f898cab9f5972a0355acbd69df2a0e68523a954fdea4aec9b939dd",
+      "repository": "almasb/fxgl",
+      "commit_hash": "074a687296be357b790dcdb7a58dec84189dcfb5",
+      "license": "MIT License",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 345,
+      "commit_input_tokens": 345,
+      "target_tokens": 12,
+      "reference": "use a different copy method to avoid FileSystemNotFound exception",
+      "historical_prediction": "[fxgl] Copy SDL2 and SDL2.dll into cache",
+      "commit_level_prediction": "[fxgl] Copy SDL2 and SDL2.dll into cache",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.09090909090909091,
+        "token_recall": 0.1111111111111111,
+        "token_f1": 0.09999999999999999,
+        "rouge_l_f1": 0.11764705882352941
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.09090909090909091,
+        "token_recall": 0.1111111111111111,
+        "token_f1": 0.09999999999999999,
+        "rouge_l_f1": 0.11764705882352941
+      }
+    },
+    {
+      "commit_id": "99a0766777c2fedad6aa2691db68a4b1113ec592e95d8537225a680b3c8947c4",
+      "repository": "almasb/fxgl",
+      "commit_hash": "f15f43104a32b007cbe17900987d2c3abf8aca6a",
+      "license": "MIT License",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 388,
+      "commit_input_tokens": 388,
+      "target_tokens": 6,
+      "reference": "clean up sample,",
+      "historical_prediction": "SpriteSheetAnimationSample.java and fxgl-samples/src/main/java/basics/SpriteSheetAnimationSample.java and fxgl-samples/src/main/java/basics/SpriteSheetAnimationSample.java",
+      "commit_level_prediction": "SpriteSheetAnimationSample.java and fxgl-samples/src/main/java/basics/SpriteSheetAnimationSample.java and fxgl-samples/src/main/java/basics/SpriteSheetAnimationSample.java",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      }
+    },
+    {
+      "commit_id": "9c095d658d5fa0075dfceeb383f8b2a986f4d7d68f81341c044044dc22c24149",
+      "repository": "packit/packit",
+      "commit_hash": "c24a11ecc55a47161c9facae562d078cb4ab9826",
+      "license": "MIT License",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 85,
+      "commit_input_tokens": 85,
+      "target_tokens": 16,
+      "reference": "Actions/workflow: don't build & push packit-tests image",
+      "historical_prediction": "BuildAndPush.yml",
+      "commit_level_prediction": "BuildAndPush.yml",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      }
+    },
+    {
+      "commit_id": "d4a5c5d29b206175492ae50e7a9dee7b6b04a690f4bc387e3ec22ddb4e0fd73b",
+      "repository": "roscisz/tensorhive",
+      "commit_hash": "3d897428b68d1d2fb52763a70547a9ed97b702bf",
+      "license": "Apache License 2.0",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 494,
+      "commit_input_tokens": 494,
+      "target_tokens": 11,
+      "reference": "fix type hints to support python3.5",
+      "historical_prediction": "[tensorhive] Add job scheduling service to Tensorhive",
+      "commit_level_prediction": "[tensorhive] Add job scheduling service to Tensorhive",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.1111111111111111,
+        "token_recall": 0.125,
+        "token_f1": 0.11764705882352941,
+        "rouge_l_f1": 0.14285714285714285
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.1111111111111111,
+        "token_recall": 0.125,
+        "token_f1": 0.11764705882352941,
+        "rouge_l_f1": 0.14285714285714285
+      }
+    },
+    {
+      "commit_id": "ea63a3f56129774797de10ed1356839dd92c58c2f5b6f7b9dcc7f1df0e7a60e8",
+      "repository": "packit/packit",
+      "commit_hash": "094a5945204f7b842de3537cc5facdae4c1474d2",
+      "license": "MIT License",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 159,
+      "commit_input_tokens": 159,
+      "target_tokens": 6,
+      "reference": "Add support for comments",
+      "historical_prediction": "Update packit/config.py and packit/config.py",
+      "commit_level_prediction": "Update packit/config.py and packit/config.py",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      }
+    },
+    {
+      "commit_id": "09b39f499dbb5955ccd1e1799556e7019c89dbcfe3efc8f0a15c2715bb801add",
+      "repository": "slimeknights/tinkersconstruct",
+      "commit_hash": "e4af93b3a869abfa09a10c5d4b5efde3ca9a06f6",
+      "license": "MIT License",
+      "file_count": 3,
+      "historical_chunk_count": 3,
+      "selected_historical_chunk_index": 1,
+      "historical_input_tokens": 96,
+      "commit_input_tokens": 342,
+      "target_tokens": 9,
+      "reference": "Fix wall recipe output being too small",
+      "historical_prediction": "Recipes and recipes/smeltery/seared_block/seared_cobble_wall.json",
+      "commit_level_prediction": "Recipes and SearedCobble wall",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.25,
+        "token_recall": 0.14285714285714285,
+        "token_f1": 0.18181818181818182,
+        "rouge_l_f1": 0.18181818181818182
+      }
+    },
+    {
+      "commit_id": "0ef3f4d2d3c0423ec267c59359b288045dbf73ea0722f0a05bff644e7f3a983a",
+      "repository": "symfony/dependency-injection",
+      "commit_hash": "09dc89558a21ce40cba212a2cb98a6ae31685e22",
+      "license": "MIT License",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 145,
+      "commit_input_tokens": 145,
+      "target_tokens": 12,
+      "reference": "[DI] Fix PhpDumper blank lines around namespace",
+      "historical_prediction": "Use Symfony\\Component\\DependencyInjection\\ParameterBag instead of Symfony\\Component\\DependencyInjection\\ParameterBag",
+      "commit_level_prediction": "Use Symfony\\Component\\DependencyInjection\\ParameterBag instead of Symfony\\Component\\DependencyInjection\\ParameterBag",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      }
+    },
+    {
+      "commit_id": "2b5bcad393a5f885f8ba5ab15c1a0ddc11f38a5e8888264d94711c7e712e8cfc",
+      "repository": "panva/node-oidc-provider",
+      "commit_hash": "c4b06de8911b18319f2a94a560c498ffdea864f8",
+      "license": "MIT License",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 171,
+      "commit_input_tokens": 171,
+      "target_tokens": 12,
+      "reference": "fix: properly handle routes ending with a trailing slash",
+      "historical_prediction": "[lib] Make sure the route is a string",
+      "commit_level_prediction": "[lib] Make sure the route is a string",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.1,
+        "token_recall": 0.1,
+        "token_f1": 0.10000000000000002,
+        "rouge_l_f1": 0.11764705882352941
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.1,
+        "token_recall": 0.1,
+        "token_f1": 0.10000000000000002,
+        "rouge_l_f1": 0.11764705882352941
+      }
+    },
+    {
+      "commit_id": "2daea8ff3cde64ff3a0e578bf84d7f4163b0bb8777193d3986c111174de4fc8c",
+      "repository": "guard/listen",
+      "commit_hash": "fae2c7a17d07dfe92e8108f77e424a25fd856f25",
+      "license": "MIT License",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 192,
+      "commit_input_tokens": 192,
+      "target_tokens": 14,
+      "reference": "replaced Travis references in README with Github Workflows",
+      "historical_prediction": "Add support for `listen` to `listen` and `listen` to `listen` and `listen` to `listen` and `listen` to `listen` and `listen` to `listen` and `listen` to `listen` and `listen` to `listen` and `listen` to `listen` and `listen` to `listen` and `listen` to `listen` and `listen` to `listen` and `listen` to `listen`",
+      "commit_level_prediction": "Add support for `listen` to `listen` and `listen` to `listen` and `listen` to `listen` and `listen` to `listen` and `listen` to `listen` and `listen` to `listen` and `listen` to `listen` and `listen` to `listen` and `listen` to `listen` and `listen` to `listen` and `listen` to `listen` and `listen` to `listen`",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      }
+    },
+    {
+      "commit_id": "32717575d27fb59edcfd3b5897467a5d5d0153432878a917f77c4cbceda04b86",
+      "repository": "apache/commons-numbers",
+      "commit_hash": "dc0f87b8af952c20e7fc5f96aa87b4b5a1dc9af7",
+      "license": "Apache License 2.0",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 133,
+      "commit_input_tokens": 133,
+      "target_tokens": 8,
+      "reference": "Replace getArgument() with arg()",
+      "historical_prediction": "[commons] Make sure there is a single argument in ComplexUtils.java",
+      "commit_level_prediction": "[commons] Make sure there is a single argument in ComplexUtils.java",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      }
+    },
+    {
+      "commit_id": "3940c54fd07b524d553a88f562035e82c3d6a75eea1017c19e6edd4139262400",
+      "repository": "newrelic/opensource-website",
+      "commit_hash": "03132a99dad68df2b0b7e8cfc421a7d0b7551f59",
+      "license": "Apache License 2.0",
+      "file_count": 2,
+      "historical_chunk_count": 2,
+      "selected_historical_chunk_index": 1,
+      "historical_input_tokens": 383,
+      "commit_input_tokens": 474,
+      "target_tokens": 15,
+      "reference": "fix: Allow the site to work even when just the base metadata",
+      "historical_prediction": "ProjectPage.js",
+      "commit_level_prediction": "ProjectPage.js",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      }
+    },
+    {
+      "commit_id": "3b35dfa7d5c8beb85076193551a9eb0cdadceedfc0ea0312e9bbceaa86f280cb",
+      "repository": "nervosnetwork/ckb",
+      "commit_hash": "545b7b01ccaf813e9736fe1e93e2032b280d8ed2",
+      "license": "MIT License",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 236,
+      "commit_input_tokens": 236,
+      "target_tokens": 11,
+      "reference": "fix: potential deadlock in TxPoolExecutor",
+      "historical_prediction": "[shared] Add tx_pool_executor to shared.txs_verify_cache",
+      "commit_level_prediction": "[shared] Add tx_pool_executor to shared.txs_verify_cache",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      }
+    },
+    {
+      "commit_id": "572cb70256dfd11d405bfebd473c07bd0c730e735e92862377c7379af92bd4f6",
+      "repository": "slimeknights/tinkersconstruct",
+      "commit_hash": "55920e574928adab4d7b28cb08171b288a141604",
+      "license": "MIT License",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 208,
+      "commit_input_tokens": 208,
+      "target_tokens": 9,
+      "reference": "Fix part builder screen showing wrong icons",
+      "historical_prediction": "[src] ICONS.java and TConstruct.getResource().getResource().getResource().getResource().getResource().getResource().getResource().getResource().getResource().getResource().getResource().getResource().getResource().getResource().getResource().getResource().getResource().getResource().getResource().getResource().getResource().getResource().getResource().getResource().getResource().getResource().getResource().getResource().getResource",
+      "commit_level_prediction": "[src] ICONS.java and TConstruct.getResource().getResource().getResource().getResource().getResource().getResource().getResource().getResource().getResource().getResource().getResource().getResource().getResource().getResource().getResource().getResource().getResource().getResource().getResource().getResource().getResource().getResource().getResource().getResource().getResource().getResource().getResource().getResource().getResource",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.00819672131147541,
+        "token_recall": 0.14285714285714285,
+        "token_f1": 0.015503875968992248,
+        "rouge_l_f1": 0.04878048780487805
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.00819672131147541,
+        "token_recall": 0.14285714285714285,
+        "token_f1": 0.015503875968992248,
+        "rouge_l_f1": 0.04878048780487805
+      }
+    },
+    {
+      "commit_id": "5c39a557799d66bfdfcf34c233d7dda782f5fa55cdcf9437d890f46d56bd4094",
+      "repository": "liferay-design/liferay.design",
+      "commit_hash": "c2ad95e05a87f9ebabafc6115e94e0cf8ed52532",
+      "license": "MIT License",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 494,
+      "commit_input_tokens": 494,
+      "target_tokens": 11,
+      "reference": "feature: hide unpublished pages from search index",
+      "historical_prediction": "[src] Add a new page query to the frontmatter",
+      "commit_level_prediction": "[src] Add a new page query to the frontmatter",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      }
+    },
+    {
+      "commit_id": "7584c0457611c779a89589ee129d5bc5165f8c063f22e66bf6038310a2de3a24",
+      "repository": "newrelic/opensource-website",
+      "commit_hash": "3554f7c0d37e45b1588db9684d5822fa94579b57",
+      "license": "Apache License 2.0",
+      "file_count": 2,
+      "historical_chunk_count": 2,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 62,
+      "commit_input_tokens": 480,
+      "target_tokens": 17,
+      "reference": "fix: pulling correct top 8 projects by lastSixMonthsCommitTotal",
+      "historical_prediction": "Update index.js and update index.js",
+      "commit_level_prediction": "[src] Add newrelic to index.js",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      }
+    },
+    {
+      "commit_id": "75bef64aacb65095738c64351d4d7ca3bd7da9c30ae4763c4dd5216836dda1ac",
+      "repository": "arm-software/trappy",
+      "commit_hash": "93d454852866ca4d96424a16b63ab4826a0b0cf3",
+      "license": "Apache License 2.0",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 112,
+      "commit_input_tokens": 112,
+      "target_tokens": 9,
+      "reference": "ftrace: Enable caching by default",
+      "historical_prediction": "[trappy] Use FTrace.py instead of FTrace.py",
+      "commit_level_prediction": "[trappy] Use FTrace.py instead of FTrace.py",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.08333333333333333,
+        "token_recall": 0.16666666666666666,
+        "token_f1": 0.1111111111111111,
+        "rouge_l_f1": 0.15384615384615385
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.08333333333333333,
+        "token_recall": 0.16666666666666666,
+        "token_f1": 0.1111111111111111,
+        "rouge_l_f1": 0.15384615384615385
+      }
+    },
+    {
+      "commit_id": "761d20e3792b7f4f9c1e6fb2b95f3b446bdc35a74f7537659f5b3f0b5e373700",
+      "repository": "apache/commons-numbers",
+      "commit_hash": "056b268a8e168177c9744744cf2f33f6e9c0376b",
+      "license": "Apache License 2.0",
+      "file_count": 2,
+      "historical_chunk_count": 2,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 250,
+      "commit_input_tokens": 492,
+      "target_tokens": 5,
+      "reference": "Special case.",
+      "historical_prediction": "[commons] Add a bug in Angle.java",
+      "commit_level_prediction": "Add a bug in AngleTest.java\nAlso, add a bug in AngleTest.java\nAlso, add a bug in AngleTest.java\nAlso, add a bug in AngleTest.java\nAlso, add a bug in AngleTest.java\nAlso, add a bug in AngleTest.java\nAlso, add a bug in AngleTest.java\nAlso, add a bug in AngleTest.java\nAlso, add a",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.1,
+        "token_recall": 0.3333333333333333,
+        "token_f1": 0.15384615384615383,
+        "rouge_l_f1": 0.0
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.013513513513513514,
+        "token_recall": 0.3333333333333333,
+        "token_f1": 0.025974025974025972,
+        "rouge_l_f1": 0.0
+      }
+    },
+    {
+      "commit_id": "7f5fae5e2fff8735ec8bbed3ab1b18df55f5a039c57db009f1bc3bf8e75568c8",
+      "repository": "tilestache/tilestache",
+      "commit_hash": "95e969c29839cf595629a53a929a41123bc0f20f",
+      "license": "BSD 3-Clause New or Revised License",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 351,
+      "commit_input_tokens": 351,
+      "target_tokens": 11,
+      "reference": "Fixed int/bytes problem in GDAL provider",
+      "historical_prediction": "[TileStache] Add support for mask_ds.GetRasterBand() and mask_ds.GetRasterBand().ReadRaster(0, 0, width, height) and mask_ds.GetRasterBand().ReadRaster(0, 0, a)",
+      "commit_level_prediction": "[TileStache] Add support for mask_ds.GetRasterBand() and mask_ds.GetRasterBand().ReadRaster(0, 0, width, height) and mask_ds.GetRasterBand().ReadRaster(0, 0, a)",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      }
+    },
+    {
+      "commit_id": "9aab407b491c7b934e5ccf84d43a1f1fb0307598bd2b795e60ba0e641d683250",
+      "repository": "westpa/westpa",
+      "commit_hash": "9bb962175c2936cf7a20fc027d989fa916969138",
+      "license": "MIT License",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 235,
+      "commit_input_tokens": 235,
+      "target_tokens": 12,
+      "reference": "Image the trajectory so Na+ is at the origin",
+      "historical_prediction": "[lib] Make sure we don't have a bug in the runseg.sh",
+      "commit_level_prediction": "[lib] Make sure we don't have a bug in the runseg.sh",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.058823529411764705,
+        "token_recall": 0.1,
+        "token_f1": 0.07407407407407408,
+        "rouge_l_f1": 0.09090909090909093
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.058823529411764705,
+        "token_recall": 0.1,
+        "token_f1": 0.07407407407407408,
+        "rouge_l_f1": 0.09090909090909093
+      }
+    },
+    {
+      "commit_id": "9b9a2b7297f67766e708b0dde18a5b3105ec2939bdd8e3a49125478729084ff4",
+      "repository": "nervosnetwork/ckb",
+      "commit_hash": "e0dd35736eb3c12e41841ab6de280c1ff6c15410",
+      "license": "MIT License",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 117,
+      "commit_input_tokens": 117,
+      "target_tokens": 15,
+      "reference": "chore: add rpc `estimate_cycles` to CHANGELOG",
+      "historical_prediction": "[CHANGELOG] Add `block_filter_enable` option to changelog.md",
+      "commit_level_prediction": "[CHANGELOG] Add `block_filter_enable` option to changelog.md",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.4166666666666667,
+        "token_recall": 0.5555555555555556,
+        "token_f1": 0.4761904761904762,
+        "rouge_l_f1": 0.4615384615384615
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.4166666666666667,
+        "token_recall": 0.5555555555555556,
+        "token_f1": 0.4761904761904762,
+        "rouge_l_f1": 0.4615384615384615
+      }
+    },
+    {
+      "commit_id": "aa9074c52708f082f87aaef89d99af1b376d6fae6e5b49a55732e3731f12e261",
+      "repository": "seasidest/seaside",
+      "commit_hash": "fac92f56f4c1eb858ef45b7a42201d380a25b23d",
+      "license": "MIT License",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 423,
+      "commit_input_tokens": 423,
+      "target_tokens": 15,
+      "reference": "deny:equals: does not exist on pharo < 7",
+      "historical_prediction": "Add testButtonFunctionalTest to WAWebDriverFunctionalTestCase",
+      "commit_level_prediction": "Add testButtonFunctionalTest to WAWebDriverFunctionalTestCase",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      }
+    },
+    {
+      "commit_id": "af315a373a3f70a3ba8e13a2dd1889d14a2dbc9464dd5ce5ddf8925d57251ddc",
+      "repository": "symfony/dependency-injection",
+      "commit_hash": "c7ca0d76fd87029c9d98e8c35f81d8704df1def6",
+      "license": "MIT License",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 218,
+      "commit_input_tokens": 218,
+      "target_tokens": 12,
+      "reference": "[DI] Add missing legacy group on testLegacy",
+      "historical_prediction": "[test] Tests/ContainerBuilderTest.php",
+      "commit_level_prediction": "[test] Tests/ContainerBuilderTest.php",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.25,
+        "token_recall": 0.2222222222222222,
+        "token_f1": 0.23529411764705882,
+        "rouge_l_f1": 0.0
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.25,
+        "token_recall": 0.2222222222222222,
+        "token_f1": 0.23529411764705882,
+        "rouge_l_f1": 0.0
+      }
+    },
+    {
+      "commit_id": "b554cd5eae0c4a3ef587db842e9d80af79bd6198e6d0ea0fd602f7074e1b82f1",
+      "repository": "siddhi-io/siddhi",
+      "commit_hash": "b9ea1548e21ac9278497720893ef6eea5bd5d8bd",
+      "license": "Apache License 2.0",
+      "file_count": 2,
+      "historical_chunk_count": 2,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 219,
+      "commit_input_tokens": 418,
+      "target_tokens": 6,
+      "reference": "Fixing build.",
+      "historical_prediction": "[modules] Add a bug in SiddhiAppRuntime.java",
+      "commit_level_prediction": "Add bugfixes to SiddhiAppRuntime to SiddhiAppRuntime",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.1,
+        "token_recall": 0.3333333333333333,
+        "token_f1": 0.15384615384615383,
+        "rouge_l_f1": 0.0
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      }
+    },
+    {
+      "commit_id": "b612b76fce190892455903a6d15e45fc966577d3923aa2c93b68b9e07ec90345",
+      "repository": "panva/node-oidc-provider",
+      "commit_hash": "060648a9aee778ca129a2573e5614333c751f44f",
+      "license": "MIT License",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 156,
+      "commit_input_tokens": 156,
+      "target_tokens": 8,
+      "reference": "refactor: lts check",
+      "historical_prediction": "Use Node.js instead of Node.js",
+      "commit_level_prediction": "Use Node.js instead of Node.js",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      }
+    },
+    {
+      "commit_id": "bd4de14d40d196adfe9971116a9c183336c477c1529cde59e98a51d2c09c7305",
+      "repository": "nervosnetwork/ckb",
+      "commit_hash": "820d335f1262471f3ce623b2e6be0f6dbbce6476",
+      "license": "MIT License",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 158,
+      "commit_input_tokens": 158,
+      "target_tokens": 15,
+      "reference": "chore(deps): enable hyper/tcp to publish crate",
+      "historical_prediction": "Update tx-pool/Cargo.toml",
+      "commit_level_prediction": "Update tx-pool/Cargo.toml",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.125,
+        "token_recall": 0.08333333333333333,
+        "token_f1": 0.1,
+        "rouge_l_f1": 0.0
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.125,
+        "token_recall": 0.08333333333333333,
+        "token_f1": 0.1,
+        "rouge_l_f1": 0.0
+      }
+    },
+    {
+      "commit_id": "d65d423fabd1e539e7fefb8e39ea3d2dda7893151ba0696a10360f30c92bd9b0",
+      "repository": "googlecontainertools/skaffold",
+      "commit_hash": "470025709685f63fcacb301948fb73ade9c7c8fd",
+      "license": "Apache License 2.0",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 487,
+      "commit_input_tokens": 487,
+      "target_tokens": 12,
+      "reference": "Document multi-stage dockerfile limitations of filesync",
+      "historical_prediction": "[docs] Add files to the pipeline's filesync.md",
+      "commit_level_prediction": "[docs] Add files to the pipeline's filesync.md",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.07692307692307693,
+        "token_recall": 0.125,
+        "token_f1": 0.09523809523809525,
+        "rouge_l_f1": 0.125
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.07692307692307693,
+        "token_recall": 0.125,
+        "token_f1": 0.09523809523809525,
+        "rouge_l_f1": 0.125
+      }
+    },
+    {
+      "commit_id": "d6937e5ef0a018853232bcc4e8715c9b0520973fa44ef3113cad5d5f3fe0cf9d",
+      "repository": "lerna/lerna",
+      "commit_hash": "7e69e9e308ec36d1c7b9682673e785aaa4ce056a",
+      "license": "MIT License",
+      "file_count": 2,
+      "historical_chunk_count": 2,
+      "selected_historical_chunk_index": 1,
+      "historical_input_tokens": 98,
+      "commit_input_tokens": 387,
+      "target_tokens": 11,
+      "reference": "fix(utils): orphaned child process on Windows",
+      "historical_prediction": "[utils] Add windowsHide option to `npmRunScriptStreaming` and `npmRunScriptStreaming` to `npmRunScriptStreaming` and `npmRunScriptStreaming` to `npmRunScriptStreaming`",
+      "commit_level_prediction": "[utils] Use `npm-run-script.test` instead of `npm-run-script.test.js`",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.038461538461538464,
+        "token_recall": 0.1,
+        "token_f1": 0.05555555555555555,
+        "rouge_l_f1": 0.09523809523809523
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.038461538461538464,
+        "token_recall": 0.1,
+        "token_f1": 0.05555555555555555,
+        "rouge_l_f1": 0.1
+      }
+    },
+    {
+      "commit_id": "dfdf84bda54f3ac2327581d89ac03648b2e699c8c933f45b3c3f741c9cc68ee3",
+      "repository": "lerna/lerna",
+      "commit_hash": "85afdbae4da359bb758a51f0fcf9d1d07072cd90",
+      "license": "MIT License",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 113,
+      "commit_input_tokens": 113,
+      "target_tokens": 16,
+      "reference": "docs: add pull request section to CONTRIBUTING.md",
+      "historical_prediction": "Add a bunch of pull requests to the project",
+      "commit_level_prediction": "Add a bunch of pull requests to the project",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.3333333333333333,
+        "token_recall": 0.3,
+        "token_f1": 0.3157894736842105,
+        "rouge_l_f1": 0.35294117647058826
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.3333333333333333,
+        "token_recall": 0.3,
+        "token_f1": 0.3157894736842105,
+        "rouge_l_f1": 0.35294117647058826
+      }
+    },
+    {
+      "commit_id": "f31f54bf980a2e19e0d435ebc9b2dfa222c1d1d28444fae5132853e38e3fa8fa",
+      "repository": "intel/intel-extension-for-pytorch",
+      "commit_hash": "6a556c08e3f7be5b72dff57bc297c8c995031e1d",
+      "license": "Apache License 2.0",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 421,
+      "commit_input_tokens": 421,
+      "target_tokens": 12,
+      "reference": "update jemalloc & tcmalloc installation guide",
+      "historical_prediction": "Update performance_tuning_guide.md and update performance_tuning_guide.md and update performance_tuning_guide.md",
+      "commit_level_prediction": "Update performance_tuning_guide.md and update performance_tuning_guide.md and update performance_tuning_guide.md",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.07142857142857142,
+        "token_recall": 0.16666666666666666,
+        "token_f1": 0.1,
+        "rouge_l_f1": 0.12500000000000003
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.07142857142857142,
+        "token_recall": 0.16666666666666666,
+        "token_f1": 0.1,
+        "rouge_l_f1": 0.12500000000000003
+      }
+    },
+    {
+      "commit_id": "f67279bc3b4cfd03299aaf4295c0df3fb485051c5157999eb623b2318320f23e",
+      "repository": "benjamn/recast",
+      "commit_hash": "a7671145adc20049c619a7de1a10c63d2b0f1f92",
+      "license": "MIT License",
+      "file_count": 2,
+      "historical_chunk_count": 2,
+      "selected_historical_chunk_index": 1,
+      "historical_input_tokens": 311,
+      "commit_input_tokens": 431,
+      "target_tokens": 9,
+      "reference": "Fix FlowTypeAlias FunctionTypeAnnotation",
+      "historical_prediction": "[test] Make sure type alias is a string",
+      "commit_level_prediction": "[lib] Use genericPrintNoParens instead of genericPrintNoParens",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      }
+    },
+    {
+      "commit_id": "0da96ae0367412ce526494eb18076304acfa5ee6da1fa6751d2caecc53201900",
+      "repository": "vscodevim/vim",
+      "commit_hash": "9a0b5c29256aea4aed9dad0f59a8183168ca5818",
+      "license": "MIT License",
+      "file_count": 2,
+      "historical_chunk_count": 2,
+      "selected_historical_chunk_index": 1,
+      "historical_input_tokens": 99,
+      "commit_input_tokens": 219,
+      "target_tokens": 7,
+      "reference": "fix: ts semantic error",
+      "historical_prediction": "Update position.ts",
+      "commit_level_prediction": "[gulp] Add new line breaks to position.ts",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.25,
+        "token_recall": 0.2,
+        "token_f1": 0.22222222222222224,
+        "rouge_l_f1": 0.28571428571428575
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.09090909090909091,
+        "token_recall": 0.2,
+        "token_f1": 0.12500000000000003,
+        "rouge_l_f1": 0.16666666666666666
+      }
+    },
+    {
+      "commit_id": "25e6bce1ef503d87e49b50d4e48002d482a44820c98a25a53445a1e923349f05",
+      "repository": "vscodevim/vim",
+      "commit_hash": "1f0a98134c8891f45aec8d28dfda4625b6efcee5",
+      "license": "MIT License",
+      "file_count": 2,
+      "historical_chunk_count": 2,
+      "selected_historical_chunk_index": 1,
+      "historical_input_tokens": 86,
+      "commit_input_tokens": 473,
+      "target_tokens": 20,
+      "reference": "Substituted lines should count as jumps (works if not using neovim)",
+      "historical_prediction": "Update JumpTracker.ts",
+      "commit_level_prediction": "[src] Add a jump to the command line",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      }
+    },
+    {
+      "commit_id": "277a4a0e91ec55ea1cfa87c8874e2bc2b8faf9c3771b63c816c3276258770553",
+      "repository": "cloudfoundry/staticfile-buildpack",
+      "commit_hash": "7cc2dfa0cf5d4e69d57f490f2826f66a568cc3e5",
+      "license": "Apache License 2.0",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 311,
+      "commit_input_tokens": 311,
+      "target_tokens": 15,
+      "reference": "Remove nginx for cflinuxfs2\n- Fixes",
+      "historical_prediction": "[nginx] Add cflinuxfs2 to buildpacks.cloudfoundry.org to buildpacks.cloudfoundry.org to buildpacks.cloudfoundry.org",
+      "commit_level_prediction": "[nginx] Add cflinuxfs2 to buildpacks.cloudfoundry.org to buildpacks.cloudfoundry.org to buildpacks.cloudfoundry.org",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.08695652173913043,
+        "token_recall": 0.3333333333333333,
+        "token_f1": 0.13793103448275862,
+        "rouge_l_f1": 0.2
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.08695652173913043,
+        "token_recall": 0.3333333333333333,
+        "token_f1": 0.13793103448275862,
+        "rouge_l_f1": 0.2
+      }
+    },
+    {
+      "commit_id": "3cbdccb2992f82b7f405a7a42d21abc4b5eceed31a87fd9f83ed2813fe0b3ba9",
+      "repository": "vscodevim/vim",
+      "commit_hash": "745887a52d65d6a94ff851a6a98f3127357a0d87",
+      "license": "MIT License",
+      "file_count": 2,
+      "historical_chunk_count": 2,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 284,
+      "commit_input_tokens": 397,
+      "target_tokens": 35,
+      "reference": "Always use configuration.getConfiguration() rather than vscode.workspace.getConfiguration()\nIt's a wrapper which prevents some annoying warnings in the debug console.",
+      "historical_prediction": "Update actions.ts",
+      "commit_level_prediction": "Update actions.ts",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.25,
+        "token_recall": 0.03225806451612903,
+        "token_f1": 0.05714285714285715,
+        "rouge_l_f1": 0.0
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.25,
+        "token_recall": 0.03225806451612903,
+        "token_f1": 0.05714285714285715,
+        "rouge_l_f1": 0.0
+      }
+    },
+    {
+      "commit_id": "3e3e1376993e925b901e4ea1a05643c6432dc7a40f6628ef6aa5066c5c2e3908",
+      "repository": "vscodevim/vim",
+      "commit_hash": "bda60eea37eb1f53e4540f5d8073cda30659a113",
+      "license": "MIT License",
+      "file_count": 2,
+      "historical_chunk_count": 2,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 142,
+      "commit_input_tokens": 296,
+      "target_tokens": 14,
+      "reference": "Escape `/` in visual `*`\nFixes",
+      "historical_prediction": "[src] Use search.ts instead of search.ts",
+      "commit_level_prediction": "[src] SearchState and move to search state",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      }
+    },
+    {
+      "commit_id": "46be3a9aef59488f1d2f2d14b6f9ef5fa0d1fe9dd6f020fabbaa59130976fb2c",
+      "repository": "vscodevim/vim",
+      "commit_hash": "386ebb9d282147c7d145c2cdbf7c86d76ee1cd14",
+      "license": "MIT License",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 158,
+      "commit_input_tokens": 158,
+      "target_tokens": 16,
+      "reference": "Mark :sh[ell] as implemented in ROADMAP.md",
+      "historical_prediction": "[ROADMAP].md",
+      "commit_level_prediction": "[ROADMAP].md",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 1.0,
+        "token_recall": 0.4166666666666667,
+        "token_f1": 0.5882352941176471,
+        "rouge_l_f1": 0.4
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 1.0,
+        "token_recall": 0.4166666666666667,
+        "token_f1": 0.5882352941176471,
+        "rouge_l_f1": 0.4
+      }
+    },
+    {
+      "commit_id": "4e4f3830cc3ced461368a256f45063be040197a91603da557289edd9cd08f8f9",
+      "repository": "vscodevim/vim",
+      "commit_hash": "224056289fecc46a3698f300474c3ac925a6d13a",
+      "license": "MIT License",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 238,
+      "commit_input_tokens": 238,
+      "target_tokens": 12,
+      "reference": "Only show file mark in gutter of correct file",
+      "historical_prediction": "Update modeHandler.ts and modeHandler.ts",
+      "commit_level_prediction": "Update modeHandler.ts and modeHandler.ts",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      }
+    },
+    {
+      "commit_id": "51950ac066fbb8443dd74a1cf495e3c888d2b8a8394e4654389a42055ac0626a",
+      "repository": "vscodevim/vim",
+      "commit_hash": "fb0e1e8f99cdb7a4c78db39cb6d43a7195c4f5de",
+      "license": "MIT License",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 290,
+      "commit_input_tokens": 290,
+      "target_tokens": 74,
+      "reference": "await openEditorAtIndex1 command\nPreviously there was a bug in VSCode which prevented me from doing:\n```\nawait\nvscode.commands.executeCommand('workbench.action.openEditorAtIndex1')\n```\nThe most recent release of VSCode (1.21.0) fixes the bug. See",
+      "historical_prediction": "[src] Add a new tab to workbench",
+      "commit_level_prediction": "[src] Add a new tab to workbench",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.2222222222222222,
+        "token_recall": 0.03636363636363636,
+        "token_f1": 0.0625,
+        "rouge_l_f1": 0.09523809523809522
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.2222222222222222,
+        "token_recall": 0.03636363636363636,
+        "token_f1": 0.0625,
+        "rouge_l_f1": 0.09523809523809522
+      }
+    },
+    {
+      "commit_id": "530f1963edf682cffeebee542bd05d264a306ef2e0f1643fe3dd74f857fe0d8e",
+      "repository": "vscodevim/vim",
+      "commit_hash": "cc3ee3c873b51c7d4b9925ebf9f48616da1bc49f",
+      "license": "MIT License",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 90,
+      "commit_input_tokens": 90,
+      "target_tokens": 11,
+      "reference": "Fix prettier GitHub Action... maybe?",
+      "historical_prediction": "Update github.head_ref and github.head_ref",
+      "commit_level_prediction": "Update github.head_ref and github.head_ref",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.375,
+        "token_recall": 0.3333333333333333,
+        "token_f1": 0.35294117647058826,
+        "rouge_l_f1": 0.1818181818181818
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.375,
+        "token_recall": 0.3333333333333333,
+        "token_f1": 0.35294117647058826,
+        "rouge_l_f1": 0.1818181818181818
+      }
+    },
+    {
+      "commit_id": "6301c9b3b6511eb7bf95969077fe15f2298267874e0ed79d29cda61964c8e095",
+      "repository": "accenture/reactive-interaction-gateway",
+      "commit_hash": "e430f171277bd3af4be2e0194369da79f5f8df9f",
+      "license": "Apache License 2.0",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 316,
+      "commit_input_tokens": 316,
+      "target_tokens": 9,
+      "reference": "Fix links to dev and ops guide",
+      "historical_prediction": "[CONTRIBUTING.md] Update `CHANGELOG.md` and `CHANGELOG.md` and `CHANGELOG.md` and `CHANGELOG.md` and `CHANGELOG.md` and `CHANGELOG.md` and `CHANGELOG.md` and `CHANGELOG.md` and `CHANGELOG.md` and `CHANGELOG.md` and `CHANGELOG.md` and `CHANGELOG.md` and `CHANGELOG.",
+      "commit_level_prediction": "[CONTRIBUTING.md] Update `CHANGELOG.md` and `CHANGELOG.md` and `CHANGELOG.md` and `CHANGELOG.md` and `CHANGELOG.md` and `CHANGELOG.md` and `CHANGELOG.md` and `CHANGELOG.md` and `CHANGELOG.md` and `CHANGELOG.md` and `CHANGELOG.md` and `CHANGELOG.md` and `CHANGELOG.",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.012345679012345678,
+        "token_recall": 0.14285714285714285,
+        "token_f1": 0.022727272727272728,
+        "rouge_l_f1": 0.0425531914893617
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.012345679012345678,
+        "token_recall": 0.14285714285714285,
+        "token_f1": 0.022727272727272728,
+        "rouge_l_f1": 0.0425531914893617
+      }
+    },
+    {
+      "commit_id": "65427bead49fd14a0559fb113d21c885f170c2b4145de5c6aedbafc53813a7be",
+      "repository": "solo-io/gloo",
+      "commit_hash": "15f69107f85817c4b4341b600558dd2769e87cd8",
+      "license": "Apache License 2.0",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 145,
+      "commit_input_tokens": 145,
+      "target_tokens": 10,
+      "reference": "removed sqoop code from cluster role",
+      "historical_prediction": "Update gloo.solo.io",
+      "commit_level_prediction": "Update gloo.solo.io",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      }
+    },
+    {
+      "commit_id": "6b2e83b90ca39fa9eaa6095c0db76a1210b57da763e8758f91c622d16669eefb",
+      "repository": "solo-io/gloo",
+      "commit_hash": "72376d6f5a8d8d8593a20d8dd61537a1fb6e72b4",
+      "license": "Apache License 2.0",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 385,
+      "commit_input_tokens": 385,
+      "target_tokens": 90,
+      "reference": "Correct use of us-east-2 and us-west-2\n* Correct use of us-east-2 and us-west-2\nThe documentation mixed us-east-2 and us-west-2 and Oregon and Ohio.  This will correct that mix.  Please review to ensure that the change to the US-west-2 ELB is not impacting the intent of the documentation.",
+      "historical_prediction": "Update Gloo app mesh.md",
+      "commit_level_prediction": "Update Gloo app mesh.md",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.16666666666666666,
+        "token_recall": 0.01282051282051282,
+        "token_f1": 0.023809523809523808,
+        "rouge_l_f1": 0.0
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.16666666666666666,
+        "token_recall": 0.01282051282051282,
+        "token_f1": 0.023809523809523808,
+        "rouge_l_f1": 0.0
+      }
+    },
+    {
+      "commit_id": "819e78dbff1eaccab100ed00a031de220ba6c6e8e603108ce535039fec4f3a57",
+      "repository": "vscodevim/vim",
+      "commit_hash": "bde06befad88f77b11ecd4e185dfd77bce443183",
+      "license": "MIT License",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 174,
+      "commit_input_tokens": 174,
+      "target_tokens": 13,
+      "reference": "fix(history-tracker): handle when editor is null",
+      "historical_prediction": "Add new history step to history tracker",
+      "commit_level_prediction": "Add new history step to history tracker",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.2857142857142857,
+        "token_recall": 0.16666666666666666,
+        "token_f1": 0.2105263157894737,
+        "rouge_l_f1": 0.26666666666666666
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.2857142857142857,
+        "token_recall": 0.16666666666666666,
+        "token_f1": 0.2105263157894737,
+        "rouge_l_f1": 0.26666666666666666
+      }
+    },
+    {
+      "commit_id": "8a5169845a283bf631980b82cdc336f6b1a81f80b78d0cccca444a7a872b0bf5",
+      "repository": "codelibs/fess",
+      "commit_hash": "d699a7f3aeb39ad98fdc368fbac5bed6bc6ef6a9",
+      "license": "Apache License 2.0",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 120,
+      "commit_input_tokens": 120,
+      "target_tokens": 20,
+      "reference": "[maven-release-plugin] prepare release fess-13.2.0",
+      "historical_prediction": "Update version 1.2.0\nAlso update version 1.2.0\nAlso update version 1.2.0\nAlso update version 1.2.0\nAlso update version 1.2.0\nAlso update version 1.2.0\nAlso update version 1.2.0\nAlso update version 1.2.0\nAlso update version 1.2.0\nAlso update version 1.2.0\n",
+      "commit_level_prediction": "Update version 1.2.0\nAlso update version 1.2.0\nAlso update version 1.2.0\nAlso update version 1.2.0\nAlso update version 1.2.0\nAlso update version 1.2.0\nAlso update version 1.2.0\nAlso update version 1.2.0\nAlso update version 1.2.0\nAlso update version 1.2.0\n",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.05063291139240506,
+        "token_recall": 0.25,
+        "token_f1": 0.08421052631578947,
+        "rouge_l_f1": 0.0588235294117647
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.05063291139240506,
+        "token_recall": 0.25,
+        "token_f1": 0.08421052631578947,
+        "rouge_l_f1": 0.0588235294117647
+      }
+    },
+    {
+      "commit_id": "a2449a555703df67901a63eac7d920583517cf3c5484484c52aeaf03d71c8bff",
+      "repository": "vscodevim/vim",
+      "commit_hash": "cdf3bb87dfd099e4dc2d11d3cb029cd084e1bbd9",
+      "license": "MIT License",
+      "file_count": 2,
+      "historical_chunk_count": 2,
+      "selected_historical_chunk_index": 1,
+      "historical_input_tokens": 162,
+      "commit_input_tokens": 280,
+      "target_tokens": 16,
+      "reference": "Fix `gv` for selections ending on line break\nFixes",
+      "historical_prediction": "Update modeVisual.test.ts",
+      "commit_level_prediction": "[src] Make sure the cursor is in the middle of the cursor",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      }
+    },
+    {
+      "commit_id": "a78bf0a2a6f59397c28dc5ba0bd07d45fced68e600dcefddc9cbe6c353a6cb3a",
+      "repository": "accenture/reactive-interaction-gateway",
+      "commit_hash": "96916e08f671faede9f4ffd9255ec3fcf25f88ba",
+      "license": "Apache License 2.0",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 142,
+      "commit_input_tokens": 142,
+      "target_tokens": 10,
+      "reference": "Warn on parse errors for inbound Kafka messages",
+      "historical_prediction": "Refactor RigInboundGateway.ApiProxy.Handler.Kafka and RigInboundGateway.ApiProxy.Handler.Kafka",
+      "commit_level_prediction": "Refactor RigInboundGateway.ApiProxy.Handler.Kafka and RigInboundGateway.ApiProxy.Handler.Kafka",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0625,
+        "token_recall": 0.125,
+        "token_f1": 0.08333333333333333,
+        "rouge_l_f1": 0.11111111111111112
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0625,
+        "token_recall": 0.125,
+        "token_f1": 0.08333333333333333,
+        "rouge_l_f1": 0.11111111111111112
+      }
+    },
+    {
+      "commit_id": "ad4a01471e64e07c9e2a26d93289667d66eac61c26a152dcec7df8567d908261",
+      "repository": "accenture/reactive-interaction-gateway",
+      "commit_hash": "8015d1ae2ec640f6bc9674786c176d07d210f1b0",
+      "license": "Apache License 2.0",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 464,
+      "commit_input_tokens": 464,
+      "target_tokens": 10,
+      "reference": "reworked recursive search for api endpoints",
+      "historical_prediction": "[lib] Check for invalid API definition in router.ex\nAlso check for invalid API definition in router.ex\nAlso check for invalid API definition in router.ex\nAlso check for invalid API definition in router.ex\nAlso check for invalid API definition in router.ex\nAlso check for invalid API definition in router.ex\nAlso check for invalid API definition in router.ex\nAlso check for invalid API definition in router.ex\nAl",
+      "commit_level_prediction": "[lib] Check for invalid API definition in router.ex\nAlso check for invalid API definition in router.ex\nAlso check for invalid API definition in router.ex\nAlso check for invalid API definition in router.ex\nAlso check for invalid API definition in router.ex\nAlso check for invalid API definition in router.ex\nAlso check for invalid API definition in router.ex\nAlso check for invalid API definition in router.ex\nAl",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.024096385542168676,
+        "token_recall": 0.3333333333333333,
+        "token_f1": 0.0449438202247191,
+        "rouge_l_f1": 0.05063291139240506
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.024096385542168676,
+        "token_recall": 0.3333333333333333,
+        "token_f1": 0.0449438202247191,
+        "rouge_l_f1": 0.05063291139240506
+      }
+    },
+    {
+      "commit_id": "b65da7e7e3059bc2524550655f5d4ff084bce687d4b15be406d6b7f736d3c01e",
+      "repository": "codelibs/fess",
+      "commit_hash": "26433e174e8e3c1cb140948c7855f5303c0b9be6",
+      "license": "Apache License 2.0",
+      "file_count": 2,
+      "historical_chunk_count": 2,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 327,
+      "commit_input_tokens": 447,
+      "target_tokens": 6,
+      "reference": "fix node check path",
+      "historical_prediction": "Update FesenHttpUrl and FesenHttpUrl and FesenHttpUrl.php and FesenHttpUrl.php and FesenHttpUrl.php and FesenHttpUrl.php and FesenHttpUrl.php and FesenHttpUrl.php and FesenHttpUrl.php and FesenHttpUrl.php and FesenHttpUrl.php and FesenHttpUrl.php and FesenHttpUrl",
+      "commit_level_prediction": "Update FesenHttpUrl in FessHelper.java",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      }
+    },
+    {
+      "commit_id": "bbe158bb5fbfdc40d35c868af1e839c5a82de678e9af99e6e5c3c883a6d6f26f",
+      "repository": "codelibs/fess",
+      "commit_hash": "5a6db9abfd6e001b1e8cd4294813938f01542ac4",
+      "license": "Apache License 2.0",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 259,
+      "commit_input_tokens": 259,
+      "target_tokens": 13,
+      "reference": "analysis-extension 7.6.2-SNAPSHOT",
+      "historical_prediction": "Update plugin.xml",
+      "commit_level_prediction": "Update plugin.xml",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.25,
+        "token_recall": 0.1,
+        "token_f1": 0.14285714285714288,
+        "rouge_l_f1": 0.0
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.25,
+        "token_recall": 0.1,
+        "token_f1": 0.14285714285714288,
+        "rouge_l_f1": 0.0
+      }
+    },
+    {
+      "commit_id": "c4f26151db0d677800c81452f156bea92a0292881d61996b7449cbcd31d7b62a",
+      "repository": "accenture/reactive-interaction-gateway",
+      "commit_hash": "be77d8a20694205dd3e696e791b147d80d06ce96",
+      "license": "Apache License 2.0",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 147,
+      "commit_input_tokens": 147,
+      "target_tokens": 16,
+      "reference": "Disable origin-check to restore the behavior of 1.1.0",
+      "historical_prediction": "[apps] Add support for Rig inbound gateway",
+      "commit_level_prediction": "[apps] Add support for Rig inbound gateway",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      }
+    },
+    {
+      "commit_id": "c5f3d77a25c9bb8bffb5cdd6684c6be4efe7881fc8afeb20f03d87e291350b73",
+      "repository": "smallrye/smallrye-fault-tolerance",
+      "commit_hash": "e225c4a2de003b27df82c52803d2bb63415f3cba",
+      "license": "Apache License 2.0",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 190,
+      "commit_input_tokens": 190,
+      "target_tokens": 12,
+      "reference": "remove TCK exclusions for tests that no longer exist",
+      "historical_prediction": "Update tck-suite.xml and update tck-suite.xml and update tck-suite.xml",
+      "commit_level_prediction": "Update tck-suite.xml and update tck-suite.xml and update tck-suite.xml",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.05,
+        "token_recall": 0.1111111111111111,
+        "token_f1": 0.06896551724137932,
+        "rouge_l_f1": 0.08695652173913043
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.05,
+        "token_recall": 0.1111111111111111,
+        "token_f1": 0.06896551724137932,
+        "rouge_l_f1": 0.08695652173913043
+      }
+    },
+    {
+      "commit_id": "e8cdc008aa1cbb3b94d9ee942011761ae05c7dc42c8a0188d1e5a08013a9603e",
+      "repository": "codelibs/fess",
+      "commit_hash": "44ab912c54ed5d0fa7c74f95d8ec4bc6c794f372",
+      "license": "Apache License 2.0",
+      "file_count": 2,
+      "historical_chunk_count": 2,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 278,
+      "commit_input_tokens": 359,
+      "target_tokens": 7,
+      "reference": "fix fix thumbnail display handling",
+      "historical_prediction": "[webapp] Add thumbnail to searchResults.jsp",
+      "commit_level_prediction": "[webapp] Add thumbnail to web app",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.1111111111111111,
+        "token_recall": 0.2,
+        "token_f1": 0.14285714285714285,
+        "rouge_l_f1": 0.1818181818181818
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.125,
+        "token_recall": 0.2,
+        "token_f1": 0.15384615384615385,
+        "rouge_l_f1": 0.1818181818181818
+      }
+    },
+    {
+      "commit_id": "e9a0bfbb236bff6c5b7595a8fffc5e22af5b65e44a26ba741813ad09871903ae",
+      "repository": "openfarmcc/openfarm",
+      "commit_hash": "f92bf1883543aa151649a173e501b66574c02396",
+      "license": "MIT License",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 208,
+      "commit_input_tokens": 208,
+      "target_tokens": 8,
+      "reference": "Passing crop id via url",
+      "historical_prediction": "Add all guides for this crop",
+      "commit_level_prediction": "Add all guides for this crop",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.16666666666666666,
+        "token_recall": 0.2,
+        "token_f1": 0.1818181818181818,
+        "rouge_l_f1": 0.1818181818181818
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.16666666666666666,
+        "token_recall": 0.2,
+        "token_f1": 0.1818181818181818,
+        "rouge_l_f1": 0.1818181818181818
+      }
+    },
+    {
+      "commit_id": "fe4fdf609f3b9381d4571a0f9e2fc64a56274903f3e486ced370d06af69b4d28",
+      "repository": "vscodevim/vim",
+      "commit_hash": "4e4b755894f739b180968188026a687dad1c068f",
+      "license": "MIT License",
+      "file_count": 1,
+      "historical_chunk_count": 1,
+      "selected_historical_chunk_index": 0,
+      "historical_input_tokens": 84,
+      "commit_input_tokens": 84,
+      "target_tokens": 15,
+      "reference": "Bounds check Position passed to `getCharAt`\nFixes",
+      "historical_prediction": "Update textEditor.ts",
+      "commit_level_prediction": "Update textEditor.ts",
+      "historical_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      },
+      "commit_level_scores": {
+        "exact_match": 0.0,
+        "token_precision": 0.0,
+        "token_recall": 0.0,
+        "token_f1": 0.0,
+        "rouge_l_f1": 0.0
+      }
+    }
+  ]
+}

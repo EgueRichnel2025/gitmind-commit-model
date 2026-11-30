@@ -346,3 +346,17 @@ Ce fichier consigne les opérations réalisées sur le dépôt local. Chaque ent
 - Rapport : `docs/RESULTATS_EVALUATION_APPARIEE.md`. JSON détaillé sur Drive : `GitMind/evaluation/supervision_strategies_pilot500_146.json` (SHA du manifeste utilisé : `ee5e419f001c724a827c5a5ccd5effa3238f2f6c15b06a5cca7f408b1e1ac219`).
 - Suite : analyse qualitative appariée des 146 paires, stratifiée par nombre de fichiers et de fenêtres ; le résumé reçu ne contient pas les prédictions individuelles, donc aucune analyse qualitative par exemple n'est prétendue.
 - Les gates de gouvernance restent ouvertes : aucun nouvel entraînement n'est autorisé à ce stade.
+
+
+### Analyse des prédictions appariées depuis Téléchargements — 2026-11-30
+- Fichier retrouvé sur le PC : ~/Téléchargements/supervision_strategies_pilot500_146.json (172 463 octets, 4 324 lignes). SHA-256 : 756683707989ee2d1f3c5bb3787920234ea2f066592bd8f7a05a06874b3b39e3.
+- Contrôles : 146 enregistrements, 146 commit IDs uniques, split validation, test_split_read=false, training_performed=false.
+- Répartition : 110 commits à 1 fichier, 30 à 2, 5 à 3, 1 à 4.
+- Les 110 prédictions des commits à un fichier sont identiques entre les deux modes ; les longueurs de l'entrée historique et de l'entrée commit complète sont également égales dans les 110 cas. Le contraste effectif multi-fichiers concerne 36 exemples, dont 33 sorties différentes.
+- Sur les 36 multi-fichiers : Token F1 gagne/égalité/perd sur 10/16/10 exemples, delta moyen +0,00143, IC bootstrap 95 % [−0,04001 ; +0,04613] ; ROUGE-L 9/19/8, delta moyen +0,01189, IC [−0,03330 ; +0,06501]. Les deux IC incluent zéro.
+- Détail par nombre de fichiers : groupe 2 fichiers n=30, delta F1 −0,00634 et delta ROUGE-L +0,00919 ; 3 fichiers n=5, résultats instables ; 4 fichiers n=1, non généralisable.
+- Cas favorable illustratif : référence "Creating new version 0.20.2", la sortie commit complet "Update version to 0.20.2" améliore fortement le recouvrement lexical. Cas défavorable : référence "chore(ses): v0.10.3", la sortie historique "Update version to 0.10.3" est plus fidèle que la sortie commit complet "Update latest version in SES.md".
+- Le résultat confirme que le contexte complet n'améliore pas systématiquement les messages. Les sorties peuvent rester génériques, erronées ou répétitives ; une revue humaine reste nécessaire.
+- Précaution de reproductibilité : le JSON indique que le manifeste utilisé avait le SHA-256 ee5e419f001c724a827c5a5ccd5effa3238f2f6c15b06a5cca7f408b1e1ac219. La copie locale de artifacts/evaluation/supervision_comparison_sample.json a le SHA-256 2e77c58620c1f54351f26b91cbb44202c3fe388ad90800f36b9a5b4ae0e0845a ; elle n'est donc pas la copie correspondante. Le rapport d'analyse s'appuie directement sur les prédictions du JSON téléchargé et signale ce point.
+- Rapport : docs/ANALYSE_QUALITATIVE_APPARIEE_146.md. Le fichier original dans Téléchargements est préservé.
+- Décision : conserver la fenêtre historique comme référence, ne pas entraîner, organiser une revue humaine des 36 cas multi-fichiers et récupérer le manifeste exact avant toute reproduction.

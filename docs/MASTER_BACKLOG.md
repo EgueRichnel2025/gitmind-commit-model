@@ -171,6 +171,8 @@ automatically mean the dataset or model is approved for training.
 - [x] Build a deterministic inference/evaluation pipeline (protocol and implementation in `docs/PROTOCOLE_EVALUATION.md`).
 - [x] Compute BLEU, ROUGE-L and appropriate semantic metrics (implemented; semantic metrics remain a future extension).
 - [ ] Add commit-message quality review with human evaluation.
+- [x] Produce exploratory paired analysis of the 146 saved predictions, separating the 36 multi-file contrasts; see `docs/ANALYSE_QUALITATIVE_APPARIEE_146.md` (automated metrics and illustrative cases, not a completed human review).
+- [ ] Complete blinded human review of the 36 multi-file paired generations for relevance, specificity, factuality and repetition.
 - [ ] Measure relevance, factuality, specificity and hallucination.
 - [ ] Compare generated messages with conventional baselines.
 - [ ] Evaluate by programming language and repository family.
