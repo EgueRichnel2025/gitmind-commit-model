@@ -367,3 +367,13 @@ Ce fichier consigne les opérations réalisées sur le dépôt local. Chaque ent
 - Créé localement `artifacts/evaluation/paired_human_review_36_key.csv` pour associer A/B aux conditions ; la clé reste locale et n'est pas ajoutée au dépôt afin de préserver l'aveugle.
 - Blocage méthodologique identifié : le JSON de prédictions ne contient pas les diffs texte. Les shards F4 validation sont présents (58 Parquet), et le manifeste local contient les 146 IDs et les mêmes longueurs d'entrées, mais son SHA diffère de celui annoncé par Colab. L'environnement local n'a pas PyArrow/Transformers ; tentative `uv` hors-ligne impossible faute de paquets en cache. Aucune dépendance système installée, aucun fichier source modifié.
 - Décision : ne pas prétendre faire une évaluation de fidélité/factualité sans diff réel. Prochaine action : restaurer les dépendances d'expérimentation dans un environnement isolé avec accès au registre, reconstruire les 36 diffs depuis les shards validation seulement, vérifier les IDs/longueurs et joindre les diffs au formulaire avant notation.
+
+### Reconstruction des diffs et pré-évaluation qualitative des 36 cas — 2026-11-30
+- Dépendances installées dans un environnement temporaire `/tmp/gitmind-review-env` (PyArrow 26.0.1, Transformers 4.57.6, Tokenizers 0.22.2, SentencePiece 0.2.3). Aucune dépendance système ou projet modifiée.
+- Tokenizer chargé à la révision exacte `b1ee9570c289f21b5922b9c768a1ce12957bf968`.
+- Lecture limitée aux six shards validation échantillonnés : `part-00000`, `part-00011`, `part-00023`, `part-00034`, `part-00046`, `part-00057`.
+- Reconstruction de 146/146 commits. Les commit-level input_ids reconstruits correspondent exactement au manifeste local ; les fenêtres historiques sélectionnées correspondent aussi au manifeste local. IDs, références, compteurs et longueurs concordent avec le JSON Colab. Le SHA-256 du manifeste local diffère toujours du SHA annoncé par Colab : identité binaire exacte non prouvée.
+- Créé dans Téléchargements un pack local de 36 diffs complets (`REVUE_GITMIND_36_DIFFS_LOCAUX.md`) et un pack aveugle A/B (`REVUE_GITMIND_36_DIFFS_AVEUGLE.md`). Les diffs bruts ne sont pas publiés dans le dépôt.
+- Pré-notation assistée (non indépendante) sur cinq critères 1–5 : moyenne historique 2,78/5 contre commit-level 2,59/5 ; préférence composite par cas : historique 14, égalité 10, commit-level 12. Les deux sorties restent souvent faibles et répétitives.
+- Rapport : `docs/REVUE_ASSISTEE_36_DIFFS.md`; détail par cas : `artifacts/evaluation/paired_assistant_review_36.csv`.
+- Décision provisoire : garder l'historique comme baseline ; ne pas entraîner ; faire remplir le pack aveugle par un évaluateur humain indépendant avant toute décision de supervision.
