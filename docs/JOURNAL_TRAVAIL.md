@@ -263,3 +263,27 @@ Ce fichier consigne les opérations réalisées sur le dépôt local. Chaque ent
 - Les trois sorties candidates restent peu pertinentes (fichiers/termes isolés, messages génériques ou sans rapport apparent). Le résultat est un signal exploratoire, pas une validation de qualité.
 - La cellule a affiché `global_step=-1` : le dossier pilote détecté ne fournit pas de métadonnée Trainer exploitable à l'endroit inspecté. Le chemin `pilot-500-steps` est connu, mais le numéro d'étape n'est pas confirmé par un état Trainer.
 - Décision : ne pas lancer l'évaluation complète avant d'avoir amélioré la représentativité du smoke. La limite `--max-examples` sélectionne désormais un sous-échantillon aléatoire reproductible plutôt que le préfixe des indices triés. Prochain contrôle : n=50, toujours sur validation seulement.
+
+
+## 2026-11-30 — Expérience de supervision au niveau commit
+
+### Constat motivant
+- La revue qualitative du pilote n=50 montrait fréquemment des entrées partielles (plusieurs chunks par commit) associées au message global du commit.
+- Cette stratégie peut inciter le modèle à exploiter le chemin du fichier plutôt que le sens global des changements. C'est une hypothèse à mesurer, pas une cause démontrée.
+
+### Modifications effectives
+- Ajout de pack_commit_record : sérialise tous les fichiers conservés d'un commit dans une seule entrée, avec un budget strict de tokens.
+- Ajout de la stratégie expérimentale commit_level_fit_only dans le constructeur de dataset : un commit tient dans le budget → un seul exemple avec son diff multi-fichier complet ; sinon → rejet explicite commit_exceeds_source_token_budget, sans troncature ni label attribué à un diff partiel.
+- La stratégie historique per_file_token_windows reste la valeur par défaut. Le choix de stratégie est intégré à l'empreinte du dataset pour empêcher de mélanger des shards construits avec des politiques différentes.
+- Ajout de tests pour la conservation de tous les fichiers, le respect du budget, le rejet des commits trop longs et l'intégration au constructeur.
+
+### Validation locale
+- Suite complète : 123 tests réussis.
+- Ruff check et format vérifiés.
+- Aucun entraînement lancé, aucun checkpoint modifié et aucune donnée du split test consultée.
+- Le fichier local non suivi scripts/analyze_pilot_qualitative.py a été conservé sans modification.
+
+### Limite et prochaine expérience
+- Cette implémentation ne prouve pas encore que la stratégie améliore la génération : elle rend possible une comparaison propre.
+- Il faut mesurer, sur un même échantillon source et avec le tokenizer CodeT5 épinglé, la proportion de commits qui tiennent entièrement dans 512 tokens, la couverture de commits et le nombre d'exemples conservés.
+- Si la couverture est trop faible, ne pas remplacer le pipeline global : comparer les modèles sur le sous-ensemble commun et envisager ensuite une représentation hiérarchique pour les commits longs.

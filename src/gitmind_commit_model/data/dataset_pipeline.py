@@ -468,6 +468,7 @@ def build_dataset_split(
     max_source_tokens: int,
     overlap_tokens: int,
     max_target_tokens: int,
+    chunking_strategy: str = "per_file_token_windows",
     checkpoint_every: int = 5_000,
     max_rows: int | None = None,
     progress_every: int = 1_000,
@@ -648,6 +649,7 @@ def build_dataset_split(
             max_source_tokens=max_source_tokens,
             overlap_tokens=overlap_tokens,
             max_target_tokens=max_target_tokens,
+            chunking_strategy=chunking_strategy,
             filtering_counts=rejected,
         )
         if reason is not None:

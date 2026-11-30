@@ -99,6 +99,9 @@ def main() -> None:
     max_source_tokens = int(tokenization["source_max_length"])
     max_target_tokens = int(tokenization["target_max_length"])
     overlap_tokens = int(chunking["overlap_tokens"])
+    chunking_strategy = str(chunking.get("strategy", "per_file_token_windows"))
+    if chunking_strategy not in {"per_file_token_windows", "commit_level_fit_only"}:
+        raise ValueError(f"Unsupported chunking strategy: {chunking_strategy}")
     if tokenizer.model_max_length < max_source_tokens:
         raise ValueError("Configured source budget exceeds the tokenizer model limit.")
 
@@ -127,6 +130,7 @@ def main() -> None:
         "max_source_tokens": max_source_tokens,
         "max_target_tokens": max_target_tokens,
         "overlap_tokens": overlap_tokens,
+        "chunking_strategy": chunking_strategy,
         "preprocessing_policy": FILTERING_POLICY_METADATA,
         "approved_licenses": sorted(approved),
         "license_review_required": license_review_required,
@@ -216,6 +220,7 @@ def main() -> None:
                 max_source_tokens=max_source_tokens,
                 overlap_tokens=overlap_tokens,
                 max_target_tokens=max_target_tokens,
+                chunking_strategy=chunking_strategy,
                 checkpoint_every=args.checkpoint_every,
                 progress_every=args.progress_every,
                 max_rows=args.max_rows_per_split,

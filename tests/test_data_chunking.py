@@ -1,5 +1,6 @@
 from gitmind_commit_model.data.chunking import (
     chunk_commit_record,
+    pack_commit_record,
     split_token_ids,
 )
 from gitmind_commit_model.data.records import (
@@ -177,3 +178,54 @@ def test_multi_file_chunks_keep_section_indexes() -> None:
     assert all(chunk.source_token_count == 100 for chunk in chunks if chunk.file_section_index == 0)
 
     assert all(chunk.source_token_count == 50 for chunk in chunks if chunk.file_section_index == 1)
+
+
+def test_pack_commit_record_preserves_all_files_as_one_input() -> None:
+    record = make_record()
+    record = CommitRecord(
+        repository=record.repository,
+        commit_hash=record.commit_hash,
+        language=record.language,
+        license=record.license,
+        target_message=record.target_message,
+        file_sections=(
+            FileSection("src/user.py", "MODIFY", "change user lookup"),
+            FileSection("tests/test_user.py", "ADD", "test user lookup"),
+        ),
+    )
+    tokenizer = FakeTokenizer()
+
+    packed = pack_commit_record(record, tokenizer, max_source_tokens=64)
+
+    assert packed is not None
+    assert packed.chunk_index == 0
+    assert packed.chunk_count == 1
+    assert packed.file_section_index == -1
+    assert packed.file_path == "[COMMIT]"
+    assert packed.change_type == "COMMIT"
+    assert "src/user.py" in packed.input_text
+    assert "tests/test_user.py" in packed.input_text
+    assert "change user lookup" in packed.input_text
+    assert "test user lookup" in packed.input_text
+    assert packed.target_message == record.target_message
+    assert packed.input_token_count == len(packed.input_ids)
+    assert packed.input_token_count <= 64
+
+
+def test_pack_commit_record_rejects_oversized_commit_without_truncating() -> None:
+    record = make_record()
+    record = CommitRecord(
+        repository=record.repository,
+        commit_hash=record.commit_hash,
+        language=record.language,
+        license=record.license,
+        target_message=record.target_message,
+        file_sections=(
+            FileSection("src/one.py", "MODIFY", " ".join(f"one{i}" for i in range(30))),
+            FileSection("src/two.py", "MODIFY", " ".join(f"two{i}" for i in range(30))),
+        ),
+    )
+
+    packed = pack_commit_record(record, FakeTokenizer(), max_source_tokens=20)
+
+    assert packed is None

@@ -367,3 +367,46 @@ def test_dataset_builder_rejects_credential_even_if_in_filtered_lockfile() -> No
     assert examples == []
     assert reason == "potential_sensitive_content"
     assert filtered["rejected_secret:github_token"] == 1
+
+
+def test_dataset_builder_supports_commit_level_fit_only_supervision() -> None:
+    from gitmind_commit_model.data.dataset_builder import prepare_commit_examples
+
+    row = {
+        "repo": "example/project",
+        "hash": "commit-level-001",
+        "message": "Fix request validation",
+        "language": "Python",
+        "license": "MIT License",
+        "mods": [
+            {
+                "old_path": "src/validator.py",
+                "new_path": "src/validator.py",
+                "change_type": "MODIFIED",
+                "diff": "@@ -1 +1 @@\n-old validation\n+new validation",
+            },
+            {
+                "old_path": "tests/test_validator.py",
+                "new_path": "tests/test_validator.py",
+                "change_type": "MODIFIED",
+                "diff": "@@ -1 +1 @@\n-old test\n+new test",
+            },
+        ],
+    }
+
+    examples, reason = prepare_commit_examples(
+        row,
+        CharacterTokenizer(),
+        source_row_index=12,
+        max_source_tokens=256,
+        chunking_strategy="commit_level_fit_only",
+    )
+
+    assert reason is None
+    assert len(examples) == 1
+    assert examples[0]["file_path"] == "[COMMIT]"
+    assert examples[0]["change_type"] == "COMMIT"
+    assert examples[0]["file_section_index"] == -1
+    assert examples[0]["chunk_index"] == 0
+    assert examples[0]["chunk_count"] == 1
+    assert examples[0]["source_length"] <= 256

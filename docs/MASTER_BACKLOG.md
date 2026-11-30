@@ -164,8 +164,8 @@ automatically mean the dataset or model is approved for training.
 
 ## F9 — Scientific evaluation
 
-- [ ] Build a deterministic inference/evaluation pipeline (protocol specified in `docs/PROTOCOLE_EVALUATION.md`; implementation pending).
-- [ ] Compute BLEU, ROUGE-L and appropriate semantic metrics (metrics and protocol specified; implementation pending).
+- [x] Build a deterministic inference/evaluation pipeline (protocol and implementation in `docs/PROTOCOLE_EVALUATION.md`).
+- [x] Compute BLEU, ROUGE-L and appropriate semantic metrics (implemented; semantic metrics remain a future extension).
 - [ ] Add commit-message quality review with human evaluation.
 - [ ] Measure relevance, factuality, specificity and hallucination.
 - [ ] Compare generated messages with conventional baselines.

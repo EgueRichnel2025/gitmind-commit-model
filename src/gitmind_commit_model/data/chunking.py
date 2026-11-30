@@ -218,3 +218,59 @@ def chunk_commit_record(
             input_ids,
         ) in enumerate(prepared)
     ]
+
+
+def pack_commit_record(
+    record: CommitRecord,
+    tokenizer: TokenizerProtocol,
+    *,
+    max_source_tokens: int = 512,
+) -> PreparedChunk | None:
+    """Serialize every retained file section into one commit-level input.
+
+    Return None when the complete commit cannot fit the encoder budget.
+    Unlike per-file windows, this strategy never assigns a global commit label
+    to a partial diff.
+    """
+    if max_source_tokens < 8:
+        raise ValueError("max_source_tokens is too small.")
+
+    newline = chr(10)
+    sections = []
+    source_token_count = 0
+    for section in record.file_sections:
+        sections.append(
+            f"File: {section.path}"
+            + newline
+            + f"Change type: {section.change_type}"
+            + newline
+            + "Diff:"
+            + newline
+            + section.diff
+        )
+        source_token_count += len(tokenizer.encode(section.diff, add_special_tokens=False))
+
+    if not sections:
+        return None
+
+    input_text = (newline * 2).join(sections)
+    input_ids = tuple(tokenizer.encode(input_text, add_special_tokens=True))
+    if not input_ids or len(input_ids) > max_source_tokens:
+        return None
+
+    return PreparedChunk(
+        repository=record.repository,
+        commit_hash=record.commit_hash,
+        language=record.language,
+        license=record.license,
+        target_message=record.target_message,
+        file_path="[COMMIT]",
+        change_type="COMMIT",
+        file_section_index=-1,
+        source_token_count=source_token_count,
+        chunk_index=0,
+        chunk_count=1,
+        input_text=input_text,
+        input_ids=input_ids,
+        input_token_count=len(input_ids),
+    )

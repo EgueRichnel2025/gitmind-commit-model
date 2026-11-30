@@ -15,7 +15,11 @@ from typing import Any
 import pyarrow as pa
 import pyarrow.parquet as pq
 
-from gitmind_commit_model.data.chunking import TokenizerProtocol, chunk_commit_record
+from gitmind_commit_model.data.chunking import (
+    TokenizerProtocol,
+    chunk_commit_record,
+    pack_commit_record,
+)
 from gitmind_commit_model.data.filtering import (
     FILTERED_FILE_SECTION_PREFIX,
     filter_commit_record,
@@ -87,9 +91,10 @@ def prepare_commit_examples(
     max_source_tokens: int = 512,
     overlap_tokens: int = 32,
     max_target_tokens: int = 128,
+    chunking_strategy: str = "per_file_token_windows",
     filtering_counts: Counter[str] | None = None,
 ) -> tuple[list[dict[str, Any]], str | None]:
-    """Convert a source row into chunk-level model examples."""
+    """Convert a source row into model examples using the selected supervision strategy."""
     if not isinstance(row, dict):
         return [], "invalid_row"
 
@@ -138,12 +143,24 @@ def prepare_commit_examples(
         return [], "target_too_long"
 
     try:
-        chunks = chunk_commit_record(
-            record,
-            tokenizer,
-            max_source_tokens=max_source_tokens,
-            overlap_tokens=overlap_tokens,
-        )
+        if chunking_strategy == "per_file_token_windows":
+            chunks = chunk_commit_record(
+                record,
+                tokenizer,
+                max_source_tokens=max_source_tokens,
+                overlap_tokens=overlap_tokens,
+            )
+        elif chunking_strategy == "commit_level_fit_only":
+            packed = pack_commit_record(
+                record,
+                tokenizer,
+                max_source_tokens=max_source_tokens,
+            )
+            if packed is None:
+                return [], "commit_exceeds_source_token_budget"
+            chunks = [packed]
+        else:
+            raise ValueError(f"Unknown chunking strategy: {chunking_strategy}")
     except (AssertionError, ValueError):
         return [], "chunking_error"
 
