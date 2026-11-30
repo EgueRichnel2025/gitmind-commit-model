@@ -98,6 +98,12 @@ Le contexte complet n'empêche pas la répétition et ne restitue pas l'intentio
 5. La taille du contexte varie fortement selon le nombre de fichiers. L'expérience ne permet pas d'isoler l'effet de l'information multi-fichiers de l'effet de longueur.
 6. Le fichier de résultat référence un manifeste avec le SHA-256 ee5e419f..., alors que la copie locale actuellement présente dans artifacts/evaluation/supervision_comparison_sample.json a le SHA-256 2e77c58620c1f54351f26b91cbb44202c3fe388ad90800f36b9a5b4ae0e0845a. Cette copie locale n'est donc pas le manifeste exact identifié par le résultat. Les prédictions et scores de ce rapport proviennent directement du JSON téléchargé ; la reconstruction exacte des entrées devra attendre la récupération du manifeste correspondant au SHA annoncé.
 
+## Préparation de la revue humaine
+
+Un fichier CSV de revue aveugle a été généré pour les 36 cas multi-fichiers : `artifacts/evaluation/paired_human_review_36_blind.csv`. Les deux sorties sont présentées sous les étiquettes A/B, avec ordre tiré au sort de façon reproductible (seed `20261130`). La table de correspondance des conditions est séparée dans `artifacts/evaluation/paired_human_review_36_key.csv` et ne doit être consultée qu'après la notation.
+
+**Blocage à lever avant notation de fidélité/factualité :** le JSON d'évaluation contient les références et les prédictions, mais pas les diffs en texte brut. Le manifeste local contient les 146 commit IDs, les références et les mêmes longueurs d'entrée que le résultat, mais son SHA-256 diffère du manifeste annoncé dans le résultat Colab. Les sources Parquet F4 sont présentes localement (58 shards validation), mais l'environnement local ne dispose actuellement ni de PyArrow ni de Transformers/Tokenizers. La tentative d'installation isolée hors ligne a échoué faute de paquets en cache ; aucune dépendance système n'a été modifiée. Ne pas noter la fidélité au diff tant que les diffs réels n'ont pas été reconstruits et joints.
+
 ## Décision
 
 - Conserver la fenêtre historique comme référence actuelle.
@@ -107,4 +113,4 @@ Le contexte complet n'empêche pas la répétition et ne restitue pas l'intentio
 
 ## Suite recommandée
 
-Effectuer une revue humaine structurée des **36 commits multi-fichiers**, en aveugle sur la condition lorsque possible, avec quatre critères : fidélité à l'intention du diff, spécificité, factualité et répétition/hallucination. Conserver les exemples où chaque stratégie gagne ou perd. Avant de refaire l'évaluation ou d'exploiter les entrées, récupérer le manifeste exact dont le SHA-256 est enregistré dans le résultat Colab.
+Joindre les diffs réels aux 36 cas, puis effectuer la revue humaine structurée en aveugle à l’aide de `artifacts/evaluation/paired_human_review_36_blind.csv`. Ne dévoiler la clé `paired_human_review_36_key.csv` qu’après la notation. Récupérer aussi le manifeste exact dont le SHA-256 est enregistré dans le résultat Colab, ou reproduire explicitement la reconstruction depuis les shards validés.

@@ -172,6 +172,8 @@ automatically mean the dataset or model is approved for training.
 - [x] Compute BLEU, ROUGE-L and appropriate semantic metrics (implemented; semantic metrics remain a future extension).
 - [ ] Add commit-message quality review with human evaluation.
 - [x] Produce exploratory paired analysis of the 146 saved predictions, separating the 36 multi-file contrasts; see `docs/ANALYSE_QUALITATIVE_APPARIEE_146.md` (automated metrics and illustrative cases, not a completed human review).
+- [x] Prepare a blinded A/B review sheet for the 36 multi-file cases; condition key kept local and separate.
+- [ ] Reconstruct and attach the exact 36 validation diffs before human fidelity/factuality scoring; local environment needs isolated PyArrow/Transformers dependencies.
 - [ ] Complete blinded human review of the 36 multi-file paired generations for relevance, specificity, factuality and repetition.
 - [ ] Measure relevance, factuality, specificity and hallucination.
 - [ ] Compare generated messages with conventional baselines.
