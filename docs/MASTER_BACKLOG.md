@@ -145,6 +145,9 @@ automatically mean the dataset or model is approved for training.
 - [ ] Reassess file-aware chunking and overlap.
 - [x] Measure full-commit 512-token coverage bounds on train/validation (exact single-chunk fits, definite rejects and ambiguous multi-file cases; see `docs/COMMIT_LEVEL_FIT_AUDIT.md`).
 - [ ] Compare chunk-level and commit-level model quality on a common sample; resolve ambiguous multi-file coverage first.
+- [x] Run a same-checkpoint paired input-context ablation on 146 validation commits (historical window vs complete commit); see `docs/RESULTATS_EVALUATION_APPARIEE.md`. This is inference-only and does not compare separately trained supervision regimes.
+- [ ] Analyze the 146 paired predictions qualitatively by file count and historical-window count before changing supervision.
+- [ ] Train and compare separate supervision regimes only after all data/provenance/license gates are explicitly cleared.
 - [ ] Define multi-file context encoding and truncation policy.
 - [ ] Measure target-message length distribution.
 - [ ] Decide how to preserve commit-level context across chunks.

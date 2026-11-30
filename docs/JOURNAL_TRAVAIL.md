@@ -332,3 +332,17 @@ Ce fichier consigne les opérations réalisées sur le dépôt local. Chaque ent
 - Ajout de deux tests de déterminisme/alignement et d'une cellule dédiée dans notebooks/03_gitmind_codet5_colab.ipynb. Le résultat sera conservé dans GitMind/evaluation/supervision_strategies_pilot500_146.json.
 - Ruff check/format et tests ciblés : 4 réussis.
 - L'inférence n'a pas été exécutée depuis le PC : le checkpoint reste sur Google Drive, non monté localement. Aucun checkpoint ni dataset n'a été copié ou modifié. La cellule Colab est prête ; aucun entraînement n'est lancé.
+
+
+### Résultats Colab — évaluation appariée historique vs commit complet — 2026-11-30
+- Résultat fourni depuis Colab : 146 commits de validation appariés, mêmes commit IDs, même checkpoint `pilot-500-steps`, tokenizer CodeT5-small épinglé ; génération batch 1, 5 beams, 128 tokens, déterministe.
+- Runtime : Python 3.13.18, PyTorch 2.14.1+cpu, Transformers 4.57.6. Évaluation réalisée sur CPU faute de quota GPU ; les deux conditions ont néanmoins utilisé le même runtime et les mêmes paramètres.
+- Historique : Token F1 micro 0,075716 ; macro 0,090470 ; ROUGE-L macro 0,077644 ; SacreBLEU 0,686288 ; loss 4,184775 ; exact match 0.
+- Commit complet : Token F1 micro 0,074537 ; macro 0,090822 ; ROUGE-L macro 0,080576 ; SacreBLEU 0,723474 ; loss 4,095004 ; exact match 0.
+- Bootstrap apparié (10 000, seed 20261130), delta commit-level moins historique : Token F1 macro +0,000352, IC 95 % [−0,009932 ; +0,011435] ; ROUGE-L macro +0,002932, IC [−0,008306 ; +0,015862]. Les deux IC incluent zéro. Le champ bootstrap `token_f1` est le F1 moyen par exemple, pas le F1 micro.
+- Longueur moyenne d'entrée : 212,08 tokens historique vs 261,00 commit complet (+23,1 %). SacreBLEU et loss n'ont pas d'IC bootstrap dans ce rapport ; leurs différences sont descriptives.
+- Garde-fous confirmés par le résultat : `test_split_read=false`, `training_performed=false`. Aucun entraînement ni modification de checkpoint.
+- Décision : pas de preuve que le contexte complet soit supérieur à poids fixes ; conserver l'historique comme référence, garder commit-level comme candidate expérimentale. Les scores absolus restent faibles et exact match est nul dans les deux conditions.
+- Rapport : `docs/RESULTATS_EVALUATION_APPARIEE.md`. JSON détaillé sur Drive : `GitMind/evaluation/supervision_strategies_pilot500_146.json` (SHA du manifeste utilisé : `ee5e419f001c724a827c5a5ccd5effa3238f2f6c15b06a5cca7f408b1e1ac219`).
+- Suite : analyse qualitative appariée des 146 paires, stratifiée par nombre de fichiers et de fenêtres ; le résumé reçu ne contient pas les prédictions individuelles, donc aucune analyse qualitative par exemple n'est prétendue.
+- Les gates de gouvernance restent ouvertes : aucun nouvel entraînement n'est autorisé à ce stade.
