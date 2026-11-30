@@ -242,3 +242,9 @@ Ce fichier consigne les opérations réalisées sur le dépôt local. Chaque ent
 - Ajout au notebook d'une cellule de diagnostic en lecture seule des checkpoints pilotes sur Drive (`smoke-test`, `pilot-100-steps`, `pilot-500-steps`, répertoire full-run) et du cache CodeT5 local.
 - La cellule détecte uniquement les dossiers Hugging Face avec configuration et poids, estime la taille et l'espace libre Colab ; elle ne charge rien et ne lance aucune génération.
 - Décision opérationnelle : vérifier la disponibilité du checkpoint pilote et commencer par un smoke d'inférence restreint, car le runtime actuel est CPU-only ; ne pas lancer immédiatement 1 000 générations avec beam search.
+
+
+### Comparaison rapide du pilote
+- Remplacement de la cellule de diagnostic seule par une cellule actionnable qui détecte automatiquement le checkpoint Hugging Face chargeable dans `pilot-500-steps`, en privilégiant le `global_step` le plus élevé.
+- Comparaison CodeT5 original / candidat sur trois indices fixes de validation, batch 1, 5 beams, rapport JSON sur Drive. Aucun entraînement, aucun accès à `test`.
+- Résultat n=3 destiné au smoke test technique uniquement, pas à une conclusion sur la qualité du modèle.

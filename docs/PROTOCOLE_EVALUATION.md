@@ -129,3 +129,8 @@ Cette vérification confirme l'appartenance à `validation`, la taille, l'ordre/
 
 
 Avant la première inférence, inspecter les répertoires pilotes sur Drive et identifier un dossier chargeable par `from_pretrained` (présence de `config.json` et de poids). Le premier test de génération devra être limité à un petit nombre d'exemples et au checkpoint pilote existant ; ne pas lancer d'emblée l'évaluation complète de 1 000 exemples sur un runtime CPU.
+
+
+### Smoke test d'inférence sur le pilote 500 étapes
+
+Le notebook repère automatiquement un dossier Hugging Face chargeable dans `GitMind/checkpoints/pilot-500-steps`, puis exécute le script sur trois indices du fichier de validation figé : batch 1, génération déterministe, cinq beams, 128 nouveaux tokens maximum. Le rapport est écrit dans `GitMind/evaluation/comparison_pilot500_smoke3.json`. Ce test vérifie le chemin de génération ; n=3 ne constitue pas une mesure de performance finale.
