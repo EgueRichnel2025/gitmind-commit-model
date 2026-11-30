@@ -304,3 +304,13 @@ Ce fichier consigne les opérations réalisées sur le dépôt local. Chaque ent
 - Il écrit un rapport JSON et Markdown contenant l'entrée du modèle, la référence et les deux prédictions. Cela permet de distinguer l'effet du contexte partiel d'un simple problème de génération.
 - Validation locale : Ruff et compilation Python réussis ; suite complète : 124 tests réussis (2 avertissements Transformers déjà connus). Le nouveau script a été contrôlé statiquement mais ne possède pas encore de test unitaire dédié.
 - Aucun entraînement ni chargement de checkpoint effectué.
+
+
+### Analyse qualitative effective du pilote 50 — 2026-11-30
+- Exécution réussie de scripts/analyze_pilot_qualitative.py sur le rapport comparison_pilot500_50.json, l'échantillon figé et le corpus F4 local.
+- 20 exemples relus, 5 par strate ; 20/20 références décodées identiques aux références du rapport. Validation uniquement ; aucun accès au split test.
+- Métriques n=50 : Token F1 micro 0,0357 → 0,0921 ; macro 0,0379 → 0,1061 ; ROUGE-L macro 0,0306 → 0,0979 ; 25 améliorations, 16 égalités, 9 régressions ; Exact Match 0/50 pour les deux modèles.
+- Constat qualitatif : plusieurs sorties restent centrées sur le nom du fichier, répétitives, trop vagues ou sémantiquement injustifiées, y compris parmi les meilleurs deltas automatiques.
+- Vérification du code : chunk_commit_record applique le message global du commit à chaque fenêtre de fichier ; dataset_builder.py réutilise les mêmes target_ids pour chaque chunk. Cette supervision faible peut expliquer une partie des prédictions fondées sur le chemin du fichier.
+- Décision : conserver les deux stratégies, ne pas entraîner maintenant. Préparer une comparaison appariée sur les commits complets tenant dans 512 tokens, après levée des contrôles de provenance/licence et de déduplication. Les commits longs nécessitent une stratégie d'agrégation distincte.
+- Artefacts : artifacts/evaluation/pilot500_qualitative_20.json et docs/ANALYSE_QUALITATIVE_PILOT_500.md.
