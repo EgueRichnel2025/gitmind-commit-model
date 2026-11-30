@@ -230,3 +230,9 @@ Ce fichier consigne les opérations réalisées sur le dépôt local. Chaque ent
 - Smoke test CLI supplémentaire : création d'un mini-dataset Parquet artificiel (25 lignes validation et dossier test leurre), génération de 10 indices avec le script réel, vérification tri/unicité et message explicite « no test split accessed » ; succès. Le mini-dataset et l'échantillon temporaire ont été supprimés.
 - Le notebook Colab ajoute une cellule dédiée à la création du fichier d'indices directement dans `MyDrive/GitMind/evaluation/` ; la dépendance SacreBLEU est ajoutée à l'environnement Colab et à l'extra `experiment`.
 - Le même tokenizer CodeT5 épinglé est désormais partagé entre baseline et checkpoint candidat pour garantir un décodage de référence strictement identique.
+
+
+### Contrôle d'intégrité de l'échantillon figé
+- Ajout de l'option CLI `--verify-sample`, sans chargement de modèle, qui revérifie le manifeste, les shards validation, le compte d'exemples, les indices triés/uniques/en bornes et affiche un résumé d'intégrité.
+- Ajout d'une cellule de vérification après la cellule de création dans le notebook Colab.
+- Cette vérification ne parcourt pas le contenu de `test` ; elle n'utilise que `validation/` et le hash du manifeste.

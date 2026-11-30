@@ -117,3 +117,12 @@ python scripts/evaluate_model.py \\
 La commande charge CodeT5-small à la révision épinglée comme baseline et le checkpoint candidat. `--max-examples N` est réservé aux essais de fumée et marque explicitement le rapport comme non final. Les sorties détaillées par exemple permettent une revue humaine, mais le formulaire/flux d'annotation aveugle n'est pas encore implémenté. Le script ne prend aucun argument de split et le chargeur refuse tout échantillon qui n'est pas explicitement marqué `validation`.
 
 Les tests synthétiques couvrent les métriques, le bootstrap, le tirage déterministe, l'intégrité de l'inventaire et le refus d'un échantillon `test`. Ils ne remplacent pas un test de bout en bout avec le vrai corpus et les vrais poids.
+
+
+Vérifier ensuite le fichier créé avant toute comparaison :
+
+```bash
+python scripts/evaluate_model.py \\n  --dataset-dir /chemin/vers/commit_chronicle_f4_repaired \\n  --verify-sample \\n  --sample-file artifacts/evaluation/validation_indices_seed_20261130.json
+```
+
+Cette vérification confirme l'appartenance à `validation`, la taille, l'ordre/l'unicité/les bornes des indices, le SHA-256 du manifeste et l'inventaire des shards (noms et tailles). Elle ne charge aucun modèle et n'ouvre pas le contenu du split `test`.

@@ -124,6 +124,11 @@ def main() -> int:
         action="store_true",
         help="Create a deterministic validation sample; does not load a model.",
     )
+    parser.add_argument(
+        "--verify-sample",
+        action="store_true",
+        help="Verify a frozen validation sample; no model is loaded.",
+    )
     parser.add_argument("--sample-size", type=int, default=1000)
     parser.add_argument("--seed", type=int, default=20261130)
     parser.add_argument(
@@ -151,6 +156,9 @@ def main() -> int:
     parser.add_argument("--bootstrap-samples", type=int, default=10000)
     args = parser.parse_args()
 
+    if args.create_sample and args.verify_sample:
+        parser.error("--create-sample and --verify-sample cannot be used together")
+
     if args.create_sample:
         sample = create_validation_sample(
             args.dataset_dir, sample_size=args.sample_size, seed=args.seed
@@ -161,8 +169,21 @@ def main() -> int:
         print("No model loaded; no test split accessed.")
         return 0
 
+    if args.verify_sample:
+        dataset, sample = load_and_verify_validation_sample(args.dataset_dir, args.sample_file)
+        indices = sample["indices"]
+        print("VALIDATION SAMPLE: VERIFIED")
+        print(f"Examples: {len(indices)} / {len(dataset)}")
+        print(f"Seed: {sample['seed']}")
+        print(f"Index range: {indices[0]}..{indices[-1]}")
+        print(f"Manifest SHA-256: {sample['manifest_sha256']}")
+        print(f"Validation shards: {len(sample['validation_shards'])}")
+        print("Indices: sorted, unique and in range")
+        print("No model loaded; test split not opened.")
+        return 0
+
     if not args.model:
-        parser.error("--model is required unless --create-sample is used")
+        parser.error("--model is required unless --create-sample or --verify-sample is used")
     if args.batch_size < 1 or args.num_beams < 1 or args.max_new_tokens < 1:
         parser.error("batch size, beams and max new tokens must be positive")
     dataset, sample = load_and_verify_validation_sample(args.dataset_dir, args.sample_file)

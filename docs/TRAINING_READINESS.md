@@ -80,3 +80,5 @@ Le protocole de référence est `docs/PROTOCOLE_EVALUATION.md`. Il fixe un écha
 ## Pipeline d'évaluation — première implémentation
 
 Le pipeline logiciel initial est disponible (`scripts/evaluate_model.py`, `evaluation_sample.py`, `evaluation/metrics.py`). Les tests unitaires synthétiques passent et un smoke test CLI a créé un échantillon sur un petit Parquet artificiel sans ouvrir le dossier `test`. La comparaison sur les poids CodeT5/checkpoint et les 1 000 exemples du vrai Drive n'a pas encore été exécutée. La revue humaine aveugle reste à implémenter. Le résultat de ces tests synthétiques ne constitue pas une validation de performance du modèle.
+
+La commande `--verify-sample` permet de contrôler sur Colab le fichier d'indices produit sur Drive avant de charger les modèles. Elle vérifie la partition, les indices et les métadonnées de validation sans charger de modèle.
