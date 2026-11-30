@@ -324,3 +324,11 @@ Ce fichier consigne les opérations réalisées sur le dépôt local. Chaque ent
 - Limite : échantillon de 6 shards par split, non exhaustif ; les taux servent à calibrer un pilote.
 - Gouvernance : aucun entraînement lancé. training_authorized reste false et license_review_status pending dans l'audit du corpus.
 - Documentation : docs/COMPARAISON_STRATEGIES_SUPERVISION.md.
+
+### Évaluateur apparié du checkpoint pilote — 2026-11-30
+- Ajout de scripts/evaluate_supervision_strategies.py : inférence uniquement avec le même checkpoint pour les deux modes (une fenêtre historique choisie de façon déterministe par commit vs entrée complète).
+- L'évaluateur vérifie les 146 commits validation, l'absence d'accès au split test, la correspondance tokenizer/cibles, et résout automatiquement le checkpoint Hugging Face complet dans le dossier Drive.
+- Paramètres alignés : batch 1, beam search 5, max 128 nouveaux tokens, génération déterministe ; métriques lexicales et bootstrap apparié 10 000 répétitions.
+- Ajout de deux tests de déterminisme/alignement et d'une cellule dédiée dans notebooks/03_gitmind_codet5_colab.ipynb. Le résultat sera conservé dans GitMind/evaluation/supervision_strategies_pilot500_146.json.
+- Ruff check/format et tests ciblés : 4 réussis.
+- L'inférence n'a pas été exécutée depuis le PC : le checkpoint reste sur Google Drive, non monté localement. Aucun checkpoint ni dataset n'a été copié ou modifié. La cellule Colab est prête ; aucun entraînement n'est lancé.
