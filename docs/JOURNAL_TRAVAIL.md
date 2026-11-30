@@ -314,3 +314,13 @@ Ce fichier consigne les opérations réalisées sur le dépôt local. Chaque ent
 - Vérification du code : chunk_commit_record applique le message global du commit à chaque fenêtre de fichier ; dataset_builder.py réutilise les mêmes target_ids pour chaque chunk. Cette supervision faible peut expliquer une partie des prédictions fondées sur le chemin du fichier.
 - Décision : conserver les deux stratégies, ne pas entraîner maintenant. Préparer une comparaison appariée sur les commits complets tenant dans 512 tokens, après levée des contrôles de provenance/licence et de déduplication. Les commits longs nécessitent une stratégie d'agrégation distincte.
 - Artefacts : artifacts/evaluation/pilot500_qualitative_20.json et docs/ANALYSE_QUALITATIVE_PILOT_500.md.
+
+### Préparation appariée des stratégies de supervision — 2026-11-30
+- Ajout de scripts/prepare_supervision_comparison.py : reconstruction des commits depuis les fenêtres tokenisées F4 existantes, vérification des chunks, de l'overlap 32 et des aller-retours tokenizer ; aucun accès au split test ni modification du corpus.
+- Échantillonnage à graine fixe de 6 shards espacés × 50 commits par split : 300/300 commits train et 300/300 validation reconstruits sans erreur.
+- Commit-level <=512 tokens : 141/300 train (47,00 %, IC Wilson 95 % [41,43 %, 52,65 %]) et 146/300 validation (48,67 %, IC [43,06 %, 54,30 %]). 287 paires prêtes, aucune collision d'identifiant commit entre les deux échantillons.
+- Le manifeste conserve les IDs historiques par fenêtre et l'ID de l'entrée commit-level pour chaque commit admissible : artifacts/evaluation/supervision_comparison_sample.json.
+- Tests ciblés : 2 passés ; Ruff check et format check passés.
+- Limite : échantillon de 6 shards par split, non exhaustif ; les taux servent à calibrer un pilote.
+- Gouvernance : aucun entraînement lancé. training_authorized reste false et license_review_status pending dans l'audit du corpus.
+- Documentation : docs/COMPARAISON_STRATEGIES_SUPERVISION.md.
