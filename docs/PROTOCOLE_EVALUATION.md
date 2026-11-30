@@ -126,3 +126,6 @@ python scripts/evaluate_model.py \\n  --dataset-dir /chemin/vers/commit_chronicl
 ```
 
 Cette vérification confirme l'appartenance à `validation`, la taille, l'ordre/l'unicité/les bornes des indices, le SHA-256 du manifeste et l'inventaire des shards (noms et tailles). Elle ne charge aucun modèle et n'ouvre pas le contenu du split `test`.
+
+
+Avant la première inférence, inspecter les répertoires pilotes sur Drive et identifier un dossier chargeable par `from_pretrained` (présence de `config.json` et de poids). Le premier test de génération devra être limité à un petit nombre d'exemples et au checkpoint pilote existant ; ne pas lancer d'emblée l'évaluation complète de 1 000 exemples sur un runtime CPU.

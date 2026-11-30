@@ -236,3 +236,9 @@ Ce fichier consigne les opérations réalisées sur le dépôt local. Chaque ent
 - Ajout de l'option CLI `--verify-sample`, sans chargement de modèle, qui revérifie le manifeste, les shards validation, le compte d'exemples, les indices triés/uniques/en bornes et affiche un résumé d'intégrité.
 - Ajout d'une cellule de vérification après la cellule de création dans le notebook Colab.
 - Cette vérification ne parcourt pas le contenu de `test` ; elle n'utilise que `validation/` et le hash du manifeste.
+
+
+### Préparation de la comparaison des modèles
+- Ajout au notebook d'une cellule de diagnostic en lecture seule des checkpoints pilotes sur Drive (`smoke-test`, `pilot-100-steps`, `pilot-500-steps`, répertoire full-run) et du cache CodeT5 local.
+- La cellule détecte uniquement les dossiers Hugging Face avec configuration et poids, estime la taille et l'espace libre Colab ; elle ne charge rien et ne lance aucune génération.
+- Décision opérationnelle : vérifier la disponibilité du checkpoint pilote et commencer par un smoke d'inférence restreint, car le runtime actuel est CPU-only ; ne pas lancer immédiatement 1 000 générations avec beam search.
