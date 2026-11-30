@@ -297,3 +297,10 @@ Ce fichier consigne les opérations réalisées sur le dépôt local. Chaque ent
 - Rapport JSON : `reports/commit_level_fit_audit_20261130.json`. Analyse et décision : `docs/COMMIT_LEVEL_FIT_AUDIT.md`.
 - Décision : ne pas remplacer le pipeline historique. La stratégie commit-level peut former un sous-corpus propre, mais la couverture garantie est trop faible pour devenir le seul mode de préparation. La comparaison de qualité des modèles et la reconstruction échantillonnée des cas ambigus restent ouvertes.
 - Validation de l'outil : test synthétique dédié réussi ; Ruff check/format réussis. Aucun entraînement, aucun checkpoint modifié, aucune donnée test consultée.
+
+### Outil d'audit qualitatif du pilote n=50 — 2026-11-30
+- Ajout de `scripts/analyze_pilot_qualitative.py` : sélection stratifiée des cas d'amélioration, de stabilité et de régression, puis décodage des `input_ids` exacts du Parquet validation pour afficher le contexte réellement donné au modèle.
+- Le script vérifie l'identité du rapport et de l'échantillon figé, l'ordre des indices, le manifeste et l'inventaire des shards ; il refuse toute partition autre que validation et n'ouvre jamais `test`.
+- Il écrit un rapport JSON et Markdown contenant l'entrée du modèle, la référence et les deux prédictions. Cela permet de distinguer l'effet du contexte partiel d'un simple problème de génération.
+- Validation locale : Ruff et compilation Python réussis ; suite complète : 124 tests réussis (2 avertissements Transformers déjà connus). Le nouveau script a été contrôlé statiquement mais ne possède pas encore de test unitaire dédié.
+- Aucun entraînement ni chargement de checkpoint effectué.
