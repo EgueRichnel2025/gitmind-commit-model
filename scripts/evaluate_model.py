@@ -23,6 +23,7 @@ from gitmind_commit_model.evaluation.metrics import (
 from gitmind_commit_model.evaluation_sample import (
     create_validation_sample,
     load_and_verify_validation_sample,
+    select_evaluation_indices,
 )
 
 
@@ -187,11 +188,12 @@ def main() -> int:
     if args.batch_size < 1 or args.num_beams < 1 or args.max_new_tokens < 1:
         parser.error("batch size, beams and max new tokens must be positive")
     dataset, sample = load_and_verify_validation_sample(args.dataset_dir, args.sample_file)
-    indices = list(sample["indices"])
-    if args.max_examples is not None:
-        if args.max_examples < 1:
-            parser.error("--max-examples must be positive")
-        indices = indices[: args.max_examples]
+    try:
+        indices = select_evaluation_indices(
+            sample["indices"], max_examples=args.max_examples, seed=args.seed
+        )
+    except ValueError as exc:
+        parser.error(str(exc))
 
     if args.device == "cuda" and not torch.cuda.is_available():
         raise RuntimeError("CUDA requested but unavailable.")
@@ -255,6 +257,13 @@ def main() -> int:
         "sample_sha256": _sha256(args.sample_file),
         "sample_size": len(indices),
         "sample_limit_applied": args.max_examples,
+        "selection": {
+            "strategy": "full_frozen_sample"
+            if args.max_examples is None
+            else "seeded_random_subset_of_frozen_sample",
+            "seed": args.seed,
+            "selected_validation_indices": indices,
+        },
         "generation": {
             "num_beams": args.num_beams,
             "num_return_sequences": 1,

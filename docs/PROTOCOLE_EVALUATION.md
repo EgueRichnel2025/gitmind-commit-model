@@ -133,4 +133,12 @@ Avant la première inférence, inspecter les répertoires pilotes sur Drive et i
 
 ### Smoke test d'inférence sur le pilote 500 étapes
 
-Le notebook repère automatiquement un dossier Hugging Face chargeable dans `GitMind/checkpoints/pilot-500-steps`, puis exécute le script sur trois indices du fichier de validation figé : batch 1, génération déterministe, cinq beams, 128 nouveaux tokens maximum. Le rapport est écrit dans `GitMind/evaluation/comparison_pilot500_smoke3.json`. Ce test vérifie le chemin de génération ; n=3 ne constitue pas une mesure de performance finale.
+Le notebook repère automatiquement un dossier Hugging Face chargeable dans `GitMind/checkpoints/pilot-500-steps`, puis exécute le script sur un sous-échantillon aléatoire de 50 indices tirés du fichier de validation figé avec la graine du protocole : batch 1, génération déterministe, cinq beams, 128 nouveaux tokens maximum. Le rapport est écrit dans `GitMind/evaluation/comparison_pilot500_50.json`. Ce test vérifie le chemin de génération ; n=50 reste un diagnostic intermédiaire et ne constitue pas une évaluation finale.
+
+
+Les sous-échantillons demandés avec `--max-examples` sont tirés aléatoirement (graine déclarée) parmi les indices du jeu figé, puis triés pour stabiliser l'ordre d'inférence. On ne prend jamais simplement le préfixe des indices triés, ce qui introduirait un biais de position dans la partition. Le rapport enregistre la liste exacte des indices évalués et la méthode de sélection.
+
+
+### Premier résultat exploratoire (n=3)
+
+Le premier smoke d'inférence a donné une validation loss de 10,7526 pour la baseline et 5,5777 pour le candidat, un Token F1 micro de 0,0119 contre 0,0816 et un ROUGE-L macro de 0 contre 0,0267. Exact Match est resté nul. Les sorties candidates observées étaient souvent des fragments ou des libellés isolés, pas encore des messages de commit adéquats. Les IC bootstrap appariés sur trois cas sont trop instables pour conclure (IC95 % Token F1 [-0,0274 ; 0,1429]). En outre, le numéro d'étape Trainer n'a pas été retrouvé dans les métadonnées du dossier, bien que son chemin soit `pilot-500-steps`. Le prochain lot de 50 exemples doit être tiré aléatoirement du jeu figé ; le smoke n=3 est conservé uniquement comme preuve de fonctionnement du pipeline.

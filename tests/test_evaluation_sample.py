@@ -85,3 +85,18 @@ def test_sample_verification_rejects_shard_inventory_change(tmp_path, monkeypatc
     (root / "validation" / "extra.parquet").write_bytes(b"unexpected")
     with pytest.raises(ValueError, match="inventory mismatch"):
         sample_module.load_and_verify_validation_sample(root, sample_path)
+
+
+def test_evaluation_subset_is_deterministic_random_and_not_sorted_prefix():
+    indices = list(range(0, 2000, 2))
+    first = sample_module.select_evaluation_indices(indices, max_examples=50, seed=20261130)
+    second = sample_module.select_evaluation_indices(indices, max_examples=50, seed=20261130)
+    assert first == second
+    assert len(first) == 50
+    assert first == sorted(set(first))
+    assert first != indices[:50]
+
+
+def test_evaluation_subset_rejects_oversized_request():
+    with pytest.raises(ValueError, match="exceeds"):
+        sample_module.select_evaluation_indices([1, 2, 3], max_examples=4, seed=1)

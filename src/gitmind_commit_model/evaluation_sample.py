@@ -105,3 +105,16 @@ def load_and_verify_validation_sample(
     if sample.get("sample_size") != len(indices):
         raise ValueError("Sample size metadata does not match the index list.")
     return ParquetMapDataset(root / "validation"), sample
+
+
+def select_evaluation_indices(
+    sample_indices: list[int], *, max_examples: int | None, seed: int
+) -> list[int]:
+    """Select a reproducible random subset from the frozen indices, never a sorted prefix."""
+    if max_examples is None:
+        return list(sample_indices)
+    if max_examples < 1:
+        raise ValueError("max_examples must be positive")
+    if max_examples > len(sample_indices):
+        raise ValueError("max_examples exceeds the frozen validation sample size")
+    return sorted(random.Random(seed).sample(sample_indices, max_examples))

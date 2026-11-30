@@ -248,3 +248,18 @@ Ce fichier consigne les opérations réalisées sur le dépôt local. Chaque ent
 - Remplacement de la cellule de diagnostic seule par une cellule actionnable qui détecte automatiquement le checkpoint Hugging Face chargeable dans `pilot-500-steps`, en privilégiant le `global_step` le plus élevé.
 - Comparaison CodeT5 original / candidat sur trois indices fixes de validation, batch 1, 5 beams, rapport JSON sur Drive. Aucun entraînement, aucun accès à `test`.
 - Résultat n=3 destiné au smoke test technique uniquement, pas à une conclusion sur la qualité du modèle.
+
+
+### Correction de sélection pour les évaluations partielles
+- Le premier smoke n=3 avait utilisé les trois premiers indices triés. Il valide uniquement la tuyauterie d'inférence ; il n'est pas représentatif et ne doit pas servir d'indicateur de performance.
+- Correction de `--max-examples` : tirer désormais un sous-échantillon aléatoire reproductible dans les 1 000 indices figés, puis trier les indices retenus. Le rapport conserve les indices effectivement évalués et la graine.
+- La cellule Colab est réglée sur 50 exemples et écrit `comparison_pilot500_50.json`.
+
+
+### Résultat du smoke d'inférence n=3 — 2026-11-30
+- Baseline CodeT5-small : validation loss 10,7526 ; Exact Match 0 ; Token F1 micro 0,0119 ; ROUGE-L 0 ; SacreBLEU 0.
+- Pilote indiqué par le chemin `pilot-500-steps` : validation loss 5,5777 ; Exact Match 0 ; Token F1 micro 0,0816 ; ROUGE-L 0,0267 ; SacreBLEU 1,9613.
+- Bootstrap apparié n=3 : delta Token F1 0,0385 avec IC95 % [-0,0274 ; 0,1429] ; delta ROUGE-L 0,0267 avec IC95 % [0 ; 0,08] ; Exact Match inchangé. Les intervalles sont très instables avec trois exemples.
+- Les trois sorties candidates restent peu pertinentes (fichiers/termes isolés, messages génériques ou sans rapport apparent). Le résultat est un signal exploratoire, pas une validation de qualité.
+- La cellule a affiché `global_step=-1` : le dossier pilote détecté ne fournit pas de métadonnée Trainer exploitable à l'endroit inspecté. Le chemin `pilot-500-steps` est connu, mais le numéro d'étape n'est pas confirmé par un état Trainer.
+- Décision : ne pas lancer l'évaluation complète avant d'avoir amélioré la représentativité du smoke. La limite `--max-examples` sélectionne désormais un sous-échantillon aléatoire reproductible plutôt que le préfixe des indices triés. Prochain contrôle : n=50, toujours sur validation seulement.
