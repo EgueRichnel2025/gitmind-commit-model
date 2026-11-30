@@ -287,3 +287,13 @@ Ce fichier consigne les opérations réalisées sur le dépôt local. Chaque ent
 - Cette implémentation ne prouve pas encore que la stratégie améliore la génération : elle rend possible une comparaison propre.
 - Il faut mesurer, sur un même échantillon source et avec le tokenizer CodeT5 épinglé, la proportion de commits qui tiennent entièrement dans 512 tokens, la couverture de commits et le nombre d'exemples conservés.
 - Si la couverture est trop faible, ne pas remplacer le pipeline global : comparer les modèles sur le sous-ensemble commun et envisager ensuite une représentation hiérarchique pour les commits longs.
+
+
+### Audit de couverture commit-level sur le corpus réparé — 2026-11-30
+- Ajout de `scripts/audit_commit_level_fit.py`, un audit rapide en lecture seule qui agrège les chunks par commit et section de fichier sans charger les poids du modèle.
+- Parcours complet des 291 shards train et 58 shards validation ; le split test n'a pas été ouvert. Les nombres de lignes lus correspondent aux manifestes : 29 068 229 train et 5 718 143 validation.
+- Train : 7 334 986 commits ; 2 809 037 fits certains (38,30 %), 2 768 617 rejets certains car au moins un fichier nécessite plusieurs fenêtres (37,75 %), et 1 757 332 cas multi-fichiers ambigus (23,95 %). Borne de couverture : 38,30–62,25 %.
+- Validation : 1 488 143 commits ; 596 269 fits certains (40,07 %), 539 563 rejets certains (36,26 %), et 352 311 cas ambigus (23,68 %). Borne : 40,07–63,74 %. 1 390 commits présentent une divergence entre chunks observés et `chunk_count` déclaré ; ils ne sont pas considérés comme des fits certains.
+- Rapport JSON : `reports/commit_level_fit_audit_20261130.json`. Analyse et décision : `docs/COMMIT_LEVEL_FIT_AUDIT.md`.
+- Décision : ne pas remplacer le pipeline historique. La stratégie commit-level peut former un sous-corpus propre, mais la couverture garantie est trop faible pour devenir le seul mode de préparation. La comparaison de qualité des modèles et la reconstruction échantillonnée des cas ambigus restent ouvertes.
+- Validation de l'outil : test synthétique dédié réussi ; Ruff check/format réussis. Aucun entraînement, aucun checkpoint modifié, aucune donnée test consultée.

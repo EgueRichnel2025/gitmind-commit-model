@@ -143,7 +143,8 @@ automatically mean the dataset or model is approved for training.
 - [ ] Complete raw source sample coverage for all 20 languages.
 - [ ] Compare 512-token inputs with longer context alternatives.
 - [ ] Reassess file-aware chunking and overlap.
-- [ ] Compare chunk-level supervision with commit-level serialization.
+- [x] Measure full-commit 512-token coverage bounds on train/validation (exact single-chunk fits, definite rejects and ambiguous multi-file cases; see `docs/COMMIT_LEVEL_FIT_AUDIT.md`).
+- [ ] Compare chunk-level and commit-level model quality on a common sample; resolve ambiguous multi-file coverage first.
 - [ ] Define multi-file context encoding and truncation policy.
 - [ ] Measure target-message length distribution.
 - [ ] Decide how to preserve commit-level context across chunks.
