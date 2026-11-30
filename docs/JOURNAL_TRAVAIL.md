@@ -187,3 +187,46 @@ Ce fichier consigne les opérations réalisées sur le dépôt local. Chaque ent
 ### État et suite
 - Étapes techniques préparatoires 1/5 à 5/5 documentées ; le protocole est défini mais son implémentation et sa validation synthétique restent à faire.
 - Les gates near-duplicates, familles/forks et provenance/licences restent ouvertes. Entraînement massif, évaluation finale sur test et publication des poids toujours non autorisés.
+
+
+## 2026-11-30 — Pipeline logiciel d'évaluation : première implémentation
+
+### Modifications effectives
+- Ajout de `evaluation_sample.py` : contrôle du seul split `validation`, vérification de la liste des shards et du nombre de lignes contre le manifeste, empreinte SHA-256 du manifeste, échantillonnage déterministe sans remise et vérification stricte de l'échantillon figé.
+- Ajout de `evaluation/metrics.py` : Exact Match normalisé, Token Precision/Recall/F1 micro et macro, ROUGE-L F1, SacreBLEU avec signature, bootstrap apparié à 95 %.
+- Ajout de `scripts/evaluate_model.py` : génération déterministe top-1, validation loss pondérée par le nombre de tokens, comparaison CodeT5 original/checkpoint et export JSON avec références/prédictions par exemple.
+- Le script n'accepte pas de choix de split ; seul `validation/` est ouvert. Les références décodées sont comparées entre les deux modèles avant de calculer les deltas appariés.
+- Ajout de tests unitaires synthétiques et des instructions d'exécution dans `docs/PROTOCOLE_EVALUATION.md`.
+
+### Validation
+- `tests/test_evaluation_metrics.py` et `tests/test_evaluation_sample.py` : 11 tests réussis.
+- Ruff check/format et compilation Python en cours de validation finale.
+- Aucun modèle réel, aucun checkpoint et aucune donnée du corpus réel n'ont été chargés ; aucun entraînement lancé ; le split test n'a pas été ouvert.
+
+### Limites actuelles
+- Le test de bout en bout sur le corpus Drive et les vrais poids n'est pas encore exécuté.
+- Le flux de notation humaine aveugle reste à construire ; les prédictions exportées fournissent déjà les données nécessaires à ce travail.
+- La génération de l'échantillon de référence doit être exécutée dans Colab sur le dataset Drive afin de produire son manifeste réel et ses empreintes de shards.
+
+
+## 2026-11-30 — Pipeline logiciel d'évaluation : première implémentation
+
+### Modifications effectives
+- Ajout de `evaluation_sample.py` : contrôle du seul split `validation`, vérification de la liste des shards et du nombre de lignes contre le manifeste, empreinte SHA-256 du manifeste, échantillonnage déterministe sans remise et vérification stricte de l'échantillon figé.
+- Ajout de `evaluation/metrics.py` : Exact Match normalisé, Token Precision/Recall/F1 micro et macro, ROUGE-L F1, SacreBLEU avec signature, bootstrap apparié à 95 %.
+- Ajout de `scripts/evaluate_model.py` : génération déterministe top-1, validation loss pondérée par le nombre de tokens, comparaison CodeT5 original/checkpoint et export JSON avec références/prédictions par exemple.
+- Le script n'accepte pas de choix de split ; seul `validation/` est ouvert. Les références décodées sont comparées entre les deux modèles avant de calculer les deltas appariés.
+- Ajout de tests unitaires synthétiques et des instructions d'exécution dans `docs/PROTOCOLE_EVALUATION.md`.
+
+### Validation
+- `tests/test_evaluation_metrics.py` et `tests/test_evaluation_sample.py` : 11 tests réussis.
+- Ruff check/format et compilation Python réussis.
+- Aucun modèle réel, aucun checkpoint et aucune donnée du corpus réel n'ont été chargés ; aucun entraînement lancé ; le split test n'a pas été ouvert.
+
+### Limites actuelles
+- Le test de bout en bout sur le corpus Drive et les vrais poids n'est pas encore exécuté.
+- Le flux de notation humaine aveugle reste à construire ; les prédictions exportées fournissent déjà les données nécessaires à ce travail.
+- La génération de l'échantillon de référence doit être exécutée dans Colab sur le dataset Drive afin de produire son manifeste réel et ses empreintes de shards.
+- Smoke test CLI supplémentaire : création d'un mini-dataset Parquet artificiel (25 lignes validation et dossier test leurre), génération de 10 indices avec le script réel, vérification tri/unicité et message explicite « no test split accessed » ; succès. Le mini-dataset et l'échantillon temporaire ont été supprimés.
+- Le notebook Colab ajoute une cellule dédiée à la création du fichier d'indices directement dans `MyDrive/GitMind/evaluation/` ; la dépendance SacreBLEU est ajoutée à l'environnement Colab et à l'extra `experiment`.
+- Le même tokenizer CodeT5 épinglé est désormais partagé entre baseline et checkpoint candidat pour garantir un décodage de référence strictement identique.

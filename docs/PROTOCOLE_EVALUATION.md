@@ -86,3 +86,34 @@ Les analyses par langage, famille de dépôt, taille du diff, nombre de fichiers
 Avant toute évaluation de modèle réelle : vérifier l'intégrité du dataset et figer le manifeste ; confirmer que l'échantillon ne traverse pas les frontières de fuite connues ; vérifier les droits d'accès aux données et artefacts ; valider le script d'évaluation sur des données synthétiques ; vérifier le stockage et la sauvegarde des prédictions. L'évaluation de validation peut être préparée sans ouvrir `test`.
 
 **État au 2026-11-30 :** protocole défini, mais l'audit near-duplicates, l'analyse des familles/forks et les revues de provenance/licences restent ouverts. Aucun run massif, aucune évaluation finale sur test et aucune publication de poids ne sont autorisés.
+
+## 9. Pipeline logiciel
+
+Le pipeline est implémenté dans :
+- `src/gitmind_commit_model/evaluation_sample.py` : inspection du seul dossier `validation`, tirage reproductible et vérification du manifeste/inventaire ;
+- `src/gitmind_commit_model/evaluation/metrics.py` : métriques lexicales et bootstrap apparié ;
+- `scripts/evaluate_model.py` : génération, loss, comparaison baseline/candidat et export JSON.
+
+Créer l'échantillon (depuis la racine du dépôt, avec les dépendances `experiment` installées) :
+
+```bash
+python scripts/evaluate_model.py \\
+  --dataset-dir /chemin/vers/commit_chronicle_f4_repaired \\
+  --create-sample --sample-size 1000 --seed 20261130 \\
+  --sample-file artifacts/evaluation/validation_indices_seed_20261130.json
+```
+
+Comparer ensuite un checkpoint, en réutilisant exactement ce fichier :
+
+```bash
+python scripts/evaluate_model.py \\
+  --dataset-dir /chemin/vers/commit_chronicle_f4_repaired \\
+  --sample-file artifacts/evaluation/validation_indices_seed_20261130.json \\
+  --model /chemin/vers/checkpoint-candidat \\
+  --cache-dir /chemin/vers/cache \\
+  --output artifacts/evaluation/comparison.json
+```
+
+La commande charge CodeT5-small à la révision épinglée comme baseline et le checkpoint candidat. `--max-examples N` est réservé aux essais de fumée et marque explicitement le rapport comme non final. Les sorties détaillées par exemple permettent une revue humaine, mais le formulaire/flux d'annotation aveugle n'est pas encore implémenté. Le script ne prend aucun argument de split et le chargeur refuse tout échantillon qui n'est pas explicitement marqué `validation`.
+
+Les tests synthétiques couvrent les métriques, le bootstrap, le tirage déterministe, l'intégrité de l'inventaire et le refus d'un échantillon `test`. Ils ne remplacent pas un test de bout en bout avec le vrai corpus et les vrais poids.

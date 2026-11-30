@@ -31,6 +31,7 @@ experiment = [
     "sentencepiece>=0.1.91,!=0.1.92",
     "torch>=2.6",
     "accelerate>=1.2",
+    "sacrebleu>=2.4,<3",
 ]
 
 [tool.setuptools]

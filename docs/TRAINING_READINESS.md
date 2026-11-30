@@ -76,3 +76,7 @@ Le script `scripts/colab_checkpoint_smoke.py` et une cellule dédiée du noteboo
 ## Protocole d'évaluation préparé — 2026-11-30
 
 Le protocole de référence est `docs/PROTOCOLE_EVALUATION.md`. Il fixe un échantillon validation déterministe de 1 000 lignes (indices à figer et empreintes à consigner), la comparaison appariée CodeT5 original/checkpoint, les paramètres de génération, Exact Match normalisé, Token Precision/Recall/F1, ROUGE-L, SacreBLEU, validation loss et une revue humaine aveugle. Le test reste verrouillé jusqu'à la sélection finale. Le schéma Parquet ne contient actuellement que `input_ids` et `labels` : aucune analyse par langage ou famille ne doit être revendiquée sans métadonnées fiables. Le protocole est défini, mais son implémentation et sa validation synthétique restent à faire ; aucune évaluation réelle ou finale n'est déclarée. Les gates de gouvernance restent ouvertes.
+
+## Pipeline d'évaluation — première implémentation
+
+Le pipeline logiciel initial est disponible (`scripts/evaluate_model.py`, `evaluation_sample.py`, `evaluation/metrics.py`). Les tests unitaires synthétiques passent et un smoke test CLI a créé un échantillon sur un petit Parquet artificiel sans ouvrir le dossier `test`. La comparaison sur les poids CodeT5/checkpoint et les 1 000 exemples du vrai Drive n'a pas encore été exécutée. La revue humaine aveugle reste à implémenter. Le résultat de ces tests synthétiques ne constitue pas une validation de performance du modèle.
