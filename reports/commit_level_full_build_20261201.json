@@ -1,0 +1,97 @@
+{
+  "report_type": "full_commit_level_dataset_build",
+  "status": "completed",
+  "created_at_utc": "2026-12-01T18:44:43.685736+00:00",
+  "source_dataset": "commit_chronicle_f4_repaired",
+  "output_dataset": "/home/richnel/Projet/gitmind-commit-model-data/commit_chronicle_f4_commit_level",
+  "engine": "DuckDB 2.0.1",
+  "memory_limit": "2GB",
+  "bucket_count": 64,
+  "partition_key": "hash(commit_id) modulo 64",
+  "splits": {
+    "train": {
+      "source_rows": 29068229,
+      "grouped_rows": 29068229,
+      "commits": 7334986,
+      "complete_commits": 7334986,
+      "incomplete_commits": 0,
+      "trainable_commits": 7334986,
+      "non_trainable_commits": 0,
+      "target_variant_commits": 0,
+      "metadata_inconsistent_commits": 0,
+      "row_conservation": true,
+      "output_parquet_files": 64,
+      "output_bytes": 10358059812,
+      "resumed_existing_partitions": false
+    },
+    "validation": {
+      "source_rows": 5718143,
+      "grouped_rows": 5718143,
+      "commits": 1488143,
+      "complete_commits": 1486753,
+      "incomplete_commits": 1390,
+      "trainable_commits": 1486753,
+      "non_trainable_commits": 1390,
+      "target_variant_commits": 0,
+      "metadata_inconsistent_commits": 0,
+      "row_conservation": true,
+      "output_parquet_files": 64,
+      "output_bytes": 2038765455,
+      "resumed_existing_partitions": true
+    }
+  },
+  "totals": {
+    "source_rows": 34786372,
+    "grouped_rows": 34786372,
+    "commits": 8823129,
+    "trainable_commits": 8821739,
+    "incomplete_commits": 1390,
+    "output_parquet_files": 128,
+    "output_bytes": 12396825267,
+    "row_conservation": true
+  },
+  "test_split_read": false,
+  "training_started": false,
+  "training_authorized": false,
+  "training_gate": "License and provenance review remains pending.",
+  "reader_validation": {
+    "trainable_train_rows": 7334986,
+    "trainable_validation_rows": 1486753,
+    "sampled_train_max_chunks": 20,
+    "sampled_validation_max_chunks": 16,
+    "max_chunk_tokens_in_samples": 512,
+    "hierarchical_collator_shape": [
+      2,
+      7,
+      512
+    ],
+    "validation_stream_smoke_rows": 8,
+    "status": "passed"
+  },
+  "engineering_validation": {
+    "targeted_tests_passed": 30,
+    "python_compile": "passed",
+    "monitor_shell_syntax": "passed",
+    "git_diff_check": "passed",
+    "ruff": "not run; ruff is not installed in this environment",
+    "full_project_tests_passed": 137,
+    "full_project_test_warnings": 2,
+    "full_project_test_status": "passed",
+    "actual_data_hierarchical_forward_backward": {
+      "status": "passed",
+      "real_commit_batch_shape": [
+        2,
+        7,
+        512
+      ],
+      "real_target_shape": [
+        2,
+        14
+      ],
+      "finite_loss": true,
+      "encoder_gradient": true,
+      "decoder_cross_attention_gradient": true,
+      "model_note": "Tiny randomly initialized T5 configuration; smoke test only, not pretrained fine-tuning."
+    }
+  }
+}

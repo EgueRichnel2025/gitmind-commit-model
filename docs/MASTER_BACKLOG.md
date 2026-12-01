@@ -326,3 +326,14 @@ completed.
 - [ ] Calibrer le budget mémoire / tokens par batch pour les commits longs sur un environnement GPU avant tout entraînement.
 - [ ] Construire le train et la validation complets, vérifier manifestes, conservation et intégrité ; ne pas lire le test.
 - [ ] Lever les contrôles licences/provenance avant tout entraînement réel.
+
+### Dataset hiérarchique complet — 2026-12-01
+
+- [x] Construire le split train en 64 partitions hashées, puis regrouper un commit par ligne ; contrôler la conservation exacte (29 068 229/29 068 229 lignes).
+- [x] Construire le split validation et reprendre depuis ses 64 partitions après correction de l'isolation de `temp_directory` par connexion DuckDB ; contrôler la conservation exacte (5 718 143/5 718 143 lignes).
+- [x] Vérifier l'intégrité des commits, l'ordre des chunks, les labels communs, les chunks manquants et les métadonnées ; 1 390 commits validation incomplets signalés et exclus du lecteur hiérarchique.
+- [x] Vérifier le lecteur hiérarchique réel train/validation et le collateur `[batch, chunks, tokens]` ; smoke test streaming validation passé.
+- [x] Écrire le manifeste final et le rapport de build `reports/commit_level_full_build_20261201.json`.
+- [x] Confirmer que le split test n'a pas été lu et que le fine-tuning n'a pas démarré.
+- [ ] Calibrer le budget de tokens/chunks par batch sur GPU pour contrôler la mémoire des commits longs.
+- [ ] Lever les vérifications de licences/provenance avant tout entraînement réel.

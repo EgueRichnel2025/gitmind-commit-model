@@ -127,3 +127,82 @@ def test_grouped_dataset_preserves_order_targets_and_integrity(tmp_path: Path) -
     assert rows[3][1] == [0, 2]
     assert rows[3][4:6] == (False, False)
     assert "missing_or_out_of_order_chunks" in rows[3][6]
+
+
+
+def test_main_uses_a_fresh_duckdb_connection_for_each_split(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    source_root = tmp_path / "source"
+    output_root = tmp_path / "output"
+
+    for split in ("train", "validation"):
+        split_dir = source_root / split
+        split_dir.mkdir(parents=True)
+        _write_source_shard(split_dir / "part-00000.parquet")
+
+    monkeypatch.setattr(
+        "sys.argv",
+        [
+            "build_commit_level_dataset.py",
+            "--source-root", str(source_root),
+            "--output-root", str(output_root),
+            "--splits", "train", "validation",
+            "--memory-limit", "1GB",
+            "--bucket-count", "8",
+        ],
+    )
+    builder.main()
+
+    manifest = __import__("json").loads(
+        (output_root / "manifest.json").read_text(encoding="utf-8")
+    )
+    reports = {report["split"]: report for report in manifest["reports"]}
+    assert set(reports) == {"train", "validation"}
+    assert reports["train"]["row_conservation"] is True
+    assert reports["validation"]["row_conservation"] is True
+    assert reports["train"]["source_rows"] == 7
+    assert reports["validation"]["source_rows"] == 7
+    assert len(list((output_root / "train").glob("part-*.parquet"))) > 0
+    assert len(list((output_root / "validation").glob("part-*.parquet"))) > 0
+
+
+def test_builder_resumes_from_verified_existing_hash_buckets(tmp_path: Path) -> None:
+    source_root = tmp_path / "source"
+    output_root = tmp_path / "output"
+    source_split = source_root / "train"
+    source_split.mkdir(parents=True)
+    _write_source_shard(source_split / "part-00000.parquet")
+
+    bucket_root = output_root / ".work" / "train" / "buckets"
+    bucket_root.parent.mkdir(parents=True)
+    con = duckdb.connect()
+    try:
+        con.execute("SET partitioned_write_max_open_files = 2")
+        con.execute(
+            f"""
+            COPY (
+                SELECT *,
+                    CASE WHEN commit_id IN ('A', 'C') THEN 0 ELSE 1 END::INTEGER AS _bucket
+                FROM read_parquet('{source_split / "*.parquet"}')
+            ) TO '{bucket_root}'
+            (FORMAT PARQUET, PARTITION_BY (_bucket), COMPRESSION ZSTD)
+            """
+        )
+        report = builder.build_split(
+            con, source_root, output_root, "train", "1GB", bucket_count=2
+        )
+        output_glob = output_root / "train" / "part-*.parquet"
+        output_rows = con.execute(
+            f"SELECT count(*) FROM read_parquet('{output_glob}')"
+        ).fetchone()[0]
+    finally:
+        con.close()
+
+    assert report["resumed_existing_partitions"] is True
+    assert report["source_rows"] == 7
+    assert report["output_rows"] == 7
+    assert report["row_conservation"] is True
+    assert output_rows == 4
+    assert report["bucket_count_written"] == 2
+    assert not (output_root / ".work" / "train").exists()

@@ -444,3 +444,15 @@ Ce fichier consigne les opérations réalisées sur le dépôt local. Chaque ent
 - Test synthétique du flux complet : filtre `is_trainable`, lit les chunks imbriqués, produit un batch 3D `[batch, chunks, tokens]` et conserve une cible par commit.
 - Validation ciblée finale : 28 tests réussis (`test_build_commit_level_dataset`, `test_hierarchical_t5`, `test_data_chunking`, `test_training_parquet_data`, `test_training_config`) ; compilation Python et `git diff --check` réussis.
 - Aucune reconstruction complète train/validation et aucun entraînement effectués. Le contrôle licences/provenance reste bloquant pour l'entraînement. Le budget mémoire par batch de commits longs reste à calibrer avant une exécution GPU réelle.
+
+### Construction complète du dataset hiérarchique — 2026-12-01
+
+- Build train terminé : 29 068 229 lignes sources conservées exactement, 7 334 986 commits regroupés ; les 7 334 986 sont complets et trainables, aucune variante de cible ni incohérence de métadonnées.
+- Build validation terminé : 5 718 143 lignes sources conservées exactement, 1 488 143 commits regroupés ; 1 486 753 complets/trainables et 1 390 incomplets/non trainables, sans variante de cible ni incohérence de métadonnées.
+- 64 fichiers Parquet finaux créés par split ; environ 9,7 GiB pour train et 1,9 GiB pour validation. Total : 128 fichiers, 12 396 825 267 octets.
+- Conservation globale : 34 786 372 lignes sources = 34 786 372 lignes regroupées. Total 8 823 129 commits, dont 8 821 739 trainables et 1 390 exclus par le lecteur hiérarchique.
+- Le premier passage validation s'est arrêté après train à cause d'une tentative de changer `temp_directory` sur une connexion DuckDB déjà utilisée. Correction : une connexion indépendante par split, reprise des 64 partitions validation existantes après un contrôle exact de leurs 5 718 143 lignes, puis regroupement final réussi sans relire/partitionner de nouveau le split.
+- Lecteur réel vérifié : `CommitLevelParquetMapDataset` compte 7 334 986 lignes train et 1 486 753 validation. Échantillons réels : jusqu'à 20 chunks par commit train et 16 validation, chaque chunk observé à 512 tokens maximum dans ces échantillons. Le collateur hiérarchique a produit une forme `[2, 7, 512]` avec labels `[2, 14]` ; 8 exemples lus en streaming validation.
+- Tests ciblés finaux : 30 réussis (`test_build_commit_level_dataset`, modèle hiérarchique, chunking, readers Parquet, config runner). Compilation Python, syntaxe shell du monitor et `git diff --check` réussis. Ruff n'a pas été exécuté car absent de l'environnement.
+- Rapport détaillé : `reports/commit_level_full_build_20261201.json`. Manifeste final dans le dataset : `commit_chronicle_f4_commit_level/manifest.json`.
+- Split test non lu ; aucun entraînement lancé. Le manifeste conserve `training_authorized=false` : revue licences/provenance toujours requise avant tout fine-tuning.

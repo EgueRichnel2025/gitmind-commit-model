@@ -163,10 +163,7 @@ def build_split(
     source_dir = source_root / split
     output_dir = output_root / split
     work_dir = output_root / ".work" / split
-    if output_dir.exists() or work_dir.exists():
-        raise FileExistsError(
-            f"Refusing to overwrite existing split output: {output_dir} or {work_dir}"
-        )
+    partition_root = work_dir / "buckets"
     if bucket_count < 2 or bucket_count > 256:
         raise ValueError("bucket_count must be between 2 and 256")
 
@@ -174,13 +171,28 @@ def build_split(
     if not list(source_dir.glob("*.parquet")):
         raise FileNotFoundError(f"No Parquet shards in {source_dir}")
 
-    output_dir.mkdir(parents=True)
-    work_dir.mkdir(parents=True)
+    existing_outputs = (
+        list(output_dir.glob("part-*.parquet")) if output_dir.exists() else []
+    )
+    if existing_outputs or (output_dir / "report.json").exists():
+        raise FileExistsError(f"Refusing to overwrite existing split output: {output_dir}")
+
+    work_already_exists = work_dir.exists()
+    if work_already_exists and not partition_root.is_dir():
+        raise FileExistsError(
+            f"Work directory exists without reusable buckets: {work_dir}"
+        )
+    work_dir.mkdir(parents=True, exist_ok=True)
+    temp_dir = work_dir / "duckdb_temp"
+    temp_dir.mkdir(parents=True, exist_ok=True)
+
+    # Ensure the final output folder exists independently of DuckDB's spill path.
+    output_dir.mkdir(parents=True, exist_ok=True)
     build_started = time.monotonic()
     progress_path = output_root / ".progress.json"
 
     con.execute(f"SET memory_limit = {sql_string(memory_limit)}")
-    con.execute(f"SET temp_directory = {sql_string(str(work_dir))}")
+    con.execute(f"SET temp_directory = {sql_string(str(temp_dir))}")
     con.execute("SET threads = 2")
     con.execute("SET preserve_insertion_order = false")
     con.execute("SET enable_progress_bar = true")
@@ -202,35 +214,83 @@ def build_split(
         flush=True,
     )
 
-    partition_root = work_dir / "buckets"
-    con.execute(f"SET partitioned_write_max_open_files = {bucket_count}")
-    partition_query = (
-        f"COPY (SELECT *, (hash(commit_id) % {bucket_count})::INTEGER AS _bucket "
-        f"FROM source_rows) TO {sql_string(str(partition_root))} "
-        "(FORMAT PARQUET, PARTITION_BY (_bucket), COMPRESSION ZSTD)"
-    )
-    print(
-        f"[{split}] Partitionnement initial en {bucket_count} buckets hashés...",
-        flush=True,
-    )
-    execute_with_progress(
-        con,
-        partition_query,
-        split=split,
-        phase="Partitionnement des lignes par commit_id",
-        progress_path=progress_path,
-        overall_start_percent=0.0,
-        overall_span_percent=15.0,
-        elapsed_offset_seconds=0.0,
-    )
-    con.execute("DROP VIEW source_rows")
-
     bucket_dirs = sorted(
         partition_root.glob("_bucket=*"),
         key=lambda item: int(item.name.split("=", maxsplit=1)[1]),
     )
-    if not bucket_dirs:
-        raise RuntimeError(f"No hash buckets were written for {split}")
+    if work_already_exists:
+        # Reuse a complete, already-materialized partition stage after a later
+        # stage failed. Verify row conservation before trusting the buckets.
+        bucket_ids = [
+            int(bucket.name.split("=", maxsplit=1)[1]) for bucket in bucket_dirs
+        ]
+        if (
+            not bucket_dirs
+            or len(bucket_dirs) > bucket_count
+            or any(bucket_id < 0 or bucket_id >= bucket_count for bucket_id in bucket_ids)
+            or any(not list(bucket.glob("*.parquet")) for bucket in bucket_dirs)
+        ):
+            raise RuntimeError(
+                f"Cannot resume {split}: invalid bucket inventory "
+                f"({len(bucket_dirs)} non-empty of {bucket_count} possible buckets)"
+            )
+        partition_glob = str(partition_root / "**" / "*.parquet")
+        partition_rows = int(
+            con.execute(
+                f"SELECT count(*) FROM read_parquet({sql_string(partition_glob)}, "
+                "hive_partitioning=true)"
+            ).fetchone()[0]
+        )
+        if partition_rows != source_rows:
+            raise RuntimeError(
+                f"Partition row conservation failed for {split}: "
+                f"source={source_rows}, partitioned={partition_rows}"
+            )
+        print(
+            f"[{split}] Reusing {len(bucket_dirs)} existing buckets "
+            f"({partition_rows:,} rows conserved); skipping partition COPY.",
+            flush=True,
+        )
+    else:
+        con.execute(f"SET partitioned_write_max_open_files = {bucket_count}")
+        partition_query = (
+            f"COPY (SELECT *, (hash(commit_id) % {bucket_count})::INTEGER AS _bucket "
+            f"FROM source_rows) TO {sql_string(str(partition_root))} "
+            "(FORMAT PARQUET, PARTITION_BY (_bucket), COMPRESSION ZSTD)"
+        )
+        print(
+            f"[{split}] Partitionnement initial en {bucket_count} buckets hashés...",
+            flush=True,
+        )
+        execute_with_progress(
+            con,
+            partition_query,
+            split=split,
+            phase="Partitionnement des lignes par commit_id",
+            progress_path=progress_path,
+            overall_start_percent=0.0,
+            overall_span_percent=15.0,
+            elapsed_offset_seconds=0.0,
+        )
+        bucket_dirs = sorted(
+            partition_root.glob("_bucket=*"),
+            key=lambda item: int(item.name.split("=", maxsplit=1)[1]),
+        )
+        bucket_ids = [
+            int(bucket.name.split("=", maxsplit=1)[1]) for bucket in bucket_dirs
+        ]
+        if (
+            not bucket_dirs
+            or len(bucket_dirs) > bucket_count
+            or any(bucket_id < 0 or bucket_id >= bucket_count for bucket_id in bucket_ids)
+        ):
+            raise RuntimeError(
+                f"Invalid partition inventory for {split}: "
+                f"{len(bucket_dirs)} non-empty buckets, expected up to {bucket_count}"
+            )
+
+    con.execute("DROP VIEW source_rows")
+    output_dir.mkdir(parents=True, exist_ok=True)
 
     grouped_query = """
     WITH grouped AS (
@@ -352,6 +412,7 @@ def build_split(
         )
         target = output_dir / f"part-{bucket_id:05d}.parquet"
         bucket_phase = f"Regroupement bucket {bucket_index + 1}/{len(bucket_dirs)}"
+        output_dir.mkdir(parents=True, exist_ok=True)
         overall_start = 15.0 + group_progress_span * bucket_index / len(bucket_dirs)
         overall_span = group_progress_span / len(bucket_dirs)
         execute_with_progress(
@@ -407,6 +468,7 @@ def build_split(
         "bucket_count_requested": bucket_count,
         "bucket_count_written": len(bucket_dirs),
         "partition_method": f"duckdb_hash(commit_id) modulo {bucket_count}",
+        "resumed_existing_partitions": work_already_exists,
         **{key: value for key, value in stats.items() if key != "grouped_input_rows"},
         "row_conservation": conservation,
         "test_split_read": False,
@@ -453,7 +515,6 @@ def main() -> None:
     if args.output_root.exists() and not args.output_root.is_dir():
         raise FileExistsError(f"Output path is not a directory: {args.output_root}")
     args.output_root.mkdir(parents=True, exist_ok=True)
-    con = duckdb.connect()
     reports: dict[str, Any] = {}
     manifest_path = args.output_root / "manifest.json"
     if manifest_path.exists():
@@ -471,18 +532,23 @@ def main() -> None:
             "reports": [],
         }
 
-    try:
-        for split in args.splits:
+    # DuckDB cannot change temp_directory after a connection has executed a
+    # query. Each split therefore gets a fresh connection with its own workdir.
+    for split in args.splits:
+        con = duckdb.connect()
+        try:
             report = build_split(
                 con, args.source_root, args.output_root, split, args.memory_limit,
                 bucket_count=args.bucket_count,
             )
-            reports[split] = report
-            manifest["reports"] = [reports[name] for name in sorted(reports)]
-            manifest["updated_at_utc"] = datetime.now(timezone.utc).isoformat()
-            manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
-    finally:
-        con.close()
+        finally:
+            con.close()
+        reports[split] = report
+        manifest["reports"] = [reports[name] for name in sorted(reports)]
+        manifest["updated_at_utc"] = datetime.now(timezone.utc).isoformat()
+        manifest_path.write_text(
+            json.dumps(manifest, indent=2) + "\n", encoding="utf-8"
+        )
 
 
 if __name__ == "__main__":
