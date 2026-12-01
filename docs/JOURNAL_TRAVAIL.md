@@ -377,3 +377,14 @@ Ce fichier consigne les opérations réalisées sur le dépôt local. Chaque ent
 - Pré-notation assistée (non indépendante) sur cinq critères 1–5 : moyenne historique 2,78/5 contre commit-level 2,59/5 ; préférence composite par cas : historique 14, égalité 10, commit-level 12. Les deux sorties restent souvent faibles et répétitives.
 - Rapport : `docs/REVUE_ASSISTEE_36_DIFFS.md`; détail par cas : `artifacts/evaluation/paired_assistant_review_36.csv`.
 - Décision provisoire : garder l'historique comme baseline ; ne pas entraîner ; faire remplir le pack aveugle par un évaluateur humain indépendant avant toute décision de supervision.
+
+
+## 2026-12-01 — Audit qualité supervision et contexte
+
+- Audit tokenisé déterministe sur les 291 shards train et 58 shards validation F4 réparés : 27 936 / 5 568 exemples échantillonnés. Environ 90 % des lignes échantillonnées appartiennent à un commit multi-chunk (proportion de lignes, non de commits).
+- Audit des diffs bruts disponibles : 384 commits train (2/61 shards en cache) et 1 536 validation (8/12 shards). Environ 52–53 % des commits sont multi-fichiers ; 58,6 % / 57,6 % produisent plusieurs chunks avec la stratégie actuelle.
+- Seulement 51,8 % des commits train échantillonnés et 47,2 % validation tiennent intégralement dans 512 tokens. À 2 048 tokens, la couverture observée passe à 86,7 % / 82,5 %, mais CodeT5-small ne prend pas directement ce contexte sans adaptation de son encodage positionnel.
+- Les cibles vides sont absentes de l'échantillon ; les messages de moins de trois mots représentent 3,39 % / 2,60 %. Cela n'établit pas encore leur qualité sémantique.
+- Conclusion : le problème prioritaire est la supervision globale répétée sur des chunks partiels, combinée à une limite de contexte de 512 tokens. Aucun entraînement ni modification du corpus n'a été effectué.
+- Limites : cache de diffs bruts incomplet ; échantillonnage partiel. Le script générique d'audit tokenisé a aussi lu un petit échantillon structurel du test en lecture seule ; aucun score de modèle ni prédiction test n'a été calculé ou utilisé pour la sélection.
+- Rapport : `docs/AUDIT_QUALITE_SUPERVISION_20261201.md`.

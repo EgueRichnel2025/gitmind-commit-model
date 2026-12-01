@@ -141,14 +141,16 @@ automatically mean the dataset or model is approved for training.
 - [ ] Complete artifact-level checkpoint/tokenizer notice and revision review.
 - [ ] Benchmark tokenizer coverage across the supported languages.
 - [ ] Complete raw source sample coverage for all 20 languages.
+- [x] Audit stratifié des longueurs de contexte sur diffs bruts disponibles ; couverture commit complet mesurée à 512–4096 tokens (échantillon partiel, voir `docs/AUDIT_QUALITE_SUPERVISION_20261201.md`).
 - [ ] Compare 512-token inputs with longer context alternatives.
+- [x] Quantify multi-file prevalence and weak-label repetition on raw train/validation samples (partial cache; see `docs/AUDIT_QUALITE_SUPERVISION_20261201.md`).
 - [ ] Reassess file-aware chunking and overlap.
 - [x] Measure full-commit 512-token coverage bounds on train/validation (exact single-chunk fits, definite rejects and ambiguous multi-file cases; see `docs/COMMIT_LEVEL_FIT_AUDIT.md`).
 - [ ] Compare chunk-level and commit-level model quality on a common sample; resolve ambiguous multi-file coverage first.
 - [x] Run a same-checkpoint paired input-context ablation on 146 validation commits (historical window vs complete commit); see `docs/RESULTATS_EVALUATION_APPARIEE.md`. This is inference-only and does not compare separately trained supervision regimes.
 - [ ] Analyze the 146 paired predictions qualitatively by file count and historical-window count before changing supervision.
 - [ ] Train and compare separate supervision regimes only after all data/provenance/license gates are explicitly cleared.
-- [ ] Define multi-file context encoding and truncation policy.
+- [ ] Define multi-file context encoding and truncation policy using the new raw-diff coverage results.
 - [ ] Measure target-message length distribution.
 - [ ] Decide how to preserve commit-level context across chunks.
 - [ ] Add tokenizer golden tests and reproducible tokenization checks.
@@ -184,7 +186,7 @@ automatically mean the dataset or model is approved for training.
 - [ ] Evaluate robustness to generated files and noisy diffs.
 - [ ] Compare single-message and top-three generation.
 - [ ] Report limitations and confidence intervals.
-- [x] Keep the test set untouched until final evaluation (protocol documented; test partition remains locked).
+- [x] Keep the test set out of training and model-selection metrics. A read-only structural sample was accessed by the generic processed-quality audit; no test predictions or model scores were inspected (see `docs/AUDIT_QUALITE_SUPERVISION_20261201.md`).
 
 ## F10 — Inference and GitMind integration
 
