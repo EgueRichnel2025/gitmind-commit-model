@@ -285,3 +285,14 @@ completed.
 - [ ] Inspect semantic alignment of sampled multi-chunk examples with their complete diffs and targets.
 - [ ] Design a commit-level/multi-chunk aggregation comparison with matched commit sets and comparable training-example/token budgets.
 - [ ] Evaluate candidate supervision at commit level; do not select a new strategy from lexical overlap alone.
+
+
+## Supervision commit-level et collecte GitHub — 2026-12-01
+
+- [x] Prototyper un T5 qui reçoit plusieurs chunks d'un même commit et apprend une seule cible globale ; tests unitaires forward/backward/generation réussis.
+- [ ] Construire un Parquet groupé par commit à partir des shards existants ; vérifier l'intégrité et l'ordre des chunks, les cibles identiques et l'isolation des splits.
+- [ ] Ajouter un batching sous budget total de tokens/chunks pour maîtriser la mémoire.
+- [ ] Brancher le modèle hiérarchique dans le runner sans modifier le chemin T5 2D existant.
+- [ ] Comparer baseline par chunk, commit-level fit et modèle multi-chunks sur des ensembles de commits appariés.
+- [ ] Créer un collecteur GitHub filtrant merges, diff vide, messages vagues, dépôts/licences non validés et doublons ; enrichir avec contexte PR et CI quand disponible.
+- [ ] Constituer un pilote GitHub de commits avec tests de régression, après vérification des licences et conditions de réutilisation.

@@ -400,3 +400,14 @@ Ce fichier consigne les opérations réalisées sur le dépôt local. Chaque ent
 - Rapport agrégé : `reports/chunk_target_alignment_20261201.json`. Aucun code source de CommitChronicle ni message cible n'est écrit dans le rapport.
 - Le split test n'a pas été lu ; aucun entraînement, téléchargement, changement de corpus ou chargement de checkpoint n'a été effectué.
 - Suite : concevoir une comparaison au niveau commit entre supervision par chunk, commit-level pour les entrées qui tiennent dans 512 tokens et agrégation multi-chunks, avec budget d'entraînement comparable.
+
+
+### 2026-12-01 — Prototype T5 multi-chunks au niveau commit et recherche GitHub
+
+- Ajout du prototype `ChunkedT5ForConditionalGeneration` : encodage séparé de chaque chunk, concaténation des représentations cachées, masque global, une cible par commit ; ajout de `generate_from_chunks`.
+- Ajout de `collate_commit_chunks` pour les lots de commits ayant un nombre variable de chunks.
+- 4 tests ciblés réussis avec Transformers 4.57.6 / PyTorch 2.15 CPU : padding, loss commit-level, gradients encodeur/décodeur, génération et compatibilité 2D.
+- Vérification exploratoire du modèle T5 de taille CodeT5-small initialisé aléatoirement : forward accepté à 512 et 1 024 tokens. Cela ne valide pas la qualité du checkpoint pré-entraîné à 1 024 tokens ; tokenizer/config restent annoncés à 512.
+- Recherche GitHub effectuée et diffs récupérés pour Flask (IPv6 session), pytest (assertions dans les corps de classes), Django (cache de codes de langue / memory exhaustion) et Pydantic (complexité de to_snake). Voir `docs/STRATEGIE_SUPERVISION_HIERARCHIQUE_GITHUB.md`.
+- Le classement GitHub « best match » n'est pas un score de qualité ; les licences, PR et statuts CI restent à vérifier avant ingestion.
+- Le modèle n'est pas encore connecté au runner ; le dataset groupé n'est pas construit. Aucun entraînement, téléchargement de corpus ou modification des shards n'a été effectué.
