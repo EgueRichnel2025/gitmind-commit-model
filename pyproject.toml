@@ -22,6 +22,10 @@ dev = [
     "ruff>=0.9",
 ]
 
+data-prep = [
+    "duckdb==2.0.1",
+]
+
 experiment = [
     "datasets>=5.0.1,<5.2.0",
     "pyarrow>=18.0.0,<27.0.0",

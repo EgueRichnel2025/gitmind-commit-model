@@ -411,3 +411,26 @@ Ce fichier consigne les opérations réalisées sur le dépôt local. Chaque ent
 - Recherche GitHub effectuée et diffs récupérés pour Flask (IPv6 session), pytest (assertions dans les corps de classes), Django (cache de codes de langue / memory exhaustion) et Pydantic (complexité de to_snake). Voir `docs/STRATEGIE_SUPERVISION_HIERARCHIQUE_GITHUB.md`.
 - Le classement GitHub « best match » n'est pas un score de qualité ; les licences, PR et statuts CI restent à vérifier avant ingestion.
 - Le modèle n'est pas encore connecté au runner ; le dataset groupé n'est pas construit. Aucun entraînement, téléchargement de corpus ou modification des shards n'a été effectué.
+
+### Correctif du regroupement commit-level et surveillance — 2026-12-01
+
+- Diagnostic de la première exécution : le `GROUP BY` du train a accumulé environ 72 GiB de fichiers temporaires DuckDB après plus de 4 h 28, sans Parquet final écrit ; il ne restait qu'environ 1,2 GiB de mémoire disponible. Le processus a été arrêté avant saturation.
+- Les fichiers temporaires DuckDB orphelins (72 GiB) et le Parquet de sortie vide (0 octet) ont été supprimés après vérification de l'arrêt du PID 785860. Les shards sources réparés n'ont pas été modifiés ; le split test n'a pas été consulté.
+- Optimisation de `scripts/build_commit_level_dataset.py` : les champs de chaque chunk sont désormais regroupés dans une seule liste de STRUCT triée une seule fois par `chunk_index, source_row_index, example_id`, puis les colonnes parallèles sont reconstruites avec `list_transform`. Cela remplace les nombreux agrégats `list(... ORDER BY ...)` qui répétaient le même tri externe.
+- Ajout du suivi natif `DuckDB query_progress()` : pourcentage échantillonné toutes les 5 secondes dans le terminal et état atomique dans `.progress.json`. Une requête synthétique de 30 millions de lignes a renvoyé des valeurs intermédiaires de 2,5 % à 96,2 %, puis 100 %.
+- Ajout de `tests/test_build_commit_level_dataset.py` : ordre des chunks, cible commune, variantes de cible, chunks manquants et conservation des lignes contrôlés sur Parquet synthétique.
+- Validation locale : 12 tests réussis en 25,07 s (`test_build_commit_level_dataset.py`, `test_hierarchical_t5.py`, `test_data_chunking.py`) ; compilation Python et `git diff --check` réussis.
+- Test synthétique du constructeur : 7 lignes sources regroupées en 4 commits, conservation exacte 7/7 ; 3 commits complets, 1 incomplet, 2 trainables, 1 variante de cible signalée.
+- Une surveillance en lecture seule a été créée dans `scripts/monitor_commit_level_build.sh` avec journal `monitor_train.log`. La première tentative complète n'a pas été conservée ; aucun entraînement n'a été lancé.
+- Prochaine étape : exécuter un préflight sur un échantillon représentatif du split train uniquement, mesurer durée et pic temporaire, puis seulement décider du nouveau traitement complet train/validation. Les contrôles de licences restent un verrou avant entraînement.
+
+### Préflight partitionné du constructeur commit-level — 2026-12-01
+
+- Le premier correctif (une seule liste STRUCT ordonnée sans partitionnement) a encore échoué sur le préflight de 968 229 lignes à cause de la mémoire d'agrégation non spillable (limite de 2 GiB). Il n'a pas été lancé sur le corpus complet.
+- Nouvelle conception validée : une première passe répartit chaque ligne dans 64 buckets déterministes via `hash(commit_id) % 64`, puis un `GROUP BY commit_id` est exécuté séparément pour chaque bucket. Chaque commit reste intégralement dans un seul bucket.
+- Préflight train-only sur 10 shards espacés (968 229 lignes) : 64 fichiers de partition, 64 sorties Parquet, durée totale 192 s, pic temporaire échantillonné 312 291 041 octets (~298 MiB), RSS processus maximal échantillonné 2 193 412 096 octets (~2,04 GiB).
+- Conservation vérifiée : 968 229 lignes sources = 968 229 lignes regroupées ; 231 217 commits, dont 231 204 complets/trainables et 13 incomplets ; aucune variante de cible ni incohérence de métadonnées sur cet échantillon.
+- Bucket de stress vérifié indépendamment : 480 791 lignes regroupées en 115 082 commits en 66 s avec la limite de 2 GiB, sans OOM.
+- Sortie corrigée pour exposer `input_ids` sous forme imbriquée `[chunks][tokens]`, avec une cible `labels` par commit. Le lecteur `ParquetMapDataset` peut lire cette forme ; le test synthétique vérifie désormais cette compatibilité. Tests ciblés finaux : 12 réussis ; compilation Python et `git diff --check` réussis.
+- Rapport préflight : `reports/commit_level_partition_preflight_20261201.json`.
+- Verrou restant avant entraînement : le lecteur hiérarchique doit exclure les lignes `is_trainable=false` (13/231 217 dans l'échantillon). Aucun build complet train/validation n'a été lancé ; aucune donnée test consultée et aucun entraînement effectué.

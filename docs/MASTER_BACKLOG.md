@@ -296,3 +296,22 @@ completed.
 - [ ] Comparer baseline par chunk, commit-level fit et modèle multi-chunks sur des ensembles de commits appariés.
 - [ ] Créer un collecteur GitHub filtrant merges, diff vide, messages vagues, dépôts/licences non validés et doublons ; enrichir avec contexte PR et CI quand disponible.
 - [ ] Constituer un pilote GitHub de commits avec tests de régression, après vérification des licences et conditions de réutilisation.
+
+### Correctif de performance et suivi du constructeur commit-level — 2026-12-01
+
+- [x] Ajouter le suivi de progression natif DuckDB dans le terminal et `.progress.json`.
+- [x] Réduire les tris externes répétés : agréger les champs d'un chunk dans une seule liste ordonnée de STRUCT, puis reconstruire les listes parallèles.
+- [x] Ajouter un test Parquet synthétique couvrant ordre, variantes de cibles, chunks manquants et conservation des lignes.
+- [x] Vérifier le constructeur et le modèle hiérarchique : 12 tests ciblés réussis.
+- [x] Ajouter une surveillance disque/RAM en lecture seule.
+- [x] Mesurer le nouveau constructeur sur un échantillon représentatif du train et établir un pic de stockage temporaire.
+- [ ] Relancer la construction complète train puis validation uniquement après validation du préflight ; ne jamais ouvrir le split test.
+
+### Correctif de partitionnement et préflight commit-level — 2026-12-01
+
+- [x] Préflight train-only sur 10 shards / 968 229 lignes avec 64 buckets ; conservation exacte et 64 fichiers Parquet vérifiés (`reports/commit_level_partition_preflight_20261201.json`).
+- [x] Mesurer le bucket de stress à 480 791 lignes sous la limite 2 GiB : regroupement terminé sans OOM.
+- [x] Exposer les chunks imbriqués dans la colonne `input_ids` attendue par `collate_commit_chunks` et le lecteur Parquet existant.
+- [x] Vérifier le lecteur multi-fichiers et la forme imbriquée sur le test synthétique ; 12 tests ciblés réussis.
+- [ ] Ajouter au flux de données hiérarchique le filtrage explicite de `is_trainable=false` et le test du batching sur le vrai Parquet commit-level.
+- [ ] Après validation du lecteur, construire le train puis la validation avec 64 buckets ; ne jamais ouvrir le split test.
