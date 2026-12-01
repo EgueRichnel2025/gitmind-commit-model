@@ -9,9 +9,10 @@ epochs: 3
 learning_rate: 5.0e-5
 weight_decay: 0.01
 warmup_ratio: 0.1
-batch_size: 2
+# Conservative starting point for a 16 GB Colab T4; profile before scaling up.
+batch_size: 1
 eval_batch_size: 1
-gradient_accumulation: 8
+gradient_accumulation: 16
 max_target_length: 128
 
 gradient_checkpointing: true
