@@ -1,0 +1,107 @@
+{
+  "schema_version": 1,
+  "created_at_utc": "2026-12-01T05:08:35.248149+00:00",
+  "dataset_dir": "/home/richnel/Projet/gitmind-commit-model-data/commit_chronicle_f4_repaired",
+  "tokenizer_id": "Salesforce/codet5-small",
+  "tokenizer_revision": "b1ee9570c289f21b5922b9c768a1ce12957bf968",
+  "sample_per_row_group": 32,
+  "sampling": "first batch from first, middle and last row groups of every shard",
+  "metric_definition": "Set overlap of non-stopword target terms and source terms. Coverage = shared target terms / unique target terms. Precision = shared target terms / unique source terms.",
+  "splits": {
+    "train": {
+      "shards": 291,
+      "row_groups_sampled": 873,
+      "sampled_examples": 27936,
+      "by_chunk_type": {
+        "multi_chunk": {
+          "target_term_coverage": {
+            "count": 25369,
+            "mean": 0.2285,
+            "median": 0.2,
+            "p10": 0.0,
+            "below_25_percent": 14353,
+            "below_50_percent": 21036
+          },
+          "source_term_precision": {
+            "count": 25369,
+            "mean": 0.0338,
+            "median": 0.025,
+            "p10": 0.0,
+            "below_25_percent": 25273,
+            "below_50_percent": 25367
+          }
+        },
+        "single_chunk": {
+          "target_term_coverage": {
+            "count": 2567,
+            "mean": 0.3353,
+            "median": 0.3333,
+            "p10": 0.0,
+            "below_25_percent": 988,
+            "below_50_percent": 1757
+          },
+          "source_term_precision": {
+            "count": 2567,
+            "mean": 0.0504,
+            "median": 0.0408,
+            "p10": 0.0,
+            "below_25_percent": 2558,
+            "below_50_percent": 2567
+          }
+        }
+      }
+    },
+    "validation": {
+      "shards": 58,
+      "row_groups_sampled": 174,
+      "sampled_examples": 5568,
+      "by_chunk_type": {
+        "multi_chunk": {
+          "target_term_coverage": {
+            "count": 5017,
+            "mean": 0.2438,
+            "median": 0.2,
+            "p10": 0.0,
+            "below_25_percent": 2736,
+            "below_50_percent": 4023
+          },
+          "source_term_precision": {
+            "count": 5017,
+            "mean": 0.0361,
+            "median": 0.0267,
+            "p10": 0.0,
+            "below_25_percent": 5005,
+            "below_50_percent": 5017
+          }
+        },
+        "single_chunk": {
+          "target_term_coverage": {
+            "count": 551,
+            "mean": 0.4039,
+            "median": 0.4,
+            "p10": 0.0,
+            "below_25_percent": 155,
+            "below_50_percent": 304
+          },
+          "source_term_precision": {
+            "count": 551,
+            "mean": 0.0573,
+            "median": 0.0455,
+            "p10": 0.0,
+            "below_25_percent": 550,
+            "below_50_percent": 551
+          }
+        }
+      }
+    }
+  },
+  "limitations": [
+    "Lexical overlap is only a proxy; synonyms and semantic entailment are not measured.",
+    "Low overlap does not prove a wrong label; a chunk may describe behavior indirectly.",
+    "Rows are sampled, not unique commits; multi-chunk commits can be overrepresented.",
+    "The report stores aggregate counts only, not source code or commit messages.",
+    "The test split is deliberately not read."
+  ],
+  "source_code_or_commit_messages_saved": false,
+  "test_split_read": false
+}

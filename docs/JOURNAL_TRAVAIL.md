@@ -388,3 +388,15 @@ Ce fichier consigne les opérations réalisées sur le dépôt local. Chaque ent
 - Conclusion : le problème prioritaire est la supervision globale répétée sur des chunks partiels, combinée à une limite de contexte de 512 tokens. Aucun entraînement ni modification du corpus n'a été effectué.
 - Limites : cache de diffs bruts incomplet ; échantillonnage partiel. Le script générique d'audit tokenisé a aussi lu un petit échantillon structurel du test en lecture seule ; aucun score de modèle ni prédiction test n'a été calculé ou utilisé pour la sélection.
 - Rapport : `docs/AUDIT_QUALITE_SUPERVISION_20261201.md`.
+
+
+### 2026-12-01 — Mesure de l'ancrage lexical des messages sur les chunks
+
+- Ajout de `scripts/audit_chunk_target_alignment.py`, audit reproductible en lecture seule des splits train et validation ; échantillonnage des premiers lots des row groups premier/milieu/dernier de chaque shard (32 lignes par row group).
+- Résultat train : 27 936 lignes, dont 25 369 multi-chunks et 2 567 single-chunk. Couverture lexicale moyenne des termes cibles : 22,85 % pour les lignes multi-chunks contre 33,53 % pour single-chunk.
+- Résultat validation : 5 568 lignes, dont 5 017 multi-chunks et 551 single-chunk. Couverture lexicale moyenne : 24,38 % contre 40,39 %.
+- Plus de 80 % des lignes multi-chunks ont une couverture lexicale inférieure à 50 % (82,9 % train ; 80,2 % validation).
+- Interprétation : signal supplémentaire compatible avec une supervision globale trop large pour un chunk isolé. Ce score lexical ne prouve pas une erreur sémantique ; il ne détecte pas synonymes ni intentions implicites et les observations sont des lignes, pas des commits uniques.
+- Rapport agrégé : `reports/chunk_target_alignment_20261201.json`. Aucun code source de CommitChronicle ni message cible n'est écrit dans le rapport.
+- Le split test n'a pas été lu ; aucun entraînement, téléchargement, changement de corpus ou chargement de checkpoint n'a été effectué.
+- Suite : concevoir une comparaison au niveau commit entre supervision par chunk, commit-level pour les entrées qui tiennent dans 512 tokens et agrégation multi-chunks, avec budget d'entraînement comparable.

@@ -73,3 +73,27 @@ Ces taux sont des mesures sur l'échantillon, pas des estimations exactes du cor
 Ne pas relancer l'entraînement et ne pas augmenter immédiatement `max_source_tokens`.
 
 Construire un échantillon sémantique de commits bruts, stratifié entre mono-fichier, multi-fichiers et commits très longs, puis mesurer pour chaque commit si le message cible décrit réellement les modifications conservées et si chaque chunk isolé contient assez d'information pour justifier le message global. Utiliser ce diagnostic pour concevoir une supervision commit-level qui conserve le contexte sans éliminer arbitrairement la majorité des commits.
+
+
+## 6. Alignement lexical entre un chunk isolé et son message global
+
+Un second audit a mesuré, sur le même échantillonnage tokenisé, la part des termes informatifs du message cible retrouvés dans le chunk individuel. Le script reproductible est `scripts/audit_chunk_target_alignment.py` et les agrégats sont dans `reports/chunk_target_alignment_20261201.json`.
+
+| Split / type de ligne | n | Couverture moyenne des termes cibles | Médiane | Lignes sous 25 % | Lignes sous 50 % |
+|---|---:|---:|---:|---:|---:|
+| Train, un chunk | 2 567 | 33,53 % | 33,33 % | 988 (38,5 %) | 1 757 (68,4 %) |
+| Train, commit multi-chunk | 25 369 | 22,85 % | 20,00 % | 14 353 (56,6 %) | 21 036 (82,9 %) |
+| Validation, un chunk | 551 | 40,39 % | 40,00 % | 155 (28,1 %) | 304 (55,2 %) |
+| Validation, commit multi-chunk | 5 017 | 24,38 % | 20,00 % | 2 736 (54,5 %) | 4 023 (80,2 %) |
+
+### Interprétation prudente
+
+Les lignes issues de commits multi-chunks présentent une couverture lexicale du message global nettement plus faible que les lignes à chunk unique, sur train comme sur validation. Cela renforce l'hypothèse que le signal fourni par un chunk individuel est souvent incomplet pour prédire un message décrivant le commit entier.
+
+Ce score est un proxy lexical rudimentaire, pas une mesure de compréhension sémantique : synonymes, reformulations et intentions implicites ne sont pas détectés. Une faible couverture ne prouve donc pas qu'une étiquette est incorrecte. Les observations portent sur des lignes échantillonnées, pas sur des commits uniques ; les commits multi-chunks sont surreprésentés. Aucun contenu de code ni message n'est enregistré dans le rapport.
+
+### Décision mise à jour
+
+La supervision globale répétée sur chaque chunk est désormais une hypothèse de problème étayée par deux signaux indépendants : fréquence des multi-chunks et baisse de l'ancrage lexical dans les chunks individuels. Il ne faut toutefois pas supprimer les commits longs ni changer le pipeline sur cette seule base. L'expérience suivante doit comparer, sur des commits identiques, (a) le message global supervisé sur chaque chunk, (b) une entrée commit-level quand elle tient dans le budget et (c) une représentation multi-chunks agrégée. L'évaluation doit être au niveau commit, avec budget d'entraînement comparable et validation strictement séparée.
+
+Le split test n'a pas été lu par ce nouvel audit.

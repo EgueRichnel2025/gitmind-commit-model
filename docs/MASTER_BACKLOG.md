@@ -277,3 +277,11 @@ completed.
 - [ ] Upload/verify the approved dataset manifest and persistent Drive paths.
 - [x] Verify resume from a synthetic checkpoint after the latest runner changes (resumed from step 2 to step 4).
 - [ ] Obtain explicit authorization and clear all data/license gates before any real fine-tuning.
+
+
+## Latest supervision diagnostic — 2026-12-01
+
+- [x] Measure lexical anchoring of global commit targets in individual chunks on stratified train/validation samples; see `docs/AUDIT_QUALITE_SUPERVISION_20261201.md` and `reports/chunk_target_alignment_20261201.json`.
+- [ ] Inspect semantic alignment of sampled multi-chunk examples with their complete diffs and targets.
+- [ ] Design a commit-level/multi-chunk aggregation comparison with matched commit sets and comparable training-example/token budgets.
+- [ ] Evaluate candidate supervision at commit level; do not select a new strategy from lexical overlap alone.
