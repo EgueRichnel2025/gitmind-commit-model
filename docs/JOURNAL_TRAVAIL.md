@@ -434,3 +434,13 @@ Ce fichier consigne les opérations réalisées sur le dépôt local. Chaque ent
 - Sortie corrigée pour exposer `input_ids` sous forme imbriquée `[chunks][tokens]`, avec une cible `labels` par commit. Le lecteur `ParquetMapDataset` peut lire cette forme ; le test synthétique vérifie désormais cette compatibilité. Tests ciblés finaux : 12 réussis ; compilation Python et `git diff --check` réussis.
 - Rapport préflight : `reports/commit_level_partition_preflight_20261201.json`.
 - Verrou restant avant entraînement : le lecteur hiérarchique doit exclure les lignes `is_trainable=false` (13/231 217 dans l'échantillon). Aucun build complet train/validation n'a été lancé ; aucune donnée test consultée et aucun entraînement effectué.
+
+### Lecteur commit-level et branchement runner hiérarchique — 2026-12-01
+
+- Ajout de `inspect_commit_level_shards` : compte les lignes `is_trainable=true` par row group sans charger tous les exemples en RAM.
+- Ajout de `CommitLevelParquetMapDataset` pour la validation et de `CommitLevelParquetStream` pour le train ; les commits incomplets, cibles contradictoires ou métadonnées incohérentes sont exclus explicitement.
+- Branchement du mode `model_mode=hierarchical` dans `training/runner.py` : modèle `ChunkedT5ForConditionalGeneration`, données commit-level et `collate_commit_chunks`. Le mode `standard` demeure le défaut et garde le chemin CodeT5 existant.
+- Ajout du profil `configs/training.hierarchical.cloud.yaml` ; aucun entraînement n'est lancé par la présence de ce profil.
+- Test synthétique du flux complet : filtre `is_trainable`, lit les chunks imbriqués, produit un batch 3D `[batch, chunks, tokens]` et conserve une cible par commit.
+- Validation ciblée finale : 28 tests réussis (`test_build_commit_level_dataset`, `test_hierarchical_t5`, `test_data_chunking`, `test_training_parquet_data`, `test_training_config`) ; compilation Python et `git diff --check` réussis.
+- Aucune reconstruction complète train/validation et aucun entraînement effectués. Le contrôle licences/provenance reste bloquant pour l'entraînement. Le budget mémoire par batch de commits longs reste à calibrer avant une exécution GPU réelle.

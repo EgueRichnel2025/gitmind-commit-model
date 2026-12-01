@@ -5,6 +5,7 @@ import json
 import math
 import shutil
 from collections.abc import Mapping
+from functools import partial
 from pathlib import Path
 from typing import Any
 
@@ -22,10 +23,20 @@ from gitmind_commit_model.training.checkpointing import (
     is_complete_checkpoint,
     require_complete_checkpoint,
 )
-from gitmind_commit_model.training.parquet_data import ParquetMapDataset, ParquetStream
+from gitmind_commit_model.training.hierarchical_t5 import (
+    ChunkedT5ForConditionalGeneration,
+    collate_commit_chunks,
+)
+from gitmind_commit_model.training.parquet_data import (
+    CommitLevelParquetMapDataset,
+    CommitLevelParquetStream,
+    ParquetMapDataset,
+    ParquetStream,
+)
 
 _DEFAULTS: dict[str, Any] = {
     "model_id": "Salesforce/codet5-small",
+    "model_mode": "standard",
     "revision": "b1ee9570c289f21b5922b9c768a1ce12957bf968",
     "epochs": 3,
     "learning_rate": 5e-5,
@@ -77,8 +88,10 @@ def resolve_mixed_precision(
     return precision == "bf16", precision == "fp16"
 
 
-def load_split(path: Path, limit: int | None):
+def load_split(path: Path, limit: int | None, *, model_mode: str = "standard"):
     """Create a random-access validation view without copying the corpus."""
+    if model_mode == "hierarchical":
+        return CommitLevelParquetMapDataset(path, limit=limit)
     return ParquetMapDataset(path, limit=limit)
 
 
@@ -99,6 +112,7 @@ def run_training(
     logging_steps: int,
     max_train_samples: int | None = None,
     max_eval_samples: int | None = None,
+    model_mode: str = "standard",
     resume_from_checkpoint: str | None = None,
     persistent_checkpoint_dir: Path | None = None,
     cpu: bool = False,
@@ -113,6 +127,8 @@ def run_training(
 ):
     import torch
 
+    if model_mode not in {"standard", "hierarchical"}:
+        raise ValueError("model_mode must be one of: standard, hierarchical")
     if dataloader_num_workers != 0:
         raise ValueError(
             "ParquetStream currently requires dataloader_num_workers=0 "
@@ -133,10 +149,20 @@ def run_training(
     else:
         cuda = cuda_available
 
-    train = ParquetStream(
-        dataset_dir / "train", shuffle_buffer=shuffle_buffer, limit=max_train_samples
-    )
-    valid = load_split(dataset_dir / "validation", max_eval_samples)
+    if model_mode == "hierarchical":
+        train = CommitLevelParquetStream(
+            dataset_dir / "train",
+            shuffle_buffer=shuffle_buffer,
+            limit=max_train_samples,
+        )
+        valid = load_split(
+            dataset_dir / "validation", max_eval_samples, model_mode=model_mode
+        )
+    else:
+        train = ParquetStream(
+            dataset_dir / "train", shuffle_buffer=shuffle_buffer, limit=max_train_samples
+        )
+        valid = load_split(dataset_dir / "validation", max_eval_samples)
     if train.total_rows < 1 or len(valid) < 1:
         raise ValueError("Both train and validation splits must contain at least one row.")
 
@@ -146,7 +172,12 @@ def run_training(
         cache_dir=str(cache_dir) if cache_dir else None,
         use_fast=True,
     )
-    model = AutoModelForSeq2SeqLM.from_pretrained(
+    model_class = (
+        ChunkedT5ForConditionalGeneration
+        if model_mode == "hierarchical"
+        else AutoModelForSeq2SeqLM
+    )
+    model = model_class.from_pretrained(
         model_id, revision=revision, cache_dir=str(cache_dir) if cache_dir else None
     )
     model.config.use_cache = False
@@ -161,13 +192,21 @@ def run_training(
         model.gradient_checkpointing_enable()
         model.enable_input_require_grads()
 
-    collator = DataCollatorForSeq2Seq(
-        tokenizer=tok,
-        model=model,
-        padding=True,
-        label_pad_token_id=-100,
-        pad_to_multiple_of=8 if cuda else None,
-    )
+    if model_mode == "hierarchical":
+        collator = partial(
+            collate_commit_chunks,
+            pad_token_id=tok.pad_token_id,
+            label_pad_token_id=-100,
+            pad_to_multiple_of=8 if cuda else None,
+        )
+    else:
+        collator = DataCollatorForSeq2Seq(
+            tokenizer=tok,
+            model=model,
+            padding=True,
+            label_pad_token_id=-100,
+            pad_to_multiple_of=8 if cuda else None,
+        )
     steps_per_epoch = math.ceil(train.total_rows / (batch_size * gradient_accumulation))
     max_steps = max(1, math.ceil(steps_per_epoch * epochs))
     args = Seq2SeqTrainingArguments(
@@ -241,6 +280,12 @@ def run_training(
 
     metadata = {
         "dataset_dir": str(dataset_dir.resolve()),
+        "model_mode": model_mode,
+        "dataset_reader": (
+            "commit_level_parquet_stream_trainable_only"
+            if model_mode == "hierarchical"
+            else "parquet_stream"
+        ),
         "train_examples": train.total_rows,
         "validation_examples": len(valid),
         "model_id": model_id,
@@ -254,7 +299,11 @@ def run_training(
         "gradient_checkpointing": use_gradient_checkpointing,
         "epochs": epochs,
         "max_steps": max_steps,
-        "train_reader": "pyarrow_row_group_stream",
+        "train_reader": (
+            "commit_level_parquet_stream_trainable_only"
+            if model_mode == "hierarchical"
+            else "pyarrow_row_group_stream"
+        ),
         "shuffle_buffer": shuffle_buffer,
         "persistent_checkpoint_dir": (
             str(Path(persistent_checkpoint_dir).resolve())
@@ -292,6 +341,7 @@ def main():
     parser.add_argument("--output-dir", type=Path, default=Path("artifacts/runs/codet5-small"))
     parser.add_argument("--cache-dir", type=Path)
     parser.add_argument("--model-id")
+    parser.add_argument("--model-mode", choices=("standard", "hierarchical"))
     parser.add_argument("--revision")
     parser.add_argument("--epochs", type=float)
     parser.add_argument("--learning-rate", type=float)
@@ -353,6 +403,7 @@ def main():
         logging_steps=config["logging_steps"],
         max_train_samples=args.max_train_samples,
         max_eval_samples=args.max_eval_samples,
+        model_mode=config["model_mode"],
         resume_from_checkpoint=args.resume_from_checkpoint,
         persistent_checkpoint_dir=args.persistent_checkpoint_dir,
         shuffle_buffer=config["shuffle_buffer"],

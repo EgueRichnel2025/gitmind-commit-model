@@ -315,3 +315,14 @@ completed.
 - [x] Vérifier le lecteur multi-fichiers et la forme imbriquée sur le test synthétique ; 12 tests ciblés réussis.
 - [ ] Ajouter au flux de données hiérarchique le filtrage explicite de `is_trainable=false` et le test du batching sur le vrai Parquet commit-level.
 - [ ] Après validation du lecteur, construire le train puis la validation avec 64 buckets ; ne jamais ouvrir le split test.
+
+### Intégration du flux hiérarchique dans le runner — 2026-12-01
+
+- [x] Ajouter un lecteur commit-level qui ne retient que `is_trainable=true` sans charger le split entier en RAM.
+- [x] Ajouter le lecteur streaming train et le lecteur map validation pour les Parquet groupés multi-fichiers.
+- [x] Brancher le modèle hiérarchique et `collate_commit_chunks` derrière `model_mode=hierarchical` dans le runner.
+- [x] Conserver le runner classique comme mode par défaut et ajouter un profil cloud hiérarchique distinct.
+- [x] Tester filtrage, forme `[batch, chunks, tokens]`, cible unique, profils et chemin classique ; 28 tests ciblés réussis.
+- [ ] Calibrer le budget mémoire / tokens par batch pour les commits longs sur un environnement GPU avant tout entraînement.
+- [ ] Construire le train et la validation complets, vérifier manifestes, conservation et intégrité ; ne pas lire le test.
+- [ ] Lever les contrôles licences/provenance avant tout entraînement réel.

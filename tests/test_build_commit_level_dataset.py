@@ -6,7 +6,13 @@ from pathlib import Path
 import pytest
 
 duckdb = pytest.importorskip("duckdb")
-from gitmind_commit_model.training.parquet_data import ParquetMapDataset
+from gitmind_commit_model.training.parquet_data import (
+    CommitLevelParquetMapDataset,
+    CommitLevelParquetStream,
+    ParquetMapDataset,
+)
+from gitmind_commit_model.training.hierarchical_t5 import collate_commit_chunks
+from gitmind_commit_model.training.runner import load_split
 
 SCRIPT_PATH = Path(__file__).parents[1] / "scripts" / "build_commit_level_dataset.py"
 spec = importlib.util.spec_from_file_location("build_commit_level_dataset", SCRIPT_PATH)
@@ -83,6 +89,29 @@ def test_grouped_dataset_preserves_order_targets_and_integrity(tmp_path: Path) -
     sample = parquet_dataset[0]
     assert isinstance(sample["input_ids"], list)
     assert isinstance(sample["input_ids"][0], list)
+
+    # Commit-level readers must exclude incomplete/conflicting commits.
+    commit_dataset = CommitLevelParquetMapDataset(output_root / "train")
+    runner_validation_view = load_split(
+        output_root / "train", limit=None, model_mode="hierarchical"
+    )
+    assert isinstance(runner_validation_view, CommitLevelParquetMapDataset)
+    assert len(commit_dataset) == 2
+    commit_rows = [commit_dataset[index] for index in range(len(commit_dataset))]
+    assert all(isinstance(row["input_ids"][0], list) for row in commit_rows)
+    assert {tuple(row["labels"]) for row in commit_rows} == {(501, 502), (601,)}
+
+    streamed = list(CommitLevelParquetStream(output_root / "train", shuffle_buffer=1))
+    assert len(streamed) == 2
+    assert {tuple(row["labels"]) for row in streamed} == {(501, 502), (601,)}
+
+    batch = collate_commit_chunks(
+        commit_rows,
+        pad_token_id=0,
+    )
+    assert batch["input_ids"].ndim == 3
+    assert batch["input_ids"].shape[0] == 2
+    assert batch["labels"].shape[0] == 2
 
     # Chunks for commit A were deliberately shuffled in the input shard.
     assert rows[0] == ("A", [0, 1], [[1, 2], [11, 12]], [501, 502], True, True, "ok")

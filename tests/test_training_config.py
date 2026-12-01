@@ -54,3 +54,18 @@ def test_auto_precision_uses_fp32_on_cpu():
 def test_explicit_bf16_requires_gpu_support():
     with pytest.raises(RuntimeError, match="does not support it"):
         resolve_mixed_precision(cuda=True, precision="bf16", bf16_supported=False)
+
+
+
+def test_hierarchical_cloud_profile_selects_commit_level_mode():
+    root = Path(__file__).parents[1]
+    config = load_training_config(root / "configs" / "training.hierarchical.cloud.yaml")
+    assert config["model_mode"] == "hierarchical"
+    assert config["device"] == "cuda"
+    assert config["dataloader_num_workers"] == 0
+
+
+def test_default_runner_mode_remains_standard():
+    from gitmind_commit_model.training.runner import _DEFAULTS
+
+    assert _DEFAULTS["model_mode"] == "standard"
