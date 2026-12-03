@@ -257,6 +257,14 @@ def run_training(
         use_cpu=not cuda,
         ddp_find_unused_parameters=False,
     )
+    print(
+        "Training hardware: "
+        f"gpu={torch.cuda.get_device_name(0) if cuda else 'CPU'}, "
+        f"compute_capability={compute_capability}, "
+        f"precision={'bf16' if bf16 else 'fp16' if fp16 else 'fp32'}, "
+        f"tf32={tf32}",
+        flush=True,
+    )
     output_dir.mkdir(parents=True, exist_ok=True)
     callbacks = []
     if persistent_checkpoint_dir is not None:
