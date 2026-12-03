@@ -1,5 +1,5 @@
 import torch
-from transformers import T5Config
+from transformers import Seq2SeqTrainer, Seq2SeqTrainingArguments, T5Config
 
 from gitmind_commit_model.training.hierarchical_t5 import (
     ChunkedT5ForConditionalGeneration,
@@ -59,6 +59,47 @@ def test_chunked_t5_forward_computes_one_loss_per_commit_and_backpropagates() ->
     output.loss.backward()
     assert model.encoder.block[0].layer[0].SelfAttention.q.weight.grad is not None
     assert model.decoder.block[0].layer[1].EncDecAttention.q.weight.grad is not None
+
+
+def test_chunked_t5_accepts_trainer_num_items_in_batch_and_backpropagates(
+    tmp_path,
+) -> None:
+    model = make_tiny_model()
+    batch = collate_commit_chunks(
+        [
+            {"input_ids": [[5, 6, 1], [7, 8, 1]], "labels": [9, 10, 1]},
+            {"input_ids": [[11, 1]], "labels": [12, 1]},
+        ],
+        pad_token_id=0,
+    )
+    trainer = Seq2SeqTrainer(
+        model=model,
+        args=Seq2SeqTrainingArguments(
+            output_dir=str(tmp_path),
+            report_to="none",
+            use_cpu=True,
+            per_device_train_batch_size=2,
+        ),
+    )
+
+    # Trainer must not infer support from **kwargs: this model does not use
+    # num_items_in_batch to normalize T5's built-in mean token loss.
+    assert trainer.model_accepts_loss_kwargs is False
+    loss = trainer.compute_loss(
+        model,
+        batch,
+        num_items_in_batch=torch.tensor(4),
+    )
+
+    assert loss.ndim == 0
+    assert torch.isfinite(loss)
+    loss.backward()
+    assert model.encoder.block[0].layer[0].SelfAttention.q.weight.grad is not None
+    assert model.decoder.block[0].layer[1].EncDecAttention.q.weight.grad is not None
+
+    # Direct callers can still supply the Trainer kwarg without leaking it to T5.
+    direct_output = model(**batch, num_items_in_batch=torch.tensor(4))
+    assert torch.isfinite(direct_output.loss)
 
 
 def test_chunked_t5_generates_one_sequence_per_commit() -> None:

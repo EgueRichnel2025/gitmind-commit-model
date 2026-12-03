@@ -16,6 +16,12 @@ from transformers.modeling_outputs import BaseModelOutput
 class ChunkedT5ForConditionalGeneration(T5ForConditionalGeneration):
     """T5 that encodes [batch, chunks, tokens] and predicts one target per commit."""
 
+    # This model uses T5's mean token loss; it does not implement the custom
+    # num_items_in_batch normalization expected by Trainer. Without this flag,
+    # Trainer infers support from **kwargs, forwards that argument, and skips
+    # its normal gradient-accumulation loss scaling.
+    accepts_loss_kwargs = False
+
     def encode_chunks(
         self,
         input_ids: torch.Tensor,
@@ -51,8 +57,14 @@ class ChunkedT5ForConditionalGeneration(T5ForConditionalGeneration):
         input_ids: torch.Tensor | None = None,
         attention_mask: torch.Tensor | None = None,
         encoder_outputs: BaseModelOutput | None = None,
+        num_items_in_batch: torch.Tensor | int | None = None,
         **kwargs: Any,
     ):
+        # Transformers Trainer 4.57.x may pass this training-only argument to
+        # models whose forward signature accepts **kwargs. T5's forward method
+        # does not support it, so consume it here instead of forwarding it.
+        del num_items_in_batch
+
         if input_ids is not None and input_ids.ndim == 3:
             encoder_outputs, attention_mask = self.encode_chunks(input_ids, attention_mask)
             input_ids = None
