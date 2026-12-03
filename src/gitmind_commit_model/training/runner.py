@@ -88,6 +88,16 @@ def resolve_mixed_precision(
     return precision == "bf16", precision == "fp16"
 
 
+def resolve_tf32(
+    *, cuda: bool, compute_capability: tuple[int, int] | None
+) -> bool:
+    """Enable TF32 only on CUDA GPUs with Ampere (8.0) or newer compute capability."""
+    if not cuda or compute_capability is None:
+        return False
+    major, _minor = compute_capability
+    return major >= 8
+
+
 def load_split(path: Path, limit: int | None, *, model_mode: str = "standard"):
     """Create a random-access validation view without copying the corpus."""
     if model_mode == "hierarchical":
@@ -187,6 +197,8 @@ def run_training(
         precision=precision,
         bf16_supported=torch.cuda.is_bf16_supported() if cuda else False,
     )
+    compute_capability = torch.cuda.get_device_capability(0) if cuda else None
+    tf32 = resolve_tf32(cuda=cuda, compute_capability=compute_capability)
     use_gradient_checkpointing = cuda and gradient_checkpointing
     if use_gradient_checkpointing:
         model.gradient_checkpointing_enable()
@@ -229,7 +241,7 @@ def run_training(
         generation_max_length=max_target_length,
         bf16=bf16,
         fp16=fp16,
-        tf32=cuda,
+        tf32=tf32,
         gradient_checkpointing=use_gradient_checkpointing,
         optim="adamw_torch",
         dataloader_num_workers=dataloader_num_workers,
@@ -292,7 +304,9 @@ def run_training(
         "model_revision": revision,
         "device": "cuda" if cuda else "cpu",
         "gpu": torch.cuda.get_device_name(0) if cuda else None,
+        "compute_capability": list(compute_capability) if compute_capability else None,
         "precision": "bf16" if bf16 else "fp16" if fp16 else "fp32",
+        "tf32": tf32,
         "batch_size": batch_size,
         "eval_batch_size": eval_batch_size,
         "gradient_accumulation": gradient_accumulation,

@@ -5,6 +5,7 @@ import pytest
 from gitmind_commit_model.training.runner import (
     load_training_config,
     resolve_mixed_precision,
+    resolve_tf32,
 )
 
 
@@ -28,6 +29,20 @@ def test_config_must_be_a_mapping(tmp_path):
     path.write_text("- item\n", encoding="utf-8")
     with pytest.raises(ValueError, match="must be a YAML mapping"):
         load_training_config(path)
+
+
+def test_tf32_is_disabled_on_turing_t4():
+    assert resolve_tf32(cuda=True, compute_capability=(7, 5)) is False
+
+
+def test_tf32_is_enabled_on_ampere_and_newer():
+    assert resolve_tf32(cuda=True, compute_capability=(8, 0)) is True
+    assert resolve_tf32(cuda=True, compute_capability=(9, 0)) is True
+
+
+def test_tf32_is_disabled_without_cuda_or_capability():
+    assert resolve_tf32(cuda=False, compute_capability=None) is False
+    assert resolve_tf32(cuda=True, compute_capability=None) is False
 
 
 def test_auto_precision_prefers_bf16_when_supported():
