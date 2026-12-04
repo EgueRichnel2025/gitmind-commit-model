@@ -4,6 +4,7 @@ import pytest
 
 from gitmind_commit_model.training.runner import (
     load_training_config,
+    resolve_bf16_support,
     resolve_mixed_precision,
     resolve_tf32,
 )
@@ -43,6 +44,19 @@ def test_tf32_is_enabled_on_ampere_and_newer():
 def test_tf32_is_disabled_without_cuda_or_capability():
     assert resolve_tf32(cuda=False, compute_capability=None) is False
     assert resolve_tf32(cuda=True, compute_capability=None) is False
+
+
+def test_bf16_requires_native_ampere_or_newer_support():
+    # PyTorch may report emulated BF16 support on Turing; T4 must use FP16.
+    assert not resolve_bf16_support(
+        cuda=True, compute_capability=(7, 5), runtime_supported=True
+    )
+    assert resolve_bf16_support(
+        cuda=True, compute_capability=(8, 0), runtime_supported=True
+    )
+    assert not resolve_bf16_support(
+        cuda=False, compute_capability=None, runtime_supported=True
+    )
 
 
 def test_auto_precision_prefers_bf16_when_supported():

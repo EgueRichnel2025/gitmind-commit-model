@@ -1,3 +1,5 @@
+from functools import partial
+
 import torch
 from transformers import Seq2SeqTrainer, Seq2SeqTrainingArguments, T5Config
 
@@ -129,3 +131,28 @@ def test_chunked_t5_keeps_standard_two_dimensional_input_support() -> None:
         labels=torch.tensor([[7, 1]]),
     )
     assert torch.isfinite(output.loss)
+
+
+def test_trainer_dataloader_preserves_labels_for_hierarchical_collator(tmp_path) -> None:
+    """Trainer column pruning must retain labels required by the custom collator."""
+    trainer = Seq2SeqTrainer(
+        model=make_tiny_model(),
+        args=Seq2SeqTrainingArguments(
+            output_dir=str(tmp_path),
+            report_to="none",
+            use_cpu=True,
+            per_device_train_batch_size=1,
+            remove_unused_columns=True,
+        ),
+        train_dataset=[
+            {"input_ids": [[5, 6, 1], [7, 1]], "labels": [8, 9, 1]},
+            {"input_ids": [[10, 1]], "labels": [11, 1]},
+        ],
+        data_collator=partial(collate_commit_chunks, pad_token_id=0),
+    )
+
+    batch = next(iter(trainer.get_train_dataloader()))
+
+    assert set(batch) == {"input_ids", "attention_mask", "labels"}
+    assert batch["input_ids"].ndim == 3
+    assert batch["labels"].ndim == 2

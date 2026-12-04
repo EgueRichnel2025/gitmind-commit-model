@@ -88,6 +88,22 @@ def resolve_mixed_precision(
     return precision == "bf16", precision == "fp16"
 
 
+def resolve_bf16_support(
+    *,
+    cuda: bool,
+    compute_capability: tuple[int, int] | None,
+    runtime_supported: bool,
+) -> bool:
+    """Require native Ampere-or-newer BF16 support; ignore emulated support.
+
+    Some PyTorch builds report BF16 support when emulation is available.
+    Turing GPUs such as the Tesla T4 must use FP16 instead.
+    """
+    if not cuda or compute_capability is None:
+        return False
+    return compute_capability[0] >= 8 and runtime_supported
+
+
 def resolve_tf32(
     *, cuda: bool, compute_capability: tuple[int, int] | None
 ) -> bool:
@@ -192,12 +208,15 @@ def run_training(
     )
     model.config.use_cache = False
 
-    bf16, fp16 = resolve_mixed_precision(
-        cuda=cuda,
-        precision=precision,
-        bf16_supported=torch.cuda.is_bf16_supported() if cuda else False,
-    )
     compute_capability = torch.cuda.get_device_capability(0) if cuda else None
+    bf16_supported = resolve_bf16_support(
+        cuda=cuda,
+        compute_capability=compute_capability,
+        runtime_supported=torch.cuda.is_bf16_supported() if cuda else False,
+    )
+    bf16, fp16 = resolve_mixed_precision(
+        cuda=cuda, precision=precision, bf16_supported=bf16_supported
+    )
     tf32 = resolve_tf32(cuda=cuda, compute_capability=compute_capability)
     use_gradient_checkpointing = cuda and gradient_checkpointing
     if use_gradient_checkpointing:

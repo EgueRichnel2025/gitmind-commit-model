@@ -4,6 +4,7 @@ Each commit is one training example containing several independently encoded
 diff chunks and one global commit-message target. Encoder self-attention stays
 within chunks; the decoder cross-attends to the concatenated chunk states.
 """
+
 from __future__ import annotations
 
 from typing import Any
@@ -56,6 +57,7 @@ class ChunkedT5ForConditionalGeneration(T5ForConditionalGeneration):
         self,
         input_ids: torch.Tensor | None = None,
         attention_mask: torch.Tensor | None = None,
+        labels: torch.Tensor | None = None,
         encoder_outputs: BaseModelOutput | None = None,
         num_items_in_batch: torch.Tensor | int | None = None,
         **kwargs: Any,
@@ -71,6 +73,7 @@ class ChunkedT5ForConditionalGeneration(T5ForConditionalGeneration):
         return super().forward(
             input_ids=input_ids,
             attention_mask=attention_mask,
+            labels=labels,
             encoder_outputs=encoder_outputs,
             **kwargs,
         )
@@ -127,7 +130,7 @@ def collate_commit_chunks(
         (len(features), max_labels), label_pad_token_id, dtype=torch.long
     )
 
-    for batch_index, (chunks, labels) in enumerate(zip(chunk_lists, label_lists)):
+    for batch_index, (chunks, labels) in enumerate(zip(chunk_lists, label_lists, strict=True)):
         for chunk_index, chunk in enumerate(chunks):
             if not chunk:
                 raise ValueError("Empty chunks are not allowed.")
