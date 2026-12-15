@@ -182,8 +182,7 @@ class CommitLevelParquetMapDataset(Dataset):
             kept.append((file, group, count))
             offset += count
         self.descriptors = kept
-        self._cached_key: tuple[Path, int] | None = None
-        self._cached_rows: list[dict] | None = None
+        self._row_group_cache: dict[tuple[Path, int], list[dict]] = {}
 
     def __len__(self) -> int:
         return self.total_rows
@@ -196,18 +195,18 @@ class CommitLevelParquetMapDataset(Dataset):
         slot = bisect.bisect_right(self.starts, index) - 1
         file, group, _ = self.descriptors[slot]
         key = (file, group)
-        if key != self._cached_key:
+        if key not in self._row_group_cache:
             table = pq.ParquetFile(file).read_row_group(
                 group, columns=["input_ids", "labels", "is_trainable"]
             )
-            self._cached_rows = [
+            self._row_group_cache[key] = [
                 {"input_ids": row["input_ids"], "labels": row["labels"]}
                 for row in table.to_pylist()
                 if row["is_trainable"] is True
             ]
-            self._cached_key = key
-        assert self._cached_rows is not None
-        row = self._cached_rows[index - self.starts[slot]]
+
+        rows = self._row_group_cache[key]
+        row = rows[index - self.starts[slot]]
         return row
 
 
