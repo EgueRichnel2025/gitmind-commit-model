@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import os
 import shutil
 from collections.abc import Mapping
 from functools import partial
@@ -238,7 +239,11 @@ def run_training(
             label_pad_token_id=-100,
             pad_to_multiple_of=8 if cuda else None,
         )
-    steps_per_epoch = math.ceil(train.total_rows / (batch_size * gradient_accumulation))
+    world_size = int(os.environ.get('WORLD_SIZE', '1'))
+    if world_size < 1:
+        raise ValueError('WORLD_SIZE must be at least 1.')
+    global_batch_size = batch_size * gradient_accumulation * world_size
+    steps_per_epoch = math.ceil(train.total_rows / global_batch_size)
     max_steps = max(1, math.ceil(steps_per_epoch * epochs))
     args = Seq2SeqTrainingArguments(
         output_dir=str(output_dir),
@@ -275,6 +280,7 @@ def run_training(
         data_seed=42,
         use_cpu=not cuda,
         ddp_find_unused_parameters=False,
+        accelerator_config={"dispatch_batches": False},
     )
     print(
         "Training hardware: "
@@ -291,30 +297,91 @@ def run_training(
 
     if resume_from_checkpoint:
         resume_path = Path(resume_from_checkpoint)
+
         if not resume_path.is_dir():
-            raise FileNotFoundError(f"Resume checkpoint does not exist: {resume_path}")
+            raise FileNotFoundError(
+                f"Resume checkpoint does not exist: {resume_path}"
+            )
+
         marker = resume_path / "_GITMIND_COMPLETE.json"
+
         persistent_root = (
             Path(persistent_checkpoint_dir).resolve()
             if persistent_checkpoint_dir is not None
             else None
         )
-        is_persistent_resume = persistent_root is not None and resume_path.resolve().is_relative_to(
-            persistent_root
+
+        is_persistent_resume = (
+            persistent_root is not None
+            and resume_path.resolve().is_relative_to(persistent_root)
         )
-        if is_persistent_resume:
+
+        if is_persistent_resume or marker.exists():
             require_complete_checkpoint(resume_path)
-        elif marker.exists():
-            require_complete_checkpoint(resume_path)
+
         if marker.exists():
             local_resume = output_dir / resume_path.name
+
             if resume_path.resolve() != local_resume.resolve():
-                if local_resume.exists():
-                    shutil.rmtree(local_resume)
-                shutil.copytree(resume_path, local_resume)
-                if not is_complete_checkpoint(local_resume):
-                    shutil.rmtree(local_resume, ignore_errors=True)
-                    raise OSError(f"Resume checkpoint copy failed verification: {local_resume}")
+                from accelerate import PartialState
+                import torch.distributed as dist
+
+                distributed_state = PartialState()
+                copy_error = None
+
+                if distributed_state.is_main_process:
+                    staging = (
+                        output_dir
+                        / f".{resume_path.name}.resume-copying"
+                    )
+
+                    try:
+                        if staging.exists():
+                            shutil.rmtree(staging)
+
+                        if local_resume.exists():
+                            if local_resume.is_dir():
+                                shutil.rmtree(local_resume)
+                            else:
+                                local_resume.unlink()
+
+                        shutil.copytree(resume_path, staging)
+                        require_complete_checkpoint(staging)
+                        os.replace(staging, local_resume)
+                        require_complete_checkpoint(local_resume)
+
+                        print(
+                            "[GitMind] Resume checkpoint copié et vérifié "
+                            f"par le processus principal : {local_resume}",
+                            flush=True,
+                        )
+
+                    except Exception as exc:
+                        if staging.exists():
+                            shutil.rmtree(staging, ignore_errors=True)
+                        copy_error = f"{type(exc).__name__}: {exc}"
+
+                if distributed_state.num_processes > 1:
+                    if not dist.is_initialized():
+                        raise RuntimeError(
+                            "Distributed process group not initialized "
+                            "during checkpoint recovery."
+                        )
+
+                    payload = [copy_error]
+                    dist.broadcast_object_list(
+                        payload,
+                        src=0,
+                        device=distributed_state.device,
+                    )
+                    copy_error = payload[0]
+
+                if copy_error is not None:
+                    raise OSError(
+                        f"Resume checkpoint copy failed: {copy_error}"
+                    )
+
+                require_complete_checkpoint(local_resume)
                 resume_from_checkpoint = str(local_resume)
 
     metadata = {
@@ -330,6 +397,8 @@ def run_training(
         "model_id": model_id,
         "model_revision": revision,
         "device": "cuda" if cuda else "cpu",
+        "world_size": world_size,
+        "global_batch_size": global_batch_size,
         "gpu": torch.cuda.get_device_name(0) if cuda else None,
         "compute_capability": list(compute_capability) if compute_capability else None,
         "precision": "bf16" if bf16 else "fp16" if fp16 else "fp32",
@@ -352,9 +421,10 @@ def run_training(
             else None
         ),
     }
-    (output_dir / "run_config.json").write_text(
-        json.dumps(metadata, indent=2) + "\n", encoding="utf-8"
-    )
+    if int(os.environ.get("RANK", "0")) == 0:
+        (output_dir / "run_config.json").write_text(
+            json.dumps(metadata, indent=2) + "\n", encoding="utf-8"
+        )
     trainer = Seq2SeqTrainer(
         model=model,
         args=args,
@@ -364,9 +434,24 @@ def run_training(
         processing_class=tok,
         callbacks=callbacks,
     )
+
+    if fp16:
+        trainer.accelerator.scaler = torch.amp.GradScaler(
+            "cuda",
+            init_scale=4096.0,
+            growth_factor=2.0,
+            backoff_factor=0.5,
+            growth_interval=2000,
+        )
+        print(
+            "[GitMind] FP16 GradScaler initialisé à 4096.",
+            flush=True,
+        )
+
     result = trainer.train(resume_from_checkpoint=resume_from_checkpoint)
     trainer.save_model(str(output_dir / "best-or-final"))
-    tok.save_pretrained(output_dir / "best-or-final")
+    if int(os.environ.get("RANK", "0")) == 0:
+        tok.save_pretrained(output_dir / "best-or-final")
     trainer.save_state()
     trainer.log_metrics("train", result.metrics)
     trainer.save_metrics("train", result.metrics)
@@ -428,34 +513,50 @@ def main():
     if args.no_gradient_checkpointing:
         config["gradient_checkpointing"] = False
 
-    run_training(
-        dataset_dir=args.dataset_dir,
-        model_id=config["model_id"],
-        revision=config["revision"],
-        output_dir=args.output_dir,
-        cache_dir=args.cache_dir,
-        epochs=config["epochs"],
-        learning_rate=config["learning_rate"],
-        batch_size=config["batch_size"],
-        gradient_accumulation=config["gradient_accumulation"],
-        max_target_length=config["max_target_length"],
-        save_steps=config["save_steps"],
-        eval_steps=config["eval_steps"],
-        logging_steps=config["logging_steps"],
-        max_train_samples=args.max_train_samples,
-        max_eval_samples=args.max_eval_samples,
-        model_mode=config["model_mode"],
-        resume_from_checkpoint=args.resume_from_checkpoint,
-        persistent_checkpoint_dir=args.persistent_checkpoint_dir,
-        shuffle_buffer=config["shuffle_buffer"],
-        weight_decay=config["weight_decay"],
-        warmup_ratio=config["warmup_ratio"],
-        eval_batch_size=config["eval_batch_size"],
-        device=config["device"],
-        precision=config["precision"],
-        gradient_checkpointing=config["gradient_checkpointing"],
-        dataloader_num_workers=config["dataloader_num_workers"],
-    )
+    try:
+        run_training(
+            dataset_dir=args.dataset_dir,
+            model_id=config["model_id"],
+            revision=config["revision"],
+            output_dir=args.output_dir,
+            cache_dir=args.cache_dir,
+            epochs=config["epochs"],
+            learning_rate=config["learning_rate"],
+            batch_size=config["batch_size"],
+            gradient_accumulation=config["gradient_accumulation"],
+            max_target_length=config["max_target_length"],
+            save_steps=config["save_steps"],
+            eval_steps=config["eval_steps"],
+            logging_steps=config["logging_steps"],
+            max_train_samples=args.max_train_samples,
+            max_eval_samples=args.max_eval_samples,
+            model_mode=config["model_mode"],
+            resume_from_checkpoint=args.resume_from_checkpoint,
+            persistent_checkpoint_dir=args.persistent_checkpoint_dir,
+            shuffle_buffer=config["shuffle_buffer"],
+            weight_decay=config["weight_decay"],
+            warmup_ratio=config["warmup_ratio"],
+            eval_batch_size=config["eval_batch_size"],
+            device=config["device"],
+            precision=config["precision"],
+            gradient_checkpointing=config["gradient_checkpointing"],
+            dataloader_num_workers=config["dataloader_num_workers"],
+        )
+    finally:  # GITMIND_NCCL_CLEANUP
+        try:
+            import torch.distributed as dist
+
+            if dist.is_available() and dist.is_initialized():
+                dist.destroy_process_group()
+                print(
+                    "[GitMind] Process group NCCL détruit proprement.",
+                    flush=True,
+                )
+        except Exception as cleanup_error:
+            print(
+                f"[GitMind] Échec du nettoyage NCCL: {cleanup_error!r}",
+                flush=True,
+            )
 
 
 if __name__ == "__main__":
