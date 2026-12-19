@@ -206,6 +206,23 @@ def sync_checkpoint(
     return final
 
 
+class StopAfterStepsCallback(TrainerCallback):
+    """End a training segment at an absolute optimizer step, saving it safely."""
+
+    def __init__(self, stop_after_steps: int):
+        if not isinstance(stop_after_steps, int) or stop_after_steps < 1:
+            raise ValueError("stop_after_steps must be a positive integer")
+        self.stop_after_steps = stop_after_steps
+
+    def on_step_end(self, args, state, control, **kwargs):
+        if state.global_step >= self.stop_after_steps:
+            # Force a complete checkpoint even when the stop step is not on
+            # the regular save cadence.
+            control.should_save = True
+            control.should_training_stop = True
+        return control
+
+
 class PersistentCheckpointCallback(TrainerCallback):
 
     def __init__(self, destination: Path, *, keep: int = 2):

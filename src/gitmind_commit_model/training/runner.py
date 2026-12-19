@@ -21,6 +21,7 @@ from transformers import (
 
 from gitmind_commit_model.training.checkpointing import (
     PersistentCheckpointCallback,
+    StopAfterStepsCallback,
     is_complete_checkpoint,
     require_complete_checkpoint,
 )
@@ -139,6 +140,7 @@ def run_training(
     logging_steps: int,
     max_train_samples: int | None = None,
     max_eval_samples: int | None = None,
+    stop_after_steps: int | None = None,
     model_mode: str = "standard",
     resume_from_checkpoint: str | None = None,
     persistent_checkpoint_dir: Path | None = None,
@@ -245,6 +247,14 @@ def run_training(
     global_batch_size = batch_size * gradient_accumulation * world_size
     steps_per_epoch = math.ceil(train.total_rows / global_batch_size)
     max_steps = max(1, math.ceil(steps_per_epoch * epochs))
+    if stop_after_steps is not None:
+        if not isinstance(stop_after_steps, int) or stop_after_steps < 1:
+            raise ValueError("stop_after_steps must be a positive integer")
+        if stop_after_steps > max_steps:
+            raise ValueError(
+                f"stop_after_steps ({stop_after_steps}) exceeds the planned "
+                f"training horizon ({max_steps})."
+            )
     args = Seq2SeqTrainingArguments(
         output_dir=str(output_dir),
         max_steps=max_steps,
@@ -292,6 +302,8 @@ def run_training(
     )
     output_dir.mkdir(parents=True, exist_ok=True)
     callbacks = []
+    if stop_after_steps is not None:
+        callbacks.append(StopAfterStepsCallback(stop_after_steps))
     if persistent_checkpoint_dir is not None:
         callbacks.append(PersistentCheckpointCallback(persistent_checkpoint_dir, keep=2))
 
@@ -409,6 +421,7 @@ def run_training(
         "gradient_checkpointing": use_gradient_checkpointing,
         "epochs": epochs,
         "max_steps": max_steps,
+        "stop_after_steps": stop_after_steps,
         "train_reader": (
             "commit_level_parquet_stream_trainable_only"
             if model_mode == "hierarchical"
@@ -480,6 +493,7 @@ def main():
     parser.add_argument("--logging-steps", type=int)
     parser.add_argument("--max-train-samples", type=int)
     parser.add_argument("--max-eval-samples", type=int)
+    parser.add_argument("--stop-after-steps", type=int, help="Gracefully stop at this absolute optimizer step while preserving the full scheduler horizon.")
     parser.add_argument("--resume-from-checkpoint")
     parser.add_argument(
         "--persistent-checkpoint-dir",
@@ -530,6 +544,7 @@ def main():
             logging_steps=config["logging_steps"],
             max_train_samples=args.max_train_samples,
             max_eval_samples=args.max_eval_samples,
+            stop_after_steps=args.stop_after_steps,
             model_mode=config["model_mode"],
             resume_from_checkpoint=args.resume_from_checkpoint,
             persistent_checkpoint_dir=args.persistent_checkpoint_dir,

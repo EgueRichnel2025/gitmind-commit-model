@@ -4,6 +4,7 @@ import pytest
 
 from gitmind_commit_model.training.checkpointing import (
     PersistentCheckpointCallback,
+    StopAfterStepsCallback,
     is_complete_checkpoint,
     require_complete_checkpoint,
     sync_checkpoint,
@@ -175,3 +176,107 @@ def test_persistent_resume_rejects_corrupted_checkpoint(tmp_path):
     (published / "model.safetensors").write_bytes(b"broken")
     with pytest.raises(RuntimeError, match="integrity verification"):
         require_complete_checkpoint(published)
+
+
+
+def test_stop_after_steps_callback_forces_save_only_at_target():
+    callback = StopAfterStepsCallback(12)
+
+    class State:
+        global_step = 11
+
+    class Control:
+        should_evaluate = False
+        should_save = False
+        should_training_stop = False
+
+    control = Control()
+    callback.on_step_end(None, State(), control)
+    assert not control.should_training_stop
+    assert not control.should_save
+
+    State.global_step = 12
+    callback.on_step_end(None, State(), control)
+    assert control.should_training_stop
+    assert control.should_save
+
+
+def test_segmented_training_resumes_to_same_absolute_scheduler_horizon(tmp_path):
+    import torch
+    from torch.utils.data import Dataset
+    from transformers import T5Config, T5ForConditionalGeneration, Trainer, TrainingArguments
+
+    class TinyDataset(Dataset):
+        def __len__(self):
+            return 8
+
+        def __getitem__(self, index):
+            ids = torch.tensor([2 + index, 3 + index, 4 + index, 1]) % 32
+            return {
+                "input_ids": ids,
+                "attention_mask": torch.ones_like(ids),
+                "labels": torch.tensor([5 + index, 6 + index, 1]) % 32,
+            }
+
+    def model():
+        return T5ForConditionalGeneration(
+            T5Config(
+                vocab_size=32,
+                d_model=32,
+                d_ff=64,
+                num_layers=1,
+                num_decoder_layers=1,
+                num_heads=2,
+                dropout_rate=0.0,
+                pad_token_id=0,
+                eos_token_id=1,
+                decoder_start_token_id=0,
+            )
+        )
+
+    local_output = tmp_path / "segmented-output"
+    persistent = tmp_path / "segmented-checkpoints"
+    common = dict(
+        output_dir=str(local_output),
+        max_steps=4,  # Fixed full-run horizon; do not reset per segment.
+        per_device_train_batch_size=2,
+        learning_rate=1e-3,
+        logging_steps=1,
+        save_steps=4,
+        save_strategy="steps",
+        eval_strategy="no",
+        report_to="none",
+        use_cpu=True,
+        disable_tqdm=True,
+        save_total_limit=3,
+        save_only_model=False,
+        dataloader_num_workers=0,
+    )
+
+    first = Trainer(
+        model=model(),
+        args=TrainingArguments(**common),
+        train_dataset=TinyDataset(),
+        callbacks=[
+            StopAfterStepsCallback(2),
+            PersistentCheckpointCallback(persistent),
+        ],
+    )
+    first.train()
+    saved = persistent / "checkpoint-2"
+    assert first.state.global_step == 2
+    assert is_complete_checkpoint(saved)
+
+    resumed = Trainer(
+        model=model(),
+        args=TrainingArguments(**common),
+        train_dataset=TinyDataset(),
+        callbacks=[
+            StopAfterStepsCallback(4),
+            PersistentCheckpointCallback(persistent),
+        ],
+    )
+    result = resumed.train(resume_from_checkpoint=str(saved))
+    assert resumed.state.global_step == 4
+    assert result.global_step == 4
+    assert is_complete_checkpoint(persistent / "checkpoint-4")
