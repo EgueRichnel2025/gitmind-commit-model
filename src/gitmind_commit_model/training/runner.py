@@ -281,7 +281,9 @@ def run_training(
         dataloader_num_workers=dataloader_num_workers,
         dataloader_pin_memory=cuda,
         report_to="none",
-        load_best_model_at_end=True,
+        # In segmented mode, the previous best-checkpoint path may refer to
+        # another Kaggle session filesystem. Keep the resumed segment weights.
+        load_best_model_at_end=stop_after_steps is None,
         metric_for_best_model="eval_loss",
         greater_is_better=False,
         save_safetensors=True,
@@ -422,6 +424,7 @@ def run_training(
         "epochs": epochs,
         "max_steps": max_steps,
         "stop_after_steps": stop_after_steps,
+        "load_best_model_at_end": stop_after_steps is None,
         "train_reader": (
             "commit_level_parquet_stream_trainable_only"
             if model_mode == "hierarchical"
