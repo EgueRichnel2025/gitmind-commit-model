@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import bisect
+import json
 import random
 from collections.abc import Iterator
 from pathlib import Path
@@ -143,25 +144,99 @@ class ParquetStream(IterableDataset):
 _COMMIT_LEVEL_REQUIRED = {"input_ids", "labels", "is_trainable"}
 
 
+def _read_commit_level_report(path: Path) -> dict | None:
+    """Read a self-consistent build report when one accompanies the Parquet split."""
+    report_path = Path(path) / "report.json"
+    if not report_path.is_file():
+        return None
+    try:
+        report = json.loads(report_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError, TypeError):
+        return None
+
+    count_fields = (
+        "output_commits",
+        "trainable_commits",
+        "non_trainable_commits",
+    )
+    if not isinstance(report, dict):
+        return None
+    if report.get("split") != Path(path).name:
+        return None
+    if report.get("row_conservation") is not True:
+        return None
+    if report.get("test_split_read") is not False:
+        return None
+    if any(type(report.get(key)) is not int or report[key] < 0 for key in count_fields):
+        return None
+    if report["trainable_commits"] + report["non_trainable_commits"] != report["output_commits"]:
+        return None
+    return report
+
+
+def _count_trainable_rows(parquet, group: int, column_index: int) -> int:
+    """Use Parquet statistics for homogeneous row groups; read values only if mixed."""
+    metadata = parquet.metadata.row_group(group)
+    rows = metadata.num_rows
+    statistics = metadata.column(column_index).statistics
+    if statistics is not None and statistics.has_min_max:
+        minimum = statistics.min
+        maximum = statistics.max
+        null_count = statistics.null_count
+        if minimum is False and maximum is False:
+            return 0
+        if minimum is True and maximum is True and null_count is not None:
+            return rows - null_count
+
+    table = parquet.read_row_group(group, columns=["is_trainable"])
+    return sum(value is True for value in table.column("is_trainable").to_pylist())
+
+
 def inspect_commit_level_shards(
     path: Path,
 ) -> tuple[list[tuple[Path, int, int]], int]:
-    """Index row groups and count only complete, consistent trainable commits."""
+    """Index trainable commits, using verified report counts and Parquet statistics."""
+    path = Path(path)
+    report = _read_commit_level_report(path)
+    all_trainable = (
+        report is not None
+        and report["non_trainable_commits"] == 0
+        and report["trainable_commits"] == report["output_commits"]
+    )
+
     descriptors: list[tuple[Path, int, int]] = []
     total = 0
-    for file in parquet_files(Path(path)):
+    physical_rows = 0
+    for file in parquet_files(path):
         parquet = pq.ParquetFile(file)
         missing = _COMMIT_LEVEL_REQUIRED - set(parquet.schema_arrow.names)
         if missing:
             raise ValueError(f"{file} is missing columns: {sorted(missing)}")
+        column_index = parquet.schema_arrow.get_field_index("is_trainable")
         for group in range(parquet.num_row_groups):
-            table = parquet.read_row_group(group, columns=["is_trainable"])
-            trainable_count = sum(
-                value is True for value in table.column("is_trainable").to_pylist()
+            rows = parquet.metadata.row_group(group).num_rows
+            physical_rows += rows
+            trainable_count = (
+                rows
+                if all_trainable
+                else _count_trainable_rows(parquet, group, column_index)
             )
             if trainable_count:
                 descriptors.append((file, group, trainable_count))
                 total += trainable_count
+
+    if report is not None:
+        if physical_rows != report["output_commits"]:
+            raise ValueError(
+                f"{path} contains {physical_rows} Parquet rows, but its build report "
+                f"declares {report['output_commits']} commits."
+            )
+        if total != report["trainable_commits"]:
+            raise ValueError(
+                f"{path} contains {total} trainable commits, but its build report "
+                f"declares {report['trainable_commits']}."
+            )
+
     return descriptors, total
 
 
